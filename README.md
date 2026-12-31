@@ -4,6 +4,22 @@ PoE2 Tools incluye la calculadora de DPS y un lector de objetos. La interfaz y e
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
+## Changelog
+
+### 0.1.0 · 2026-12-31 · Navegación y lectura de objetos
+
+- **Navegación.** Nueva portada en `/poe2-tools/` y rutas independientes para DPS y Objetos. Cada herramienta conserva su borrador durante la sesión.
+- **Lector de objetos.** Agrupa propiedades, requisitos y modificadores en inglés y español. Conserva el texto original y distingue los valores ausentes de los que valen cero. Desde DPS se puede enviar un arma a la ficha de referencia A.
+- **DPS e historial.** Mejora la identificación del daño elemental y la lectura de rangos decimales. El historial admite hasta 25 armas, evita duplicados y permite deshacer la eliminación de una entrada.
+- **Interfaz.** La barra de desplazamiento ya no cambia el ancho de la página. Al cambiar el idioma se reutilizan las filas del historial y las barras de daño.
+- **Rendimiento.** Se agrupan las escrituras de borradores y se sirven imágenes adaptadas a la pantalla. GitHub Actions ejecuta las pruebas y la comprobación de tipos en paralelo antes de compilar.
+
+### 0.0.1 · 2026-12-30 · Calculadora de DPS
+
+- Migración a Astro y Tailwind CSS con cálculo de DPS físico, elemental y de caos, validación de armas e historial local.
+- Selector de idioma y lectura de estadísticas en inglés y español. El idioma de la interfaz se puede elegir de forma independiente.
+- Publicación en GitHub Pages con rutas de recursos adaptadas al subdirectorio del repositorio.
+
 ## Desarrollo local
 
 El proyecto usa Astro 7, TypeScript en modo estricto y Tailwind CSS 4 con el plugin de Vite. Requiere Node.js 22.23.4 o posterior y pnpm 12.31.0.
