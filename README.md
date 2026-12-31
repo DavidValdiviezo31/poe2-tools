@@ -1,6 +1,6 @@
 # Calculadora de DPS de armas para Path of Exile 2
 
-El objetivo es que puedas copiar un arma del juego, pegar sus estadísticas y decidir si merece la pena cambiar la que llevas equipada. La primera versión ofrece el cálculo por tipo de daño y un historial local. Esta nueva versión parte de una portada en español y un entorno de desarrollo listo para migrar esas funciones.
+La calculadora muestra el daño por segundo del arma y guarda hasta 25 entradas distintas en el navegador. La interfaz y las estadísticas admitidas están en inglés.
 
 [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
@@ -21,20 +21,31 @@ El servidor se inicia en segundo plano. Abre [la página local](http://localhost
 | `pnpm astro dev logs` | Leer los registros |
 | `pnpm astro dev stop` | Detener el servidor |
 | `pnpm check` | Comprobar los archivos Astro y TypeScript |
+| `pnpm test` | Ejecutar las pruebas de cálculo y validación de armas |
 | `pnpm build` | Generar el sitio estático en `dist/` |
 | `pnpm preview` | Revisar la compilación localmente |
 
 La portada vive en `src/pages/index.astro` y el documento común en `src/layouts/Layout.astro`. La paleta y la tipografía se definen en `src/styles/global.css`. El diseño usa fondo oscuro, texto claro, títulos con serifa y acentos dorados inspirados en PoE2.
 
-## Primera etapa de la migración
+## Uso
 
-- [ ] Recuperar el flujo de copiar el arma con Ctrl+C, pegar el texto, calcular y limpiar la entrada.
-- [ ] Extraer los rangos de daño y los ataques por segundo. Mostrar qué dato falta cuando el texto está incompleto.
-- [ ] Calcular el DPS físico, de fuego, frío, rayo y caos. Mostrar el subtotal elemental y el total.
-- [ ] Recuperar el historial del navegador, permitir volver a cargar un arma y borrar el historial. Revisar la compatibilidad con la clave `poe2_dps_calculations` de la versión original.
-- [ ] Verificar los cálculos con ejemplos de armas reales y probar el flujo en móvil y con teclado.
+1. Configura Path of Exile 2 en inglés, coloca el cursor sobre un arma y pulsa Ctrl+C.
+2. Usa **Paste** o Ctrl+V para pegar el texto en **Weapon stats**. También puedes cargar un arma de prueba con **Example**.
+3. Pulsa **Calculate DPS** o usa Ctrl+Enter (⌘+Enter en Mac). Selecciona una entrada de **History** para recuperar el texto y el desglose.
+
+**Clear** vacía el formulario y el resultado. La **×** junto a cada arma elimina esa entrada. **Undo** permite recuperarla hasta el siguiente cambio del historial. **Clear history** elimina todos los cálculos guardados después de confirmar.
+
+Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya está en el historial. La comparación usa el texto completo del objeto e ignora las diferencias de mayúsculas, espacios y líneas vacías. Dos armas con el mismo nombre y estadísticas distintas se guardan por separado.
+
+## Cálculo e historial
 
 Para cada tipo de daño, el DPS del arma es `(mínimo + máximo) / 2 × ataques por segundo`. Por ejemplo, un arma con 20–40 de daño físico y 1,5 ataques por segundo tiene 45 de DPS físico. El subtotal elemental suma fuego, frío y rayo. El total suma físico, elemental y caos.
+
+El módulo `src/lib/dps.ts` exige una única línea `Item Class` con una clase de arma reconocida. Aplica el mismo filtro al recuperar el historial. Para calcular el DPS, el arma debe tener al menos un rango de daño y la estadística `Attacks per Second`. Para entradas antiguas de armas sin velocidad de ataque, se conserva la estimación original de un ataque por segundo.
+
+El lector admite rangos decimales y las etiquetas `(fire)`, `(cold)` y `(lightning)` en `Elemental Damage`. Cuando faltan las etiquetas, busca modificadores con los mismos valores. Los rangos sin identificar se incluyen en el subtotal elemental.
+
+El componente `src/components/Calculator.astro` contiene el formulario y los resultados. El script `src/scripts/calculator.ts` lee la clave `poe2_dps_calculations` de la versión original y recalcula cada entrada a partir del texto del arma. El historial se comparte entre páginas del mismo origen en el mismo navegador. El servidor local y GitHub Pages tienen historiales independientes.
 
 ## Ideas para futuras versiones
 
@@ -45,15 +56,13 @@ Para cada tipo de daño, el DPS del arma es `(mínimo + máximo) / 2 × ataques 
 | Biblioteca personal | Etiquetar armas por personaje o liga, ordenar por DPS y exportar o importar la colección. |
 | Comparación de precios | Introducir precios en la misma moneda y calcular el coste por punto de DPS ganado. |
 | Enlaces compartibles | Compartir una comparación mediante una URL que contenga solo los datos elegidos. |
-| Idiomas | Reconocer el texto de objetos en inglés y español con independencia del idioma de la interfaz. |
+| Español | Traducir la interfaz y adaptar el lector a los nombres de estadísticas y modificadores del cliente en español una vez validada la calculadora en inglés. |
 | DPS de habilidades | Estimar el daño de una habilidad con sus multiplicadores, críticos y resistencias del objetivo. Mostrar los supuestos junto al resultado. |
-
-Para facilitar la comparación y la simulación, conviene mantener la lectura del texto, las fórmulas y el almacenamiento en módulos TypeScript independientes de la interfaz. El navegador puede ejecutar los cálculos y guardar el historial en un sitio estático.
 
 ## GitHub Pages
 
 `astro.config.mjs` apunta a `https://marantle.github.io` con la ruta base `/poe2-item-dps`. Para enlaces internos y recursos de `public/`, usa `import.meta.env.BASE_URL` como prefijo.
 
-El [flujo de publicación](.github/workflows/pages.yml) comprueba el proyecto, compila y publica en cada envío a `main` o al ejecutarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
+El [flujo de publicación](.github/workflows/pages.yml) comprueba el proyecto, ejecuta las pruebas, compila y publica en cada envío a `main` o al ejecutarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
 
-**La primera publicación en el repositorio original sustituirá la calculadora pública por el contenido de esta versión.** Para probar la portada en otro repositorio, ajusta `site` y `base` antes de publicar.
+**La primera publicación en el repositorio original sustituirá la calculadora pública por esta versión.** Para probarla en otro repositorio, ajusta `site` y `base` antes de publicar.

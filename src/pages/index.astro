@@ -1,11 +1,61 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import Calculator from '../components/Calculator.astro';
+import { BookOpen, CodeXml, Swords, X } from '@lucide/astro';
+import valley from '../assets/valley.webp';
 ---
 
-<Layout title="Calculadora de DPS de armas | Path of Exile 2">
-  <main class="mx-auto max-w-4xl px-6 py-16 sm:py-24">
-    <p class="text-sm font-medium tracking-widest text-gold uppercase">Path of Exile 2</p>
-    <h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">Calculadora de DPS de armas</h1>
-    <p class="mt-6 border-t border-gold/30 pt-6 text-ash">Nueva versión en desarrollo.</p>
+<Layout title="Weapon DPS Calculator | Path of Exile 2">
+  <header class="border-b border-gold/15 bg-black/30">
+    <div class="wrap flex h-16 items-center justify-between sm:h-[72px]">
+      <div class="flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight">
+        <Swords size={28} class="text-gold" stroke-width={1.6} />
+        <span>PoE2 <span class="text-gold">Tools</span></span>
+      </div>
+      <nav class="flex items-center gap-4 text-sm sm:gap-6">
+        <button class="quiet" id="guide-button"><BookOpen size={17} /> How to use</button>
+        <span class="h-4 w-px bg-gold/25"></span>
+        <a class="quiet" href="https://github.com/Marantle/poe2-item-dps" aria-label="GitHub">
+          <CodeXml size={19} /><span class="hidden sm:inline">GitHub</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="hero relative isolate">
+      <img src={valley.src} alt="" class="landscape" fetchpriority="high" />
+      <div class="sparks" aria-hidden="true">
+        {Array.from({length: 18}, (_, i) => <i style={`--x:${25 + i * 4.3}%;--delay:-${i * 1.7}s;--duration:${5 + i % 6}s`}></i>)}
+      </div>
+      <div class="wrap relative">
+        <p class="eyebrow">Path of Exile 2</p>
+        <h1 class="mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]">
+          <span class="text-gold">DPS</span> Calculator
+        </h1>
+        <p class="mt-3 max-w-[34rem] text-sm text-ash sm:text-base">Calculate your weapon’s damage per second.</p>
+      </div>
+    </div>
+    <Calculator />
   </main>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <form method="dialog" class="flex items-center justify-between">
+      <h2 id="guide-title">How to use</h2>
+      <button class="quiet" aria-label="Close"><X size={20} /></button>
+    </form>
+    <ol class="my-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ash">
+      <li>Set Path of Exile 2 to English, hover over your weapon and press <kbd>Ctrl</kbd> + <kbd>C</kbd>.</li>
+      <li>Use Paste or <kbd>Ctrl</kbd> + <kbd>V</kbd> to enter the full weapon text, including Item Class.</li>
+      <li>Click Calculate DPS or press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> (<kbd>⌘</kbd> + <kbd>Enter</kbd> on Mac).</li>
+      <li>History keeps up to 25 distinct weapons in this browser. Select a weapon to load it again.</li>
+    </ol>
+    <p class="border-t border-gold/20 pt-4 text-sm leading-relaxed text-ash">
+      For each damage type, we multiply the average damage by the weapon’s attacks per second.
+      When the game groups elemental damage, we match each range to a modifier where possible.
+    </p>
+  </dialog>
 </Layout>
+
+<script>
+  const guide = document.querySelector<HTMLDialogElement>('#guide')!;
+  document.querySelector('#guide-button')!.addEventListener('click', () => guide.showModal());
+</script>

@@ -10,11 +10,15 @@
   "scripts": {
     "dev": "astro dev --background",
     "check": "astro check",
+    "test": "node --test tests/dps.test.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource/spectral": "^6.0.1",
+    "@lucide/astro": "^1.96.0",
     "astro": "^7.5.5"
   },
   "devDependencies": {

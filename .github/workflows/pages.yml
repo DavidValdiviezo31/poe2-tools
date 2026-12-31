@@ -19,7 +19,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: withastro/action@v6
         with:
-          build-cmd: pnpm check && pnpm build
+          build-cmd: pnpm check && pnpm test && pnpm build
 
   deploy:
     needs: build

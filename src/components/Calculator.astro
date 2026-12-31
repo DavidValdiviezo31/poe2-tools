@@ -1,0 +1,102 @@
+---
+import { ChartNoAxesColumn, ClipboardPaste, Clock, RotateCcw, Swords, Trash, FlaskConical, ChevronRight, X } from '@lucide/astro';
+import emblem from '../assets/emblem.webp';
+---
+
+<div class="wrap relative pb-16">
+  <div class="grid gap-5 md:grid-cols-2 sm:gap-6">
+    <form id="calculator" class="panel flex flex-col">
+      <div class="panel-title">
+        <h2><ClipboardPaste /> <label for="weapon">Weapon stats</label></h2>
+        <div class="flex items-center gap-3 sm:gap-4">
+          <button type="button" class="quiet" id="paste"><ClipboardPaste size={16} /> Paste</button>
+          <button type="button" class="quiet" id="example"><FlaskConical size={16} /> Example</button>
+        </div>
+      </div>
+      <textarea id="weapon" autocomplete="off" spellcheck="false" aria-describedby="error" autocapitalize="off"
+        placeholder="Paste the full weapon text in English…" rows="7"></textarea>
+      <p id="error" role="alert" class="text-sm text-red-300 empty:hidden"></p>
+      <div class="mt-5 flex gap-3">
+        <button class="primary flex-1" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" title="Calculate DPS (Ctrl or ⌘ + Enter)"><Swords size={19} /> Calculate DPS</button>
+        <button class="secondary" type="reset"><RotateCcw size={17} /> Clear</button>
+      </div>
+    </form>
+    <section class="panel flex flex-col" aria-labelledby="result-heading" id="result">
+      <div class="panel-title">
+        <h2 id="result-heading"><ChartNoAxesColumn /> Results</h2>
+        <span id="speed" class="text-sm text-ash"></span>
+      </div>
+      <div id="empty-result" class="empty-state flex-1">
+        <img class="emblem" src={emblem.src} width="148" height="148" alt="" />
+        <p class="mt-4 font-serif text-xl text-parchment">No results yet</p>
+        <p class="mt-1 text-sm text-ash">Paste your weapon stats and click Calculate DPS.</p>
+      </div>
+      <div id="breakdown" hidden>
+        <div class="flex items-center justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="wrap-anywhere font-serif text-xl text-gold" id="weapon-name"></h3>
+            <p id="weapon-type" class="wrap-anywhere text-sm text-ash"></p>
+          </div>
+          <div class="shrink-0 text-right">
+            <p class="text-xs tracking-wider text-ash uppercase">Total DPS</p>
+            <p class="font-serif text-3xl font-semibold text-gold tabular-nums" id="total"></p>
+          </div>
+        </div>
+        <div id="damage" class="mt-5 space-y-3"></div>
+        <p class="mt-4 flex justify-between border-t border-gold/20 pt-3 text-sm text-ash">
+          Elemental DPS <strong class="font-medium text-parchment tabular-nums" id="elemental"></strong>
+        </p>
+        <p id="duplicate-notice" class="mt-3 text-sm text-gold empty:hidden"></p>
+      </div>
+      <p class="sr-only" role="status" id="result-status"></p>
+    </section>
+  </div>
+  <section class="panel mt-5 sm:mt-6" aria-labelledby="history-heading">
+    <div class="panel-title">
+      <h2 id="history-heading"><Clock /> History <span id="history-count" class="font-sans text-xs font-medium text-ash"></span></h2>
+      <button id="clear-history" class="quiet" disabled><Trash size={16} /> Clear history</button>
+    </div>
+    <p id="storage-notice" role="status" class="text-sm text-gold empty:hidden"></p>
+    <div id="undo-row" class="mb-3 flex items-center justify-between gap-3 text-sm text-ash" hidden>
+      <span role="status">Weapon removed from history.</span>
+      <button class="quiet" id="undo">Undo</button>
+    </div>
+    <p id="empty-history" class="py-4 text-center text-sm text-ash">Your calculations will appear here.</p>
+    <ul id="entries" class="divide-y divide-gold/15"></ul>
+  </section>
+</div>
+
+<template id="damage-row">
+  <div class="damage-row">
+    <div class="flex items-baseline gap-2 text-sm">
+      <span class="damage-label"></span>
+      <span class="range text-xs text-ash"></span>
+      <span class="ml-auto tabular-nums"></span>
+    </div>
+    <div class="track"><div class="bar"></div></div>
+  </div>
+</template>
+<template id="history-row">
+  <li class="flex items-center gap-2 sm:gap-4">
+    <button class="entry">
+      <span class="min-w-0 flex-1">
+        <span class="block wrap-anywhere font-serif text-lg"></span>
+        <span class="block wrap-anywhere text-xs text-ash"></span>
+      </span>
+      <span class="summary text-xs text-ash"></span>
+      <span class="total whitespace-nowrap text-gold tabular-nums"></span>
+      <ChevronRight class="shrink-0 text-ash" size={17} />
+    </button>
+    <button class="remove-entry quiet shrink-0" title="Remove from history"><X size={17} /></button>
+  </li>
+</template>
+<dialog id="confirm-clear" aria-labelledby="clear-title">
+  <h2 id="clear-title">Clear history?</h2>
+  <p class="my-5 text-sm text-ash">This will delete all calculations saved in this browser.</p>
+  <form method="dialog" class="flex justify-end gap-3">
+    <button class="secondary" value="cancel">Cancel</button>
+    <button class="primary" value="clear">Clear history</button>
+  </form>
+</dialog>
+
+<script src="../scripts/calculator.ts"></script>
