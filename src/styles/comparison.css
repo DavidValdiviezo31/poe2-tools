@@ -1,0 +1,196 @@
+.slot-mark {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  color: var(--color-gold);
+  font-size: 1.1rem;
+}
+
+[data-tool='items_b'] .slot-mark,
+.comparison [data-side='B'] {
+  color: var(--cold);
+}
+
+[data-tool^='items'] textarea {
+  min-height: 150px;
+}
+
+[data-tool='items']:has(textarea:read-only) {
+  border-color: var(--color-gold);
+}
+
+.item-name {
+  margin-top: 16px;
+  color: var(--color-gold);
+  font: 500 1.1rem/1.35 var(--font-serif);
+}
+
+.item-name:empty {
+  display: none;
+}
+
+.comparison-tools,
+.changes-filter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.comparison-tools {
+  justify-content: center;
+  gap: 24px;
+  padding-block: 12px;
+}
+
+.comparison-tools button {
+  min-height: 40px;
+}
+
+#pin[aria-pressed='true'] {
+  color: var(--color-gold);
+}
+
+.changes-filter {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--color-ash);
+}
+
+.changes-filter input {
+  accent-color: var(--color-gold);
+  width: 16px;
+  height: 16px;
+}
+
+.comparison .panel-title {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+#upgrade-cost {
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+}
+
+#upgrade-cost summary {
+  cursor: pointer;
+  color: var(--color-gold);
+  padding-block: 6px;
+}
+
+.price-fields {
+  display: flex;
+  gap: 14px;
+  margin-block: 10px;
+}
+
+.price-fields label {
+  color: var(--color-ash);
+  max-width: 180px;
+  min-width: 0;
+}
+
+.price-fields input {
+  display: block;
+  margin-top: 4px;
+  width: 100%;
+  padding: 8px;
+  background: #0e0e0f;
+  color: var(--color-parchment);
+  border: 1px solid #463b2d;
+  border-radius: 6px;
+}
+
+#costs {
+  overflow-wrap: anywhere;
+  color: var(--elemental);
+  font-variant-numeric: tabular-nums;
+}
+
+.comparison table {
+  table-layout: fixed;
+  width: 100%;
+  text-align: left;
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.comparison th,
+.comparison td {
+  padding: 10px 8px;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.comparison thead th {
+  color: var(--color-ash);
+  font-weight: 500;
+}
+
+.comparison [data-side='A'],
+.comparison .group-heading {
+  color: var(--color-gold);
+}
+
+.comparison tbody tr {
+  border-top: 1px solid #dfb77320;
+}
+
+.comparison .changes-only tr[data-stat]:not([data-changed]) {
+  display: none;
+}
+
+.comparison .group-heading {
+  background: #dfb77309;
+  font: 600 1.1rem/1.4 var(--font-serif);
+}
+
+.comparison th[scope='row'],
+.comparison .missing {
+  color: var(--color-ash);
+}
+
+.comparison .gain {
+  color: var(--elemental);
+}
+
+.comparison .loss {
+  color: #f59c82;
+}
+
+.comparison .total-dps > * {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.comparison small {
+  display: block;
+  font-size: 0.8em;
+}
+
+@media (max-width: 640px) {
+  .comparison table {
+    font-size: 0.8rem;
+  }
+
+  .comparison th,
+  .comparison td {
+    padding: 8px 4px;
+  }
+
+  .comparison thead th:first-child {
+    width: 28%;
+  }
+
+  .comparison .total-dps > * {
+    font-size: 0.92rem;
+  }
+
+  [data-tool^='items'] .panel-title svg {
+    display: none;
+  }
+}

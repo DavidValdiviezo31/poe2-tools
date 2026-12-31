@@ -345,15 +345,15 @@ button:disabled {
 }
 
 .quiet:is(:hover, :focus-visible):not(:disabled),
-#example,
-#paste,
+[data-example]:not(:disabled),
+[data-paste]:not(:disabled),
 #undo,
 #send-item {
   color: var(--color-gold);
 }
 
-#example:hover,
-#paste:hover,
+[data-example]:hover:not(:disabled),
+[data-paste]:hover:not(:disabled),
 #undo:hover,
 #send-item:hover {
   color: #ffe3a7;

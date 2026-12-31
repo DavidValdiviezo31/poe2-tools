@@ -1,109 +1,65 @@
 ---
-import { Image } from 'astro:assets'
-import { Boxes } from '@lucide/astro'
+import { ArrowLeftRight, ChartNoAxesColumn, Pin } from '@lucide/astro'
 import Layout from '../../layouts/Layout.astro'
 import ItemInput from '../../components/ItemInput.astro'
 import { en } from '../../i18n/en'
-import emblem from '../../assets/emblem.webp'
-
-const sections = ['properties', 'requirements', 'modifiers', 'other'] as const
+import '../../styles/comparison.css'
 ---
 
 <Layout tool='items'>
-  <div class='wrap relative grid gap-5 pb-16 sm:gap-6 md:grid-cols-2'>
-    <ItemInput tool='items' />
-    <section
-      class='panel flex flex-col'
-      id='result'
-      aria-labelledby='item-heading'
-    >
+  <div class='wrap relative pb-16'>
+    <div class='grid gap-5 md:grid-cols-2'>
+      <ItemInput tool='items' side='A' />
+      <ItemInput tool='items' side='B' />
+    </div>
+    <div class='comparison-tools'>
+      <button class='quiet' id='pin' type='button' aria-pressed='false' disabled>
+        <Pin size={16} />
+        <span data-i18n='pin'>{en.pin}</span>
+      </button>
+      <button class='quiet' id='swap' type='button' disabled>
+        <ArrowLeftRight size={16} />
+        <span data-i18n='swap'>{en.swap}</span>
+      </button>
+    </div>
+    <section class='panel comparison' id='result' aria-labelledby='comparison-heading'>
       <div class='panel-title'>
-        <h2 id='item-heading'>
-          <Boxes /> <span data-i18n='reference'>{en.reference}</span> A
+        <h2 id='comparison-heading'>
+          <ChartNoAxesColumn /> <span data-i18n='comparison'>{en.comparison}</span>
         </h2>
+        <label class='changes-filter' hidden>
+          <input type='checkbox' id='changes' />
+          <span data-i18n='changes'>{en.changes}</span>
+        </label>
       </div>
-      <div
-        id='empty-item'
-        class='empty-state flex-1'
-      >
-        <Image
-          class='emblem'
-          src={emblem}
-          width={148}
-          height={148}
-          densities={[1, 2]}
-          alt=''
-        />
-        <p
-          class='mt-4 text-sm text-ash'
-          data-i18n='itemHint'
-        >
-          {en.itemHint}
-        </p>
-      </div>
-      <div
-        id='item-details'
-        class='wrap-anywhere'
-        hidden
-      >
-        <h3
-          class='font-serif text-2xl text-gold'
-          id='item-name'
-        ></h3>
-        <p
-          class='text-sm text-ash'
-          id='item-base'
-        ></p>
-        <dl class='mt-4 space-y-2 text-sm'>
-          <div class='flex justify-between gap-3'>
-            <dt
-              data-i18n='itemClass'
-              class='text-ash'
-            >
-              {en.itemClass}
-            </dt>
-            <dd
-              id='item-class'
-              class='text-right'
-            ></dd>
-          </div>
-          <div
-            class='flex justify-between gap-3'
-            id='item-rarity-row'
-          >
-            <dt
-              data-i18n='rarity'
-              class='text-ash'
-            >
-              {en.rarity}
-            </dt>
-            <dd
-              id='item-rarity'
-              class='text-right'
-            ></dd>
-          </div>
-        </dl>
-        {sections.map(section => (
-          <section
-            id={section}
-            class='mt-4 border-t border-gold/15 pt-3'
-            hidden
-          >
-            <h4
-              class='font-serif text-lg text-gold'
-              data-i18n={section}
-            >
-              {en[section]}
-            </h4>
-            <ul class='mt-1 space-y-1 text-sm leading-relaxed'></ul>
-          </section>
-        ))}
-      </div>
-      <p
-        class='sr-only'
-        role='status'
-        id='item-status'
-      ></p>
+      <p class='text-sm text-ash' id='item-hint' data-i18n='itemHint'>{en.itemHint}</p>
+      <p class='text-sm text-ash' id='no-changes' data-i18n='noChanges' hidden>{en.noChanges}</p>
+      <p class='text-sm text-red-300 empty:hidden' id='dps-errors' role='status'></p>
+      <details id='upgrade-cost' hidden>
+        <summary data-i18n='upgradeCost'>{en.upgradeCost}</summary>
+        <div class='price-fields'>
+          <label>
+            <span data-i18n='price'>{en.price}</span>
+            <input id='price' inputmode='decimal' autocomplete='off' placeholder='0' aria-describedby='price-error' />
+          </label>
+          <label>
+            <span data-i18n='currency'>{en.currency}</span>
+            <input id='currency' autocomplete='off' maxlength='20' placeholder={en.chaosCurrency} data-i18n-placeholder='chaosCurrency' />
+          </label>
+        </div>
+        <p id='price-error' role='alert' class='text-sm text-red-300' data-i18n='invalidPrice' hidden>{en.invalidPrice}</p>
+        <ul id='costs' aria-live='polite'></ul>
+      </details>
+      <table id='comparison' aria-labelledby='comparison-heading' hidden>
+        <thead>
+          <tr>
+            <th scope='col' data-i18n='stat'>{en.stat}</th>
+            <th scope='col' data-side='A'>A<span class='hidden sm:inline'> · <span data-i18n='reference'>{en.reference}</span></span></th>
+            <th scope='col' data-side='B'>B<span class='hidden sm:inline'> · <span data-i18n='candidate'>{en.candidate}</span></span></th>
+            <th scope='col' data-side='delta' data-i18n='change'>{en.change}</th>
+          </tr>
+        </thead>
+      </table>
     </section>
   </div>
 </Layout>

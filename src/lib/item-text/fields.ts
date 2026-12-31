@@ -53,7 +53,7 @@ export function readModifier (raw: string, text: ItemText): ItemField {
   // Advanced copy includes the roll interval next to the actual number.
   const line = normalizeNumberText(raw, text)
     .replace(/(?<=\d)\(-?\d+(?:\.\d+)?[-–—]-?\d+(?:\.\d+)?\)/g, '')
-    .replace(/\s*\([\p{L}]+\)$/u, '').trim().toLowerCase()
+    .replace(/\s*\((?:implicit|implícit[oa]|global|local)\)$/iu, '').trim().toLowerCase()
   const added = line.match(text.addedDamage)
   if (added) {
     const type = text.elementNames[added[3].toLowerCase()]

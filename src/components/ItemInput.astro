@@ -5,54 +5,60 @@ import type { Tool } from '../lib/routes'
 
 interface Props {
   tool: Tool
+  side?: 'A' | 'B'
 }
 
-const items = Astro.props.tool === 'items'
+const { tool, side } = Astro.props
+const items = tool === 'items'
+const key = side === 'B' ? 'items_b' : tool
+const input = items ? `item-${side}` : 'weapon'
+const error = items ? `error-${side}` : 'error'
 ---
 
 <form
-  id='calculator'
-  class='panel flex flex-col'
+  id={items ? `calculator-${side}` : 'calculator'}
+  data-tool={key}
+  class='panel flex min-w-0 flex-col'
 >
   <div class='panel-title'>
     <h2>
-      <ClipboardPaste />{' '}
-      <label
-        for='weapon'
-        data-i18n={items ? 'itemStats' : 'weaponStats'}
-      >
-        {items ? en.itemStats : en.weaponStats}
+      {items ? <span class='slot-mark'>{side}</span> : <ClipboardPaste />}
+      <label for={input}>
+        <span data-i18n={items ? 'itemStats' : 'weaponStats'}>{items ? en.itemStats : en.weaponStats}</span>
+        {items && <span class='sr-only'> {side}</span>}
       </label>
     </h2>
     <div class='flex items-center gap-3 sm:gap-4'>
       <button
         type='button'
         class='quiet'
-        id='paste'
+        data-paste
+        id={items ? undefined : 'paste'}
       >
         <ClipboardPaste size={16} /> <span data-i18n='paste'>{en.paste}</span>
       </button>
       <button
         type='button'
         class='quiet'
-        id='example'
+        data-example
+        id={items ? undefined : 'example'}
       >
         <FlaskConical size={16} /> <span data-i18n='example'>{en.example}</span>
       </button>
     </div>
   </div>
   <textarea
-    id='weapon'
+    id={input}
     autocomplete='off'
     spellcheck='false'
-    aria-describedby='error'
+    aria-describedby={error}
     autocapitalize='off'
     placeholder={items ? en.itemPlaceholder : en.placeholder}
     data-i18n-placeholder={items ? 'itemPlaceholder' : 'placeholder'}
-    rows='7'
+    rows={items ? 5 : 7}
   ></textarea>
   <p
-    id='error'
+    id={error}
     role='alert'
     class='text-sm text-red-300 empty:hidden'
   ></p>
@@ -66,6 +72,7 @@ const items = Astro.props.tool === 'items'
     >
       {items ? <Search size={19} /> : <Swords size={19} />}
       <span data-i18n={items ? 'inspect' : 'calculate'}>{items ? en.inspect : en.calculate}</span>
+      {items && <span>{side}</span>}
     </button>
     <button
       class='secondary'
@@ -74,4 +81,5 @@ const items = Astro.props.tool === 'items'
       <RotateCcw size={17} /> <span data-i18n='clear'>{en.clear}</span>
     </button>
   </div>
+  {items && <p class='item-name wrap-anywhere' aria-live='polite'></p>}
 </form>

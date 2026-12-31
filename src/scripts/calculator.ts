@@ -2,6 +2,7 @@ import { calculate, type Calculation } from '../lib/dps'
 import { messages } from '../i18n'
 import { addCalculation, decodeHistory, encodeHistory, historyKey, historyLimit } from '../lib/history'
 import { bindItemForm, readDraft, saveDraft } from './item-form'
+import { initializeLanguage, translate } from '../i18n/browser'
 
 let ui = messages.en
 let storageError: 'temporary' | 'storageError' | undefined
@@ -188,7 +189,9 @@ function recordCalculation (result: Calculation) {
 
 function transferItem () {
   if (!form.current) return
-  if (!saveDraft('items', { data: form.current.data, inspected: true })) {
+  const previous = readDraft('items')
+  const pinned = previous?.data === form.current.data && previous.pinned
+  if (!saveDraft('items', { data: form.current.data, inspected: true, pinned })) {
     transferError.textContent = ui.transferError
     return
   }
@@ -221,7 +224,10 @@ window.addEventListener('storage', event => {
   if (event.key === historyKey || event.key === null) loadHistory()
 })
 window.addEventListener('pageshow', event => {
-  if (event.persisted) loadHistory()
+  if (event.persisted) {
+    form.restore()
+    loadHistory()
+  }
 })
 const form = bindItemForm<Calculation>({
   tool: 'dps',
@@ -245,4 +251,9 @@ const form = bindItemForm<Calculation>({
     if (current) formatResult(current)
   }
 })
+initializeLanguage(language => {
+  translate(language)
+  form.setLanguage(language)
+})
+form.restore()
 loadHistory()

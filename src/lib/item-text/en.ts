@@ -59,6 +59,9 @@ export const english: ItemText = {
     'weapon range': 'weaponRange',
     sockets: 'sockets',
     'charm slots': 'charmSlots',
+    charges: 'charges',
+    'charges per use': 'chargesPerUse',
+    duration: 'duration',
     'stack size': 'stackSize',
     level: 'level',
     spirit: 'spirit',
@@ -91,10 +94,10 @@ export const english: ItemText = {
   metadata: /^(?:Corrupted|Unidentified|Mirrored|Fractured|Split|Note:|Price:|You cannot use this item)/i,
   speed: /^Attacks per Second\s*:\s*(.*)$/i,
   damage: /^(\w+) Damage\s*:\s*(.*)$/i,
-  addedDamage: /^Adds (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (Fire|Cold|Lightning) Damage\b/i,
+  addedDamage: /^Adds (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (Physical|Fire|Cold|Lightning|Chaos) Damage$/i,
   increasedStats: {
-    movementSpeed: /^(\d+(?:\.\d+)?)% increased movement speed$/i,
-    attackSpeed: /^(\d+(?:\.\d+)?)% increased attack speed$/i
+    movementSpeed: /^\+?(\d+(?:\.\d+)?)% increased movement speed$/i,
+    attackSpeed: /^\+?(\d+(?:\.\d+)?)% increased attack speed$/i
   },
   augmented: /\s*\(augmented\)/gi,
   elementNames: {

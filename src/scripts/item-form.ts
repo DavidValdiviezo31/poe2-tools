@@ -1,10 +1,10 @@
-import { initializeLanguage, translate } from '../i18n/browser'
 import { messages, type Language, type Messages } from '../i18n'
 import type { Tool } from '../lib/routes'
 
-type Draft = { data: string; inspected: boolean; name?: string; assumedSpeed?: boolean }
+type DraftKey = Tool | 'items_b'
+type Draft = { data: string; inspected: boolean; name?: string; assumedSpeed?: boolean; pinned?: boolean }
 
-export function saveDraft (tool: Tool, draft: Draft) {
+export function saveDraft (tool: DraftKey, draft: Draft) {
   try {
     sessionStorage.setItem(`poe2_draft_${tool}`, JSON.stringify(draft))
     return true
@@ -13,7 +13,7 @@ export function saveDraft (tool: Tool, draft: Draft) {
   }
 }
 
-export function readDraft (tool: Tool): Draft | undefined {
+export function readDraft (tool: DraftKey): Draft | undefined {
   try {
     const draft = JSON.parse(sessionStorage.getItem(`poe2_draft_${tool}`) ?? 'null')
     if (typeof draft?.data !== 'string') return
@@ -21,7 +21,8 @@ export function readDraft (tool: Tool): Draft | undefined {
       data: draft.data,
       inspected: draft.inspected === true,
       name: typeof draft.name === 'string' ? draft.name : undefined,
-      assumedSpeed: draft.assumedSpeed === true
+      assumedSpeed: draft.assumedSpeed === true,
+      pinned: draft.pinned === true
     }
   } catch {
     // The form can still be used without session storage.
@@ -29,7 +30,7 @@ export function readDraft (tool: Tool): Draft | undefined {
 }
 
 interface FormOptions<T extends { data: string }> {
-  tool: Tool
+  tool: DraftKey
   parse: (data: string, ui: Messages, draft?: Draft) => T
   display: (result: T) => void
   reset: () => void
@@ -38,10 +39,10 @@ interface FormOptions<T extends { data: string }> {
 }
 
 export function bindItemForm<T extends { data: string }> (options: FormOptions<T>) {
-  const form = document.querySelector<HTMLFormElement>('#calculator')!
-  const input = document.querySelector<HTMLTextAreaElement>('#weapon')!
-  const error = document.querySelector('#error')!
-  const paste = document.querySelector<HTMLButtonElement>('#paste')!
+  const form = document.querySelector<HTMLFormElement>(`[data-tool="${options.tool}"]`)!
+  const input = form.querySelector('textarea')!
+  const error = form.querySelector('[role="alert"]')!
+  const paste = form.querySelector<HTMLButtonElement>('[data-paste]')!
   let ui = messages.en
   let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined
   let current: T | undefined
@@ -62,8 +63,9 @@ export function bindItemForm<T extends { data: string }> (options: FormOptions<T
 
   function reset () {
     revision++
-    if (current) options.reset()
+    const hadResult = !!current
     current = undefined
+    if (hadResult) options.reset()
     clipboardError = undefined
     if (error.textContent) error.textContent = ''
     if (input.hasAttribute('aria-invalid')) input.removeAttribute('aria-invalid')
@@ -103,13 +105,15 @@ export function bindItemForm<T extends { data: string }> (options: FormOptions<T
 
   form.addEventListener('submit', event => {
     event.preventDefault()
+    if (input.readOnly) return
     reset()
     inspect()
-    if (current && matchMedia('(max-width: 767px)').matches) {
+    if (current && options.tool === 'dps' && matchMedia('(max-width: 767px)').matches) {
       document.querySelector('#result')!.scrollIntoView({ block: 'nearest' })
     }
   })
   form.addEventListener('reset', () => {
+    if (input.readOnly) return
     reset()
     persist({ data: '', inspected: false })
     input.focus()
@@ -139,37 +143,52 @@ export function bindItemForm<T extends { data: string }> (options: FormOptions<T
       clipboardError = 'clipboardDenied'
       error.textContent = ui[clipboardError]
     } finally {
-      paste.disabled = false
+      paste.disabled = input.readOnly
     }
     input.focus()
   })
-  document.querySelector('#example')!.addEventListener('click', () => {
-    const data = options.tool === 'items' ? ui.itemSample : ui.sample
+  form.querySelector('[data-example]')!.addEventListener('click', () => {
+    const data = options.tool === 'dps' ? ui.sample : options.tool === 'items' ? ui.itemSample : ui.candidateSample
     fill(data)
     edit()
     input.focus()
   })
 
-  initializeLanguage(language => {
-    ui = translate(language)
+  function setLanguage (language: Language) {
+    ui = messages[language]
     options.languageChanged?.(language, ui, current)
     if (clipboardError) error.textContent = ui[clipboardError]
     else if (input.hasAttribute('aria-invalid')) inspect({ data: input.value, inspected: false })
-  })
+  }
 
-  function restore () {
-    const draft = readDraft(options.tool)
-    if (!draft) return
+  function replace (draft: Draft) {
     fill(draft.data)
     reset()
     if (draft.inspected) inspect(draft)
   }
-  restore()
-  window.addEventListener('pageshow', event => {
-    if (event.persisted) restore()
-  })
+
+  function restore () {
+    const draft = readDraft(options.tool)
+    if (draft) replace(draft)
+    return draft
+  }
 
   return {
+    setLanguage,
+    restore,
+    get draft () {
+      return { data: input.value, inspected: !!current }
+    },
+    replaceDraft (draft: Draft) {
+      replace(draft)
+      persist(draft)
+    },
+    pin (pinned: boolean) {
+      revision++
+      input.readOnly = pinned
+      for (const button of form.querySelectorAll('button')) button.disabled = pinned
+      persist({ data: input.value, inspected: !!current, pinned })
+    },
     get current () {
       return current
     },

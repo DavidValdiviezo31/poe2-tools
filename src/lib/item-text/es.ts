@@ -70,6 +70,11 @@ export const spanish: ItemText = {
     'probabilidad de impacto crítico': 'criticalChance',
     'alcance de arma': 'weaponRange',
     engarces: 'sockets',
+    'ranuras de viales': 'charmSlots',
+    cargas: 'charges',
+    'cargas por uso': 'chargesPerUse',
+    duración: 'duration',
+    'grado de la piedra guía': 'waystoneTier',
     'tamaño de la pila': 'stackSize',
     nivel: 'level',
     espíritu: 'spirit'
@@ -101,10 +106,10 @@ export const spanish: ItemText = {
   metadata: /^(?:Corrupt[oa]|Sin identificar|Reflejad[oa]|Fracturad[oa]|Nota:|Precio:|No puedes usar este objeto)/i,
   speed: /^Ataques por segundo\s*:\s*(.*)$/i,
   damage: /^Daño (?:de )?([\p{L}]+)\s*:\s*(.*)$/iu,
-  addedDamage: /^Agrega (?:de )?(\d+(?:\.\d+)?) a (\d+(?:\.\d+)?) de daño de (fuego|hielo|frío|rayo)\b/i,
+  addedDamage: /^Agrega (?:de )?(\d+(?:\.\d+)?) a (\d+(?:\.\d+)?) de daño (?:de )?(físico|fuego|hielo|frío|rayo|caos)$/i,
   increasedStats: {
-    movementSpeed: /^velocidad de movimiento aumentada un (\d+(?:\.\d+)?)%$/i,
-    attackSpeed: /^velocidad de ataque aumentada un (\d+(?:\.\d+)?)%$/i
+    movementSpeed: /^velocidad de movimiento aumentada un \+?(\d+(?:\.\d+)?)%$/i,
+    attackSpeed: /^velocidad de ataque aumentada un \+?(\d+(?:\.\d+)?)%$/i
   },
   augmented: /\s*\(aumentad[oa]\)/gi,
   elementNames: {
