@@ -2,7 +2,7 @@
 
 La calculadora muestra el daño por segundo del arma y guarda hasta 25 entradas distintas en el navegador. La interfaz y las estadísticas admitidas están en inglés.
 
-[Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
+[Calculadora en GitHub Pages](https://davidvaldiviezo31.github.io/poe2_dps-calc/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
 ## Desarrollo local
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-El servidor se inicia en segundo plano. Abre [la página local](http://localhost:4321/poe2-item-dps/) en el navegador. Si Astro elige otro puerto, consulta la dirección con `pnpm astro dev status`.
+El servidor se inicia en segundo plano. Abre [la página local](http://localhost:4321/poe2_dps-calc/) en el navegador. Si Astro elige otro puerto, consulta la dirección con `pnpm astro dev status`.
 
 | Comando | Función |
 | --- | --- |
@@ -61,8 +61,8 @@ El componente `src/components/Calculator.astro` contiene el formulario y los res
 
 ## GitHub Pages
 
-`astro.config.mjs` apunta a `https://marantle.github.io` con la ruta base `/poe2-item-dps`. Para enlaces internos y recursos de `public/`, usa `import.meta.env.BASE_URL` como prefijo.
+`astro.config.mjs` apunta a `https://davidvaldiviezo31.github.io` con la ruta base `/poe2_dps-calc`. Para enlaces internos y recursos de `public/`, usa `import.meta.env.BASE_URL` como prefijo.
 
 El [flujo de publicación](.github/workflows/pages.yml) comprueba el proyecto, ejecuta las pruebas, compila y publica en cada envío a `main` o al ejecutarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
 
-**La primera publicación en el repositorio original sustituirá la calculadora pública por esta versión.** Para probarla en otro repositorio, ajusta `site` y `base` antes de publicar.
+Si cambias de repositorio, ajusta `site` al dominio de GitHub Pages y `base` al nombre del repositorio precedido por `/` antes de publicar.
