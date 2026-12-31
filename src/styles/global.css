@@ -1,0 +1,13 @@
+@import "tailwindcss";
+
+@theme {
+  --color-obsidian: #121314;
+  --color-parchment: #ede6d8;
+  --color-gold: #c8aa74;
+  --color-ash: #b1ada6;
+  --font-serif: Georgia, Cambria, "Times New Roman", serif;
+}
+
+html {
+  color-scheme: dark;
+}
