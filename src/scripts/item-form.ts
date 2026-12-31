@@ -28,15 +28,16 @@ export function readDraft(tool: Tool): Draft | undefined {
   }
 }
 
-interface FormOptions<T> {
+interface FormOptions<T extends { data: string }> {
   tool: Tool;
   parse: (data: string, ui: Messages, draft?: Draft) => T;
   display: (result: T) => void;
   reset: () => void;
-  languageChanged?: (language: Language, ui: Messages) => void;
+  languageChanged?: (language: Language, ui: Messages, current?: T) => void;
+  draftDetails?: (result: T) => Pick<Draft, 'name' | 'assumedSpeed'>;
 }
 
-export function bindItemForm<T>(options: FormOptions<T>) {
+export function bindItemForm<T extends { data: string }>(options: FormOptions<T>) {
   const form = document.querySelector<HTMLFormElement>('#calculator')!;
   const input = document.querySelector<HTMLTextAreaElement>('#weapon')!;
   const error = document.querySelector('#error')!;
@@ -45,19 +46,33 @@ export function bindItemForm<T>(options: FormOptions<T>) {
   let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined;
   let current: T | undefined;
   let revision = 0;
+  let pendingDraft: number | undefined;
+
+  function persist(draft: Draft) {
+    clearTimeout(pendingDraft);
+    pendingDraft = undefined;
+    saveDraft(options.tool, draft);
+  }
+
+  function flushDraft() {
+    if (pendingDraft !== undefined) persist({ data: input.value, inspected: false });
+  }
+
+  window.addEventListener('pagehide', flushDraft);
 
   function reset() {
     revision++;
+    if (current) options.reset();
     current = undefined;
     clipboardError = undefined;
-    error.textContent = '';
-    input.removeAttribute('aria-invalid');
-    options.reset();
+    if (error.textContent) error.textContent = '';
+    if (input.hasAttribute('aria-invalid')) input.removeAttribute('aria-invalid');
   }
 
-  function edit(data: string) {
+  function edit() {
     reset();
-    saveDraft(options.tool, { data, inspected: false });
+    clearTimeout(pendingDraft);
+    pendingDraft = window.setTimeout(flushDraft, 200);
   }
 
   function fill(data: string) {
@@ -66,34 +81,40 @@ export function bindItemForm<T>(options: FormOptions<T>) {
     input.scrollTop = 0;
   }
 
-  function show(result: T) {
+  function show(result: T, restored = false) {
     current = result;
     options.display(result);
+    if (!restored) persist({ data: result.data, inspected: true, ...options.draftDetails?.(result) });
   }
 
   function inspect(draft?: Draft) {
     try {
-      show(options.parse(input.value, ui, draft));
+      const result = options.parse(input.value, ui, draft);
+      show(result, !!draft);
     } catch (reason) {
       error.textContent = reason instanceof Error ? reason.message : options.tool === 'dps' ? ui.invalidWeapon : ui.invalidItem;
       input.setAttribute('aria-invalid', 'true');
-      if (!draft) input.focus();
+      if (!draft) {
+        persist({ data: input.value, inspected: false });
+        input.focus();
+      }
     }
   }
 
   form.addEventListener('submit', event => {
     event.preventDefault();
-    edit(input.value);
+    reset();
     inspect();
     if (current && matchMedia('(max-width: 767px)').matches) {
       document.querySelector('#result')!.scrollIntoView({ block: 'nearest' });
     }
   });
   form.addEventListener('reset', () => {
-    edit('');
+    reset();
+    persist({ data: '', inspected: false });
     input.focus();
   });
-  input.addEventListener('input', () => edit(input.value));
+  input.addEventListener('input', edit);
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
       event.preventDefault();
@@ -108,7 +129,7 @@ export function bindItemForm<T>(options: FormOptions<T>) {
       if (revision !== requestedAt) return;
       if (data.trim()) {
         fill(data);
-        edit(data);
+        edit();
       } else {
         clipboardError = 'clipboardEmpty';
         error.textContent = ui[clipboardError];
@@ -125,14 +146,13 @@ export function bindItemForm<T>(options: FormOptions<T>) {
   document.querySelector('#example')!.addEventListener('click', () => {
     const data = options.tool === 'items' ? ui.itemSample : ui.sample;
     fill(data);
-    edit(data);
+    edit();
     input.focus();
   });
 
   initializeLanguage(language => {
     ui = translate(language);
-    options.languageChanged?.(language, ui);
-    if (current) options.display(current);
+    options.languageChanged?.(language, ui, current);
     if (clipboardError) error.textContent = ui[clipboardError];
     else if (input.hasAttribute('aria-invalid')) inspect({ data: input.value, inspected: false });
   });

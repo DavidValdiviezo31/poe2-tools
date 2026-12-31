@@ -21,6 +21,7 @@
 
 html {
   color-scheme: dark;
+  scrollbar-gutter: stable;
   scroll-behavior: smooth;
   --physical: #d2c2a9;
   --fire: #e77e54;
@@ -28,6 +29,10 @@ html {
   --lightning: #e9c164;
   --chaos: #be8cdb;
   --elemental: #81bea8;
+}
+
+@supports not (scrollbar-gutter: stable) {
+  html { overflow-y: scroll; }
 }
 
 .wrap {
@@ -379,13 +384,13 @@ textarea[aria-invalid] {
 
 .emblem {
   mix-blend-mode: screen;
-  filter: brightness(1.5);
+  filter: brightness(1.7) drop-shadow(0 0 7px #ffb74133);
   animation: shimmer 5s ease-in-out infinite alternate;
 }
 
 @keyframes shimmer {
   from { opacity: .8; }
-  to { opacity: 1; filter: brightness(1.7) drop-shadow(0 0 7px #ffb74133); }
+  to { opacity: 1; }
 }
 
 .track {

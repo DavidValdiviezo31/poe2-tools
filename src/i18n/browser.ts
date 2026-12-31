@@ -17,6 +17,7 @@ function preferredLanguage(): Language {
 
 export function translate(language: Language) {
   const ui = messages[language];
+  if (document.documentElement.lang === language) return ui;
   document.documentElement.lang = language;
   for (const option of options) {
     option.setAttribute('aria-checked', String(option.lang === language));
@@ -35,6 +36,7 @@ export function translate(language: Language) {
 
 export function initializeLanguage(onChange: (language: Language) => void) {
   function closeMenu(restoreFocus = false) {
+    if (menu.hidden) return;
     menu.hidden = true;
     selector.setAttribute('aria-expanded', 'false');
     if (restoreFocus) selector.focus();
@@ -82,6 +84,7 @@ export function initializeLanguage(onChange: (language: Language) => void) {
     option.addEventListener('click', () => {
       closeMenu(true);
       const language = option.lang as Language;
+      if (language === document.documentElement.lang) return;
       onChange(language);
       try {
         localStorage.setItem(key, language);

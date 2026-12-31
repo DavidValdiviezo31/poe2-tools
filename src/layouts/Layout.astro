@@ -1,4 +1,5 @@
 ---
+import { getImage } from 'astro:assets';
 import '../styles/global.css';
 import { messages } from '../i18n';
 import { home, tools, type Tool } from '../lib/routes';
@@ -13,6 +14,7 @@ interface Props {
 const { tool } = Astro.props;
 const { en } = messages;
 const page = tool === 'home' ? home : tools[tool];
+const compactValley = await getImage({ src: valley, width: 1200, format: 'webp', quality: 80 });
 ---
 
 <!doctype html>
@@ -70,7 +72,9 @@ const page = tool === 'home' ? home : tools[tool];
     </header>
     <main>
       <div class="hero relative isolate">
-        <img src={valley.src} alt="" class="landscape" fetchpriority="high" />
+        <img src={valley.src} srcset={`${compactValley.src} 1200w, ${valley.src} ${valley.width}w`}
+          sizes="(max-width: 767px) 1200px, 100vw" width={valley.width} height={valley.height}
+          alt="" class="landscape" fetchpriority="high" />
         <div class="sparks" aria-hidden="true">
           {Array.from({length: 18}, (_, i) => <i style={`--x:${25 + i * 4.3}%;--delay:-${i * 1.7}s;--duration:${5 + i % 6}s`}></i>)}
         </div>

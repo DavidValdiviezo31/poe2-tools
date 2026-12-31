@@ -1,5 +1,5 @@
 import { readItem, type Item } from '../lib/item';
-import { bindItemForm, saveDraft } from './item-form';
+import { bindItemForm } from './item-form';
 
 const details = document.querySelector<HTMLElement>('#item-details')!;
 const empty = document.querySelector<HTMLElement>('#empty-item')!;
@@ -25,7 +25,6 @@ function showItem(item: Item) {
     }
   }
   status.textContent = item.name || item.className;
-  saveDraft('items', { data: item.data, inspected: true });
 }
 
 bindItemForm({

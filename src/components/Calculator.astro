@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { ChartNoAxesColumn, Clock, Trash, ChevronRight, X, ArrowRight } from '@lucide/astro';
 import { en } from '../i18n/en';
 import { tools } from '../lib/routes';
@@ -15,7 +16,7 @@ import emblem from '../assets/emblem.webp';
         <span id="speed" class="text-sm text-ash"></span>
       </div>
       <div id="empty-result" class="empty-state flex-1">
-        <img class="emblem" src={emblem.src} width="148" height="148" alt="" />
+        <Image class="emblem" src={emblem} width={148} height={148} densities={[1, 2]} alt="" />
         <p class="mt-4 font-serif text-xl text-parchment" data-i18n="noResults">{en.noResults}</p>
         <p class="mt-1 text-sm text-ash" data-i18n="resultsHint">{en.resultsHint}</p>
       </div>

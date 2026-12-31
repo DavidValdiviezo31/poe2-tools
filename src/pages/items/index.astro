@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import { Boxes } from '@lucide/astro';
 import Layout from '../../layouts/Layout.astro';
 import ItemInput from '../../components/ItemInput.astro';
@@ -16,7 +17,7 @@ const sections = ['properties', 'requirements', 'modifiers', 'other'] as const;
         <h2 id="item-heading"><Boxes /> <span data-i18n="reference">{en.reference}</span> A</h2>
       </div>
       <div id="empty-item" class="empty-state flex-1">
-        <img class="emblem" src={emblem.src} width="148" height="148" alt="" />
+        <Image class="emblem" src={emblem} width={148} height={148} densities={[1, 2]} alt="" />
         <p class="mt-4 text-sm text-ash" data-i18n="itemHint">{en.itemHint}</p>
       </div>
       <div id="item-details" class="wrap-anywhere" hidden>
