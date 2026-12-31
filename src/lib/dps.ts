@@ -1,81 +1,65 @@
-const labels = {
-  physical: 'Physical',
-  fire: 'Fire',
-  cold: 'Cold',
-  lightning: 'Lightning',
-  chaos: 'Chaos',
-  elemental: 'Elemental',
-};
+import { messages, type Messages } from '../i18n/index.ts';
+import { weaponTexts, type DamageType, type WeaponText } from './weapon-text/index.ts';
 
-type DamageType = keyof typeof labels;
 type DamageRange = { type: DamageType; min: number; max: number };
 
-const weaponClasses = new Set([
-  'one hand axes', 'two hand axes',
-  'one hand maces', 'two hand maces',
-  'one hand swords', 'two hand swords',
-  'bows', 'claws', 'crossbows', 'daggers', 'flails', 'quarterstaves',
-  'spears', 'talismans', 'traps', 'sceptres', 'staves', 'wands',
-]);
+function readWeapon(lines: string[], ui: Messages) {
+  const classes = weaponTexts.flatMap(text => lines.flatMap(line => {
+    const match = line.match(text.itemClass);
+    return match ? [{ text, value: match[1] }] : [];
+  }));
+  if (!classes.length) throw new Error(ui.missingClass);
+  if (classes.length > 1) throw new Error(ui.multipleWeapons);
 
-function readWeapon(lines: string[]) {
-  const classes = lines.filter(line => /^Item Class\s*:/i.test(line));
-  if (!classes.length) {
-    throw new Error('Paste the full weapon text in English, including the Item Class line.');
-  }
-  if (classes.length > 1) throw new Error('Paste one weapon at a time.');
-
-  const itemClass = classes[0].replace(/^Item Class\s*:/i, '').trim().toLowerCase()
-    .replace(/[\s-]+/g, ' ')
-    .replace(/^(one|two) handed /, '$1 hand ');
-  if (!weaponClasses.has(itemClass)) {
-    throw new Error('Only weapons are supported. Paste a weapon from Path of Exile 2.');
-  }
-
+  const { text, value } = classes[0];
+  const itemClass = text.normalizeClass(value.trim().toLowerCase().replace(/[\s-]+/g, ' '));
+  if (!text.weaponClasses.includes(itemClass)) throw new Error(ui.unsupported);
   const separator = lines.indexOf('--------');
   const header = separator === -1 ? lines : lines.slice(0, separator);
-  const names = header.filter(line => line && !line.includes(':') &&
-    !line.startsWith('You cannot use this item'));
-  const magic = header.some(line => /^Rarity:\s*Magic$/i.test(line));
-  return {
-    name: names[0] ?? 'Unnamed Item',
-    type: magic ? 'Magic Item' : names[1] ?? '',
-  };
+  const names = header.filter(line => line && !line.includes(':') && !text.warning.test(line));
+  const magic = header.some(line => text.magic.test(line));
+  return { text, name: names[0] ?? '', type: names[1] ?? '', magic };
 }
 
-function readRange(type: DamageType, text: string): DamageRange {
-  const value = text.replace(/\s*\(augmented\)/gi, '').trim();
-  const match = value.match(/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)(?:\s*\((\w+)\))?$/i);
-  const tag = match?.[3]?.toLowerCase() as DamageType | undefined;
-  const validTag = !tag || tag === type ||
+function readRange(type: DamageType, value: string, text: WeaponText, ui: Messages): DamageRange {
+  const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)(?:\s*\(([\p{L}]+)\))?$/iu);
+  const tag = match?.[3] ? text.elementNames[match[3].toLowerCase()] : type;
+  const validTag = tag === type ||
     (type === 'elemental' && ['fire', 'cold', 'lightning'].includes(tag));
   if (!match || !validTag || Number(match[1]) > Number(match[2])) {
-    throw new Error(`Check the ${labels[type]} Damage range. Use a minimum and maximum, such as 12-24.`);
+    throw new Error(ui.invalidRange(ui.damage[type]));
   }
-  return { type: tag ?? type, min: Number(match[1]), max: Number(match[2]) };
+  return { type: tag, min: Number(match[1]), max: Number(match[2]) };
 }
 
-function readDamage(lines: string[]) {
+function readDamage(lines: string[], text: WeaponText, ui: Messages) {
   const ranges: DamageRange[] = [];
   const grouped: DamageRange[] = [];
   const modifiers: DamageRange[] = [];
   const properties = new Set<DamageType>();
   for (const line of lines) {
-    const mod = line.match(/^Adds (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (Fire|Cold|Lightning) Damage\b/i);
+    const mod = line.match(text.modifier);
     if (mod) {
-      modifiers.push({ type: mod[3].toLowerCase() as DamageType, min: Number(mod[1]), max: Number(mod[2]) });
+      modifiers.push({
+        type: text.elementNames[mod[3].toLowerCase()],
+        min: Number(mod[1].replace(',', '.')),
+        max: Number(mod[2].replace(',', '.')),
+      });
       continue;
     }
 
-    const stat = line.match(/^(\w+) Damage\s*:\s*(.*)$/i);
+    const stat = line.match(text.damage);
     if (!stat) continue;
-    const type = stat[1].toLowerCase() as DamageType;
-    if (!Object.hasOwn(labels, type)) continue;
-    if (properties.has(type)) throw new Error(`The ${labels[type]} Damage stat appears twice. Paste one weapon at a time.`);
+    const field = stat[1].toLowerCase();
+    if (!Object.hasOwn(text.elementNames, field)) continue;
+    const type = text.elementNames[field];
+    if (properties.has(type)) throw new Error(ui.repeatedDamage(ui.damage[type]));
     properties.add(type);
 
     const target = type === 'elemental' ? grouped : ranges;
-    for (const text of stat[2].split(',')) target.push(readRange(type, text));
+    for (const value of text.normalizeNumbers(stat[2]).split(',')) {
+      target.push(readRange(type, value, text, ui));
+    }
   }
 
   // Prefer the game's explicit element tags over modifiers with matching values.
@@ -95,26 +79,27 @@ function readDamage(lines: string[]) {
   return ranges;
 }
 
-export function calculate(data: string, legacy = false) {
-  const lines = data.split(/\r?\n/).map(line => line.trim());
-  const weapon = readWeapon(lines);
-  const ranges = readDamage(lines);
-  if (!ranges.length) throw new Error('Paste the weapon stats in English, including at least one damage range.');
+export function calculate(data: string, legacy = false, ui: Messages = messages.en) {
+  const lines = data.normalize('NFC').split(/\r?\n/).map(line => line.trim());
+  const { text, ...weapon } = readWeapon(lines, ui);
+  const stats = lines.map(line => line.replace(text.augmented, '').trim());
+  const ranges = readDamage(stats, text, ui);
+  if (!ranges.length) throw new Error(ui.missingDamage);
 
-  const speeds = lines.filter(line => /^Attacks per Second\s*:/i.test(line));
-  if (speeds.length > 1) throw new Error('The Attacks per Second stat appears twice. Paste one weapon at a time.');
+  const speeds = stats.flatMap(line => line.match(text.speed)?.[1] ?? []);
+  if (speeds.length > 1) throw new Error(ui.repeatedSpeed);
   const assumedSpeed = legacy && !speeds.length;
-  const speed = speeds[0]?.match(/^Attacks per Second\s*:\s*(\d+(?:\.\d+)?)(?:\s*\(augmented\))?$/i);
-  const aps = assumedSpeed ? 1 : Number(speed?.[1]);
+  const speed = text.normalizeNumbers(speeds[0] ?? '');
+  const aps = assumedSpeed ? 1 : Number(speed?.match(/^\d+(?:\.\d+)?$/)?.[0]);
   if (!Number.isFinite(aps) || aps <= 0) {
-    throw new Error('Include the weapon’s Attacks per Second stat with a positive value, such as 1.35.');
+    throw new Error(ui.missingSpeed);
   }
 
   const damage = ranges.map(({ type, min, max }) => ({
-    type, label: labels[type], min, max, dps: (min + max) / 2 * aps,
+    type, min, max, dps: (min + max) / 2 * aps,
   }));
   const total = damage.reduce((sum, part) => sum + part.dps, 0);
-  if (!Number.isFinite(total)) throw new Error('Check the weapon’s damage values.');
+  if (!Number.isFinite(total)) throw new Error(ui.invalidValues);
   const physical = damage.filter(part => part.type === 'physical').reduce((sum, part) => sum + part.dps, 0);
   const elemental = damage.filter(part => part.type !== 'physical' && part.type !== 'chaos')
     .reduce((sum, part) => sum + part.dps, 0);

@@ -1,19 +1,16 @@
 import { calculate, type Calculation } from '../lib/dps';
 
-const example = `Item Class: Two Hand Maces
-Rarity: Rare
-Storm Crusher
-Great Mace
---------
-Physical Damage: 85-142 (augmented)
-Elemental Damage: 12-24, 6-40 (augmented)
-Attacks per Second: 1.35
---------
-Adds 12 to 24 Fire Damage
-Adds 6 to 40 Lightning Damage`;
+import { messages, type Language } from '../i18n';
+import { initializeLanguage, translate } from '../i18n/browser';
+
+let ui = messages.en;
+let current: Calculation | undefined;
+let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined;
+let storageError: 'temporary' | 'storageError' | undefined;
 
 const key = 'poe2_dps_calculations';
-const format = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+let format: Intl.NumberFormat;
+let rangeFormat: Intl.NumberFormat;
 const form = document.querySelector<HTMLFormElement>('#calculator')!;
 const input = document.querySelector<HTMLTextAreaElement>('#weapon')!;
 const error = document.querySelector('#error')!;
@@ -32,29 +29,34 @@ const paste = document.querySelector<HTMLButtonElement>('#paste')!;
 const damageTemplate = document.querySelector<HTMLTemplateElement>('#damage-row')!;
 const entryTemplate = document.querySelector<HTMLTemplateElement>('#history-row')!;
 
+function weaponName(result: Calculation) {
+  return result.name || ui.unnamed;
+}
+
 function showResult(result: Calculation) {
+  current = result;
   empty.hidden = true;
   breakdown.hidden = false;
-  document.querySelector('#weapon-name')!.textContent = result.name;
-  document.querySelector('#weapon-type')!.textContent = result.type;
+  document.querySelector('#weapon-name')!.textContent = weaponName(result);
+  document.querySelector('#weapon-type')!.textContent = result.magic ? ui.magic : result.type;
   document.querySelector('#speed')!.textContent = result.assumedSpeed
-    ? '1 attack/s (estimated)'
-    : `${format.format(result.aps)} attacks/s`;
+    ? ui.estimatedSpeed
+    : `${format.format(result.aps)} ${ui.attacks}`;
   document.querySelector('#total')!.textContent = format.format(result.total);
   document.querySelector('#elemental')!.textContent = format.format(result.elemental);
   damage.replaceChildren();
   for (const part of result.damage) {
     const row = damageTemplate.content.cloneNode(true) as DocumentFragment;
     const [label, range, value] = row.querySelectorAll('span');
-    label.textContent = part.label;
-    range.textContent = `${part.min}–${part.max}`;
+    label.textContent = ui.damage[part.type];
+    range.textContent = `${rangeFormat.format(part.min)}–${rangeFormat.format(part.max)}`;
     value.textContent = format.format(part.dps);
     const bar = row.querySelector<HTMLElement>('.bar')!;
     bar.style.width = `${result.total ? part.dps / result.total * 100 : 0}%`;
     bar.style.backgroundColor = `var(--${part.type})`;
     damage.append(row);
   }
-  resultStatus.textContent = `${result.name}, ${format.format(result.total)} total DPS. ${duplicateNotice.textContent}`;
+  resultStatus.textContent = `${weaponName(result)}, ${format.format(result.total)} ${ui.totalDps}. ${duplicateNotice.textContent}`;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     breakdown.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
       { duration: 300, easing: 'ease-out' });
@@ -62,6 +64,8 @@ function showResult(result: Calculation) {
 }
 
 function resetResult() {
+  current = undefined;
+  clipboardError = undefined;
   error.textContent = '';
   duplicateNotice.textContent = '';
   resultStatus.textContent = '';
@@ -109,6 +113,7 @@ function readHistory(): Calculation[] {
 }
 
 function renderHistory() {
+  notice.textContent = storageError ? ui[storageError] : '';
   clear.disabled = !history.length;
   document.querySelector('#history-count')!.textContent = history.length ? `${history.length}/25` : '';
   document.querySelector<HTMLElement>('#empty-history')!.hidden = !!history.length;
@@ -117,11 +122,11 @@ function renderHistory() {
     const row = entryTemplate.content.cloneNode(true) as DocumentFragment;
     const button = row.querySelector<HTMLButtonElement>('.entry')!;
     const [name, type] = button.querySelectorAll('span span');
-    name.textContent = result.name;
-    type.textContent = result.type;
-    const parts = [`Physical ${format.format(result.physical)}`, `Elemental ${format.format(result.elemental)}`];
+    name.textContent = weaponName(result);
+    type.textContent = result.magic ? ui.magic : result.type;
+    const parts = [`${ui.damage.physical} ${format.format(result.physical)}`, `${ui.damage.elemental} ${format.format(result.elemental)}`];
     const chaos = result.damage.find(part => part.type === 'chaos');
-    if (chaos) parts.push(`Chaos ${format.format(chaos.dps)}`);
+    if (chaos) parts.push(`${ui.damage.chaos} ${format.format(chaos.dps)}`);
     button.querySelector('.summary')!.textContent = parts.join(' · ');
     button.querySelector('.total')!.textContent = `${format.format(result.total)} DPS`;
     button.addEventListener('click', () => {
@@ -131,7 +136,8 @@ function renderHistory() {
       form.scrollIntoView({ block: 'start' });
     });
     const remove = row.querySelector<HTMLButtonElement>('.remove-entry')!;
-    remove.setAttribute('aria-label', `Remove ${result.name} from history`);
+    remove.title = ui.remove;
+    remove.setAttribute('aria-label', `${ui.remove} · ${weaponName(result)}`);
     remove.addEventListener('click', () => {
       const previous = history.slice();
       history.splice(index, 1);
@@ -154,9 +160,9 @@ function loadHistory() {
   undo.onclick = null;
   try {
     history = readHistory();
-    notice.textContent = '';
+    storageError = undefined;
   } catch {
-    notice.textContent = 'History is only available for this session.';
+    storageError = 'temporary';
   }
   renderHistory();
 }
@@ -171,9 +177,9 @@ function saveHistory() {
     } else {
       localStorage.removeItem(key);
     }
-    notice.textContent = '';
+    storageError = undefined;
   } catch {
-    notice.textContent = 'Could not update the history saved in this browser.';
+    storageError = 'storageError';
   }
   renderHistory();
 }
@@ -183,29 +189,32 @@ function recordCalculation(result: Calculation) {
   const existing = history.find(item => weaponKey(item.data) === identity);
   if (existing) {
     result.name = existing.name;
-    duplicateNotice.textContent = 'This weapon is already in your history.';
+    duplicateNotice.textContent = ui.duplicate;
     return;
   }
 
   const names = new Set(history.map(item => item.name));
-  const base = result.name;
+  const base = weaponName(result);
   for (let n = 1; names.has(result.name); n++) result.name = `${base} ${n}`;
   history = [result, ...history].slice(0, 25);
   saveHistory();
 }
 
+function validateInput() {
+  try {
+    return calculate(input.value, false, ui);
+  } catch (reason) {
+    error.textContent = reason instanceof Error ? reason.message : ui.invalidWeapon;
+    input.setAttribute('aria-invalid', 'true');
+    input.focus();
+  }
+}
+
 form.addEventListener('submit', event => {
   event.preventDefault();
   resetResult();
-  let result: Calculation;
-  try {
-    result = calculate(input.value);
-  } catch (reason) {
-    error.textContent = reason instanceof Error ? reason.message : 'Check the weapon stats.';
-    input.setAttribute('aria-invalid', 'true');
-    input.focus();
-    return;
-  }
+  const result = validateInput();
+  if (!result) return;
   recordCalculation(result);
   showResult(result);
   if (window.matchMedia('(max-width: 767px)').matches) {
@@ -231,17 +240,19 @@ paste.addEventListener('click', async () => {
     if (text.trim()) {
       fillInput(text);
     } else {
-      error.textContent = 'Your clipboard is empty. Copy a weapon in Path of Exile 2 first.';
+      clipboardError = 'clipboardEmpty';
+      error.textContent = ui[clipboardError];
     }
   } catch {
-    error.textContent = 'Paste manually with Ctrl + V or ⌘ + V.';
+    clipboardError = 'clipboardDenied';
+    error.textContent = ui[clipboardError];
   } finally {
     paste.disabled = false;
     input.focus();
   }
 });
 document.querySelector('#example')!.addEventListener('click', () => {
-  fillInput(example);
+  fillInput(ui.sample);
   input.focus();
 });
 clear.addEventListener('click', () => {
@@ -255,5 +266,15 @@ confirmClear.addEventListener('close', () => {
 });
 window.addEventListener('storage', event => {
   if (event.key === key || event.key === null) loadHistory();
+});
+initializeLanguage((language: Language) => {
+  ui = translate(language);
+  format = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6, useGrouping: false });
+  if (duplicateNotice.textContent) duplicateNotice.textContent = ui.duplicate;
+  if (current) showResult(current);
+  if (clipboardError) error.textContent = ui[clipboardError];
+  else if (input.hasAttribute('aria-invalid')) validateInput();
+  renderHistory();
 });
 loadHistory();

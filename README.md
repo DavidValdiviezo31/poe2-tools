@@ -1,6 +1,6 @@
 # Calculadora de DPS de armas para Path of Exile 2
 
-La calculadora muestra el daño por segundo del arma y guarda hasta 25 entradas distintas en el navegador. La interfaz y las estadísticas admitidas están en inglés.
+La calculadora muestra el daño por segundo del arma y guarda hasta 25 entradas distintas en el navegador. La interfaz y el lector de armas admiten inglés y español de forma independiente.
 
 [Calculadora en GitHub Pages](https://davidvaldiviezo31.github.io/poe2_dps-calc/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
@@ -29,11 +29,11 @@ La portada vive en `src/pages/index.astro` y el documento común en `src/layouts
 
 ## Uso
 
-1. Configura Path of Exile 2 en inglés, coloca el cursor sobre un arma y pulsa Ctrl+C.
-2. Usa **Paste** o Ctrl+V para pegar el texto en **Weapon stats**. También puedes cargar un arma de prueba con **Example**.
-3. Pulsa **Calculate DPS** o usa Ctrl+Enter (⌘+Enter en Mac). Selecciona una entrada de **History** para recuperar el texto y el desglose.
+1. Elige **English** o **Español** en la cabecera. La página empieza en inglés y recuerda tu elección en el navegador.
+2. Coloca el cursor sobre un arma en Path of Exile 2 y pulsa Ctrl+C. Usa **Pegar** o Ctrl+V para introducir el texto completo en **Datos del arma**. También puedes usar **Ejemplo**.
+3. Pulsa **Calcular DPS** o usa Ctrl+Enter (⌘+Enter en Mac). Selecciona una entrada del **Historial** para recuperar el texto y el desglose.
 
-**Clear** vacía el formulario y el resultado. La **×** junto a cada arma elimina esa entrada. **Undo** permite recuperarla hasta el siguiente cambio del historial. **Clear history** elimina todos los cálculos guardados después de confirmar.
+**Limpiar** vacía el formulario y el resultado. La **×** junto a cada arma elimina esa entrada. **Deshacer** permite recuperarla hasta el siguiente cambio del historial. **Borrar historial** elimina todos los cálculos guardados después de confirmar.
 
 Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya está en el historial. La comparación usa el texto completo del objeto e ignora las diferencias de mayúsculas, espacios y líneas vacías. Dos armas con el mismo nombre y estadísticas distintas se guardan por separado.
 
@@ -41,11 +41,17 @@ Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya es
 
 Para cada tipo de daño, el DPS del arma es `(mínimo + máximo) / 2 × ataques por segundo`. Por ejemplo, un arma con 20–40 de daño físico y 1,5 ataques por segundo tiene 45 de DPS físico. El subtotal elemental suma fuego, frío y rayo. El total suma físico, elemental y caos.
 
-El módulo `src/lib/dps.ts` exige una única línea `Item Class` con una clase de arma reconocida. Aplica el mismo filtro al recuperar el historial. Para calcular el DPS, el arma debe tener al menos un rango de daño y la estadística `Attacks per Second`. Para entradas antiguas de armas sin velocidad de ataque, se conserva la estimación original de un ataque por segundo.
+El módulo `src/lib/dps.ts` identifica el idioma del objeto mediante `Item Class` o `Clase de objeto` y valida la clase de arma. Aplica el mismo filtro al recuperar el historial. El arma debe tener al menos un rango de daño y la estadística `Attacks per Second` o `Ataques por segundo`. Para entradas antiguas sin velocidad de ataque, se conserva la estimación original de un ataque por segundo.
 
-El lector admite rangos decimales y las etiquetas `(fire)`, `(cold)` y `(lightning)` en `Elemental Damage`. Cuando faltan las etiquetas, busca modificadores con los mismos valores. Los rangos sin identificar se incluyen en el subtotal elemental.
+El lector admite rangos decimales y las etiquetas `(fire)`, `(cold)` y `(lightning)` o `(fuego)`, `(hielo)` y `(rayo)`. En español admite punto o coma decimal. Cuando faltan las etiquetas, busca modificadores con los mismos valores. Los rangos sin identificar se incluyen en el subtotal elemental.
 
 El componente `src/components/Calculator.astro` contiene el formulario y los resultados. El script `src/scripts/calculator.ts` lee la clave `poe2_dps_calculations` de la versión original y recalcula cada entrada a partir del texto del arma. El historial se comparte entre páginas del mismo origen en el mismo navegador. El servidor local y GitHub Pages tienen historiales independientes.
+
+## Añadir un idioma
+
+1. Crea un catálogo en `src/i18n/` con la estructura de `en.ts` y regístralo en `src/i18n/index.ts`. El selector usa los idiomas registrados y `browser.ts` guarda la preferencia en `poe2_language`.
+2. Para reconocer armas del cliente en ese idioma, crea un archivo en `src/lib/weapon-text/` con las clases, etiquetas, modificadores y formato decimal. Regístralo en `src/lib/weapon-text/index.ts`.
+3. Añade un ejemplo de arma a las pruebas de `tests/dps.test.mjs` y ejecuta `pnpm test` y `pnpm check`.
 
 ## Ideas para futuras versiones
 
@@ -56,7 +62,6 @@ El componente `src/components/Calculator.astro` contiene el formulario y los res
 | Biblioteca personal | Etiquetar armas por personaje o liga, ordenar por DPS y exportar o importar la colección. |
 | Comparación de precios | Introducir precios en la misma moneda y calcular el coste por punto de DPS ganado. |
 | Enlaces compartibles | Compartir una comparación mediante una URL que contenga solo los datos elegidos. |
-| Español | Traducir la interfaz y adaptar el lector a los nombres de estadísticas y modificadores del cliente en español una vez validada la calculadora en inglés. |
 | DPS de habilidades | Estimar el daño de una habilidad con sus multiplicadores, críticos y resistencias del objetivo. Mostrar los supuestos junto al resultado. |
 
 ## GitHub Pages

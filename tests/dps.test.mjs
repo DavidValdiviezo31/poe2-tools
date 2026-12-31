@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calculate } from '../src/lib/dps.ts';
+import { messages } from '../src/i18n/index.ts';
 
 const weapon = (stats, itemClass = 'Bows') =>
   `Item Class: ${itemClass}\r\nRarity: Rare\r\nStorm Wind\r\nShort Bow\r\n--------\r\n${stats}`;
@@ -53,4 +54,50 @@ test('only a legacy entry may omit attack speed', () => {
   assert.throws(() => calculate(data), /Attacks per Second/);
   assert.equal(calculate(data, true).total, 30);
   assert.equal(calculate(data, true).assumedSpeed, true);
+});
+
+test('weapon text and interface language are independent', () => {
+  for (const ui of Object.values(messages)) {
+    const english = calculate(messages.en.sample, false, ui);
+    const spanish = calculate(messages.es.sample, false, ui);
+    assert.deepEqual(spanish.damage, english.damage);
+    assert.equal(spanish.total, english.total);
+    assert.equal(spanish.name, 'Triturador de tormentas');
+    assert.equal(english.name, 'Storm Crusher');
+  }
+});
+
+test('Spanish decimal commas, grouped ranges, modifiers and magic rarity', () => {
+  const result = calculate(`Clase de objeto: Bastones
+Rareza: Mágico
+Bastón de hielo
+--------
+Daño físico: 14,3-24,05 (aumentado)
+Daño elemental: 7,7-12,95, 2-6 (fuego), 3-5 (rayo)
+Daño de caos: 1-3 (caos)
+Ataques por segundo: 1,65 (aumentado)
+--------
+Agrega de 7,7 a 12,95 de daño de hielo`);
+  assert.equal(result.magic, true);
+  assert.equal(result.aps, 1.65);
+  assert.deepEqual(result.damage.map(part => part.type), ['physical', 'chaos', 'cold', 'fire', 'lightning']);
+  assert.ok(Math.abs(result.total - 65.175) < 1e-10);
+  assert.ok(Math.abs(result.elemental - 30.23625) < 1e-10);
+});
+
+test('Spanish weapon classes and localized validation', () => {
+  const stats = 'Daño de hielo: 10-20 (hielo)\nAtaques por segundo: 1.5';
+  for (const itemClass of ['Arcos', 'Mazas a una mano', 'Espadas a dos manos', 'Ballestas', 'Garras', 'Lanzas', 'Talismanes']) {
+    assert.equal(calculate(`Clase de objeto: ${itemClass}\n${stats}`).total, 22.5);
+  }
+  assert.throws(() => calculate(`Clase de objeto: Anillos\n${stats}`, false, messages.es), /Solo se admiten armas/);
+  assert.throws(() => calculate(weapon('Physical Damage: 20-40'), false, messages.es), /Ataques por segundo/);
+  assert.throws(() => calculate(messages.en.sample + '\n' + messages.es.sample), /one weapon/);
+});
+
+test('Spanish range separators work with or without spaces', () => {
+  for (const ranges of ['10-20,30-40', '10,5-19,5,30,5-39,5', '10,5-19,5, 30,5-39,5', '10-20, 30-40', '10-20,30.5-39.5']) {
+    const result = calculate(`Clase de objeto: Arcos\nDaño elemental: ${ranges}\nAtaques por segundo: 1,5`);
+    assert.equal(result.total, 75);
+  }
 });
