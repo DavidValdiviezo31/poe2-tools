@@ -1,9 +1,10 @@
 ---
 import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search } from '@lucide/astro';
 import { en } from '../i18n/en';
+import type { Tool } from '../lib/routes';
 
 interface Props {
-  tool: 'items' | 'dps';
+  tool: Tool;
 }
 
 const items = Astro.props.tool === 'items';

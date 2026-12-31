@@ -1,21 +1,16 @@
 ---
-import { ArrowRight, Boxes, Swords } from '@lucide/astro';
+import { ArrowRight } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
 import { en } from '../i18n/en';
-import { routes } from '../lib/routes';
-
-const tools = [
-  { url: routes.dps, icon: Swords, title: 'dpsCard', summary: 'subtitle' },
-  { url: routes.items, icon: Boxes, title: 'itemCard', summary: 'itemSubtitle' },
-] as const;
+import { tools } from '../lib/routes';
 ---
 
 <Layout tool="home">
   <div class="wrap relative grid gap-5 pb-16 sm:gap-6 md:grid-cols-2">
-    {tools.map(({ url, icon: Icon, title, summary }) => (
-      <a class="panel tool-card" href={url}>
-        <h2><Icon /><span data-i18n={title}>{en[title]}</span><ArrowRight class="ml-auto" /></h2>
-        <p data-i18n={summary} class="mt-3 text-sm leading-relaxed text-ash">{en[summary]}</p>
+    {Object.values(tools).map(({ href, icon: Icon, card, subtitle }) => (
+      <a class="panel tool-card" href={href}>
+        <h2><Icon /><span data-i18n={card}>{en[card]}</span><ArrowRight class="ml-auto" /></h2>
+        <p data-i18n={subtitle} class="mt-3 text-sm leading-relaxed text-ash">{en[subtitle]}</p>
       </a>
     ))}
   </div>

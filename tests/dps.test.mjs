@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { calculate } from '../src/lib/dps.ts';
+import { calculate, calculateItem } from '../src/lib/dps.ts';
+import { readItem } from '../src/lib/item.ts';
 import { messages } from '../src/i18n/index.ts';
 
 const weapon = (stats, itemClass = 'Bows') =>
@@ -100,4 +101,35 @@ test('Spanish range separators work with or without spaces', () => {
     const result = calculate(`Clase de objeto: Arcos\nDaño elemental: ${ranges}\nAtaques por segundo: 1,5`);
     assert.equal(result.total, 75);
   }
+});
+
+test('a parsed weapon with a grouped thousands separator can be reused for DPS', () => {
+  for (const space of [' ', '\u00a0', '\u202f']) {
+    const data = weapon(`Physical Damage: 838-1${space}270 (augmented)
+Attacks per Second: 1.90 (augmented)`, 'Quarterstaves');
+    const item = readItem(data);
+    assert.equal(item.properties[0].raw, `Physical Damage: 838-1${space}270 (augmented)`);
+    assert.equal(calculateItem(item).total, 2002.6);
+    assert.deepEqual(calculateItem(item), calculate(data));
+  }
+});
+
+test('explicit elemental tags take precedence over identical unlabelled rolls', () => {
+  const result = calculate(weapon(`Elemental Damage: 10-20, 10-20 (fire)
+Fire Damage: 10-20 (fire)
+Attacks per Second: 2
+--------
+Adds 10(8-12) to 20(18-22) Cold Damage`));
+  assert.deepEqual(result.damage.map(part => part.type), ['fire', 'cold']);
+  assert.equal(result.total, 60);
+});
+
+test('ambiguous rolls stay elemental and never add modifier damage twice', () => {
+  const result = calculate(weapon(`Elemental Damage: 10-20
+Attacks per Second: 2
+--------
+Adds 10 to 20 Fire Damage
+Adds 10 to 20 Lightning Damage`));
+  assert.equal(result.total, 30);
+  assert.equal(result.damage[0].type, 'elemental');
 });

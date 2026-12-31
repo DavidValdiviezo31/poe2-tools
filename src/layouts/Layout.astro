@@ -1,29 +1,18 @@
 ---
 import '../styles/global.css';
 import { messages } from '../i18n';
-import { routes } from '../lib/routes';
-import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown, Boxes } from '@lucide/astro';
+import { home, tools, type Tool } from '../lib/routes';
+import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown } from '@lucide/astro';
 import valley from '../assets/valley.webp';
 import favicon from '../assets/favicon.png';
 
 interface Props {
-  tool: keyof typeof routes;
+  tool: Tool | 'home';
 }
 
 const { tool } = Astro.props;
 const { en } = messages;
-const pages = {
-  home: { title: 'homeTitle', description: 'homeDescription', subtitle: 'homeSubtitle', guide: [] },
-  dps: {
-    title: 'title', description: 'description', subtitle: 'subtitle',
-    guide: ['guideCopy', 'guidePaste', 'guideCalculate', 'guideHistory'], details: 'guideFormula',
-  },
-  items: {
-    title: 'itemTitle', description: 'itemDescription', subtitle: 'itemSubtitle',
-    guide: ['itemGuideCopy', 'itemGuidePaste', 'itemGuideInspect', 'itemGuideReference'], details: 'itemGuideDetails',
-  },
-} as const;
-const page = pages[tool];
+const page = tool === 'home' ? home : tools[tool];
 ---
 
 <!doctype html>
@@ -39,15 +28,16 @@ const page = pages[tool];
   <body class="bg-obsidian text-parchment antialiased">
     <header class="border-b border-gold/15 bg-black/30">
       <div class="wrap flex min-h-16 flex-wrap items-center justify-between sm:min-h-[72px]">
-        <a href={routes.home} aria-current={tool === "home" ? "page" : undefined} class="brand flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight">
+        <a href={home.href} aria-current={tool === "home" ? "page" : undefined} class="brand flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight">
           <Swords size={28} class="text-gold" stroke-width={1.6} />
           <span>PoE2 <span class="text-gold">Tools</span></span>
         </a>
         <nav class="tool-tabs" aria-label={en.tools} data-i18n-label="tools">
-          <a href={routes.dps} aria-current={tool === 'dps' ? 'page' : undefined}><Swords size={17} /> DPS</a>
-          <a href={routes.items} aria-current={tool === 'items' ? 'page' : undefined}>
-            <Boxes size={17} /><span data-i18n="items">{en.items}</span>
-          </a>
+          {Object.entries(tools).map(([id, { href, tab, icon: Icon }]) => (
+            <a href={href} aria-current={tool === id ? 'page' : undefined}>
+              <Icon size={17} /><span data-i18n={tab}>{en[tab]}</span>
+            </a>
+          ))}
         </nav>
         <nav class="utility-nav flex items-center gap-4 text-sm sm:gap-6">
           {tool !== 'home' && (
@@ -87,11 +77,13 @@ const page = pages[tool];
         <div class="wrap relative">
           <p class="eyebrow">Path of Exile 2</p>
           <h1 class="mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]">
-            {tool === 'home' ? (<>PoE2 <span class="text-gold">Tools</span></>) : tool === 'items' ? (
-              <><span data-i18n="itemHeadingBefore">{en.itemHeadingBefore}</span> <span class="text-gold" data-i18n="itemHeading">{en.itemHeading}</span> <span data-i18n="itemHeadingAfter">{en.itemHeadingAfter}</span></>
-            ) : (
-              <><span data-i18n="headingBefore">{en.headingBefore}</span> <span class="text-gold">DPS</span> <span data-i18n="headingAfter">{en.headingAfter}</span></>
-            )}
+            {'heading' in page ? (
+              <>
+                <span data-i18n={page.heading[0]}>{en[page.heading[0]]}</span>{' '}
+                <span class="text-gold" data-i18n={page.heading[1]}>{en[page.heading[1]]}</span>{' '}
+                <span data-i18n={page.heading[2]}>{en[page.heading[2]]}</span>
+              </>
+            ) : (<>PoE2 <span class="text-gold">Tools</span></>)}
           </h1>
           <p class="mt-3 max-w-[34rem] text-sm text-ash sm:text-base" data-i18n={page.subtitle}>{en[page.subtitle]}</p>
         </div>
@@ -116,6 +108,6 @@ const page = pages[tool];
 </html>
 
 <script>
-  const guide = document.querySelector<HTMLDialogElement>('#guide')!;
-  document.querySelector('#guide-button')?.addEventListener('click', () => guide.showModal());
+  const guide = document.querySelector<HTMLDialogElement>('#guide');
+  document.querySelector('#guide-button')?.addEventListener('click', () => guide?.showModal());
 </script>

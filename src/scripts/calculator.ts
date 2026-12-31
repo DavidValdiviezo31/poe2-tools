@@ -1,11 +1,11 @@
 import { calculate, type Calculation } from '../lib/dps';
 import { messages } from '../i18n';
-import { bindItemForm, saveDraft } from './item-form';
+import { addCalculation, decodeHistory, encodeHistory, historyKey, historyLimit } from '../lib/history';
+import { bindItemForm, readDraft, saveDraft } from './item-form';
 
 let ui = messages.en;
 let storageError: 'temporary' | 'storageError' | undefined;
 
-const key = 'poe2_dps_calculations';
 let format: Intl.NumberFormat;
 let rangeFormat: Intl.NumberFormat;
 const empty = document.querySelector<HTMLElement>('#empty-result')!;
@@ -14,6 +14,9 @@ const damage = document.querySelector('#damage')!;
 const entries = document.querySelector('#entries')!;
 const clear = document.querySelector<HTMLButtonElement>('#clear-history')!;
 const confirmClear = document.querySelector<HTMLDialogElement>('#confirm-clear')!;
+const confirmTransfer = document.querySelector<HTMLDialogElement>('#confirm-transfer')!;
+const sendItem = document.querySelector<HTMLButtonElement>('#send-item')!;
+const transferError = document.querySelector('#transfer-error')!;
 const notice = document.querySelector('#storage-notice')!;
 const duplicateNotice = document.querySelector('#duplicate-notice')!;
 const resultStatus = document.querySelector('#result-status')!;
@@ -57,6 +60,7 @@ function showResult(result: Calculation) {
 }
 
 function resetResult() {
+  transferError.textContent = '';
   duplicateNotice.textContent = '';
   resultStatus.textContent = '';
   empty.hidden = false;
@@ -64,40 +68,10 @@ function resetResult() {
   document.querySelector('#speed')!.textContent = '';
 }
 
-function weaponKey(data: string) {
-  return data.toLowerCase().split(/\r?\n/)
-    .map(line => line.trim().replace(/\s+/g, ' ').replace(/ *([:,-]) */g, '$1'))
-    .filter(Boolean)
-    .join('\n');
-}
-
-function readHistory(): Calculation[] {
-  const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]');
-  if (!Array.isArray(saved)) return [];
-  const results: Calculation[] = [];
-  const seen = new Set<string>();
-  for (const item of saved) {
-    if (typeof item?.data !== 'string') continue;
-    const identity = weaponKey(item.data);
-    if (seen.has(identity)) continue;
-    try {
-      // Recalculate legacy entries from the copied text, never from saved HTML.
-      const result = calculate(item.data, item.assumedSpeed || typeof item.results === 'string');
-      if (typeof item.name === 'string') result.name = item.name;
-      results.push(result);
-      seen.add(identity);
-      if (results.length === 25) break;
-    } catch {
-      // An invalid entry should not prevent the rest of the history from loading.
-    }
-  }
-  return results;
-}
-
 function renderHistory() {
   notice.textContent = storageError ? ui[storageError] : '';
   clear.disabled = !history.length;
-  document.querySelector('#history-count')!.textContent = history.length ? `${history.length}/25` : '';
+  document.querySelector('#history-count')!.textContent = history.length ? `${history.length}/${historyLimit}` : '';
   document.querySelector<HTMLElement>('#empty-history')!.hidden = !!history.length;
   entries.replaceChildren();
   for (const [index, result] of history.entries()) {
@@ -138,7 +112,7 @@ function loadHistory() {
   undoRow.hidden = true;
   undo.onclick = null;
   try {
-    history = readHistory();
+    history = decodeHistory(localStorage.getItem(historyKey));
     storageError = undefined;
   } catch {
     storageError = 'temporary';
@@ -151,10 +125,9 @@ function saveHistory() {
   undo.onclick = null;
   try {
     if (history.length) {
-      const saved = history.map(({ name, data, assumedSpeed }) => ({ name, data, assumedSpeed }));
-      localStorage.setItem(key, JSON.stringify(saved));
+      localStorage.setItem(historyKey, encodeHistory(history));
     } else {
-      localStorage.removeItem(key);
+      localStorage.removeItem(historyKey);
     }
     storageError = undefined;
   } catch {
@@ -164,27 +137,36 @@ function saveHistory() {
 }
 
 function recordCalculation(result: Calculation) {
-  const identity = weaponKey(result.data);
-  const existing = history.find(item => weaponKey(item.data) === identity);
-  if (existing) {
-    result.name = existing.name;
+  const next = addCalculation(history, result);
+  if (next.duplicate) {
     duplicateNotice.textContent = ui.duplicate;
-    return;
+  } else {
+    history = next.history;
+    saveHistory();
   }
-
-  const names = new Set(history.map(item => item.name));
-  const base = weaponName(result);
-  for (let n = 1; names.has(result.name); n++) result.name = `${base} ${n}`;
-  history = [result, ...history].slice(0, 25);
-  saveHistory();
+  return next.result;
 }
 
-document.querySelector('#send-item')!.addEventListener('click', event => {
-  const data = document.querySelector<HTMLTextAreaElement>('#weapon')!.value;
-  if (!saveDraft('items', { data, inspected: true })) {
-    event.preventDefault();
-    document.querySelector('#error')!.textContent = ui.transferError;
+function transferItem() {
+  if (!form.current) return;
+  if (!saveDraft('items', { data: form.current.data, inspected: true })) {
+    transferError.textContent = ui.transferError;
+    return;
   }
+  window.location.assign(sendItem.dataset.destination!);
+}
+
+sendItem.addEventListener('click', () => {
+  const previous = readDraft('items')?.data;
+  if (previous?.trim() && previous !== form.current?.data) {
+    confirmTransfer.returnValue = '';
+    confirmTransfer.showModal();
+  } else {
+    transferItem();
+  }
+});
+confirmTransfer.addEventListener('close', () => {
+  if (confirmTransfer.returnValue === 'replace') transferItem();
 });
 
 clear.addEventListener('click', () => {
@@ -197,14 +179,17 @@ confirmClear.addEventListener('close', () => {
   saveHistory();
 });
 window.addEventListener('storage', event => {
-  if (event.key === key || event.key === null) loadHistory();
+  if (event.key === historyKey || event.key === null) loadHistory();
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) loadHistory();
 });
 const form = bindItemForm<Calculation>({
   tool: 'dps',
   parse(data, language, draft) {
     const result = calculate(data, draft?.assumedSpeed, language);
-    if (!draft) recordCalculation(result);
-    else if (typeof draft.name === 'string') result.name = draft.name;
+    if (!draft) return recordCalculation(result);
+    if (typeof draft.name === 'string') result.name = draft.name;
     return result;
   },
   display: showResult,
@@ -212,8 +197,9 @@ const form = bindItemForm<Calculation>({
   languageChanged(language, translations) {
     ui = translations;
     format = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6, useGrouping: false });
+    rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6 });
     if (duplicateNotice.textContent) duplicateNotice.textContent = ui.duplicate;
+    if (transferError.textContent) transferError.textContent = ui.transferError;
     renderHistory();
   },
 });

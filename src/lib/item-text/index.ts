@@ -1,8 +1,8 @@
 import { english } from './en.ts';
 import { spanish } from './es.ts';
-import type { Messages } from '../../i18n/index.ts';
+export type DamageType = 'physical' | 'chaos' | 'fire' | 'cold' | 'lightning' | 'elemental';
+export type DamageRange = { type: DamageType; min: number; max: number };
 
-export type DamageType = keyof Messages['damage'];
 export interface ItemText {
   itemClass: RegExp;
   classes: Record<string, string>;
@@ -16,10 +16,17 @@ export interface ItemText {
   metadata: RegExp;
   speed: RegExp;
   damage: RegExp;
-  modifier: RegExp;
+  addedDamage: RegExp;
+  increasedStats: Record<string, RegExp>;
   augmented: RegExp;
   elementNames: Record<string, DamageType>;
   normalizeNumbers: (value: string) => string;
 }
 
 export const itemTexts: ItemText[] = [english, spanish];
+
+// The client groups thousands with regular, non-breaking or narrow spaces.
+export function normalizeNumberText(value: string, text: ItemText) {
+  const ungrouped = value.replace(/(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, '');
+  return text.normalizeNumbers(ungrouped);
+}

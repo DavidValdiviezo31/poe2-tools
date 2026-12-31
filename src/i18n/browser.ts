@@ -86,9 +86,19 @@ export function initializeLanguage(onChange: (language: Language) => void) {
       try {
         localStorage.setItem(key, language);
       } catch {
-        // The selected language remains active until the next reload.
+        // The current page still works if browser storage is unavailable.
       }
     });
   }
+  function syncLanguage() {
+    const language = preferredLanguage();
+    if (language !== document.documentElement.lang) onChange(language);
+  }
+  window.addEventListener('storage', event => {
+    if (event.key === key || event.key === null) syncLanguage();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncLanguage();
+  });
   onChange(preferredLanguage());
 }

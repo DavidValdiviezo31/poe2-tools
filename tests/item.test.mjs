@@ -77,6 +77,33 @@ Ataques por segundo: 1,5 (aumentado)`);
 
 test('accepts one item only, with localized feedback', () => {
   assert.throws(() => readItem('Item Class:'), /Item Class/);
+  assert.throws(() => readItem('Item Class: Rings\nRarity: Rare'), /no details/);
   assert.throws(() => readItem('Invalid text', messages.es), /Clase de objeto/);
   assert.throws(() => readItem(messages.en.sample + '\n' + messages.es.itemSample), /one item/);
+});
+
+test('inline requirements, shield families and advanced rolls retain equivalent values', () => {
+  const en = readItem(`Item Class: Tower Shields
+Rarity: Rare
+Wall
+Tower Shield
+--------
+Requires: Level 44, 50 Str, 35 Dex
+--------
++75(70-80) to maximum Life
++32(30-34)% to Fire Resistance`);
+  const es = readItem(`Clase de objeto: Escudos torre
+Rareza: Raro
+Muro
+Escudo torre
+--------
+Requiere: Nivel 44, 50 Fue, 35 Des
+--------
++75(70-80) a la vida máxima
++32(30-34)% a la resistencia al fuego`);
+  for (const item of [en, es]) {
+    assert.equal(item.classId, 'towerShields');
+    assert.deepEqual(item.requirements[0].values, { level: 44, strength: 50, dexterity: 35 });
+    assert.deepEqual(item.modifiers.map(({ id, value }) => [id, value]), [['life', 75], ['fireResistance', 32]]);
+  }
 });

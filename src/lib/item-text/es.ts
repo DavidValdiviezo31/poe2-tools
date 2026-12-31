@@ -12,6 +12,9 @@ export const spanish: ItemText = {
     anillos: 'rings', amuletos: 'amulets', cinturones: 'belts', viales: 'charms',
     cascos: 'helmets', 'armaduras corporales': 'bodyArmours', guantes: 'gloves', botas: 'boots',
     escudos: 'shields', broqueles: 'bucklers', carcajes: 'quivers', focos: 'foci', joyas: 'jewels',
+    'escudos torre': 'towerShields', 'escudos heráldicos': 'crestShields', targes: 'targes',
+    'piedras guía': 'waystones', 'frascos de vida': 'lifeFlasks', 'frascos de maná': 'manaFlasks',
+    'objetos monetarios apilables': 'currency',
     'gemas de habilidad': 'skillGems', 'gemas de asistencia': 'supportGems', 'objetos monetarios': 'currency',
   },
   normalizeClass: (value: string) => value,
@@ -28,7 +31,10 @@ export const spanish: ItemText = {
     engarces: 'sockets', 'tamaño de la pila': 'stackSize', nivel: 'level', espíritu: 'spirit',
   },
   requirements: /^(?:Requiere|Requisitos)\s*:/i,
-  requirementNames: { nivel: 'level', fue: 'strength', des: 'dexterity', int: 'intelligence' },
+  requirementNames: {
+    nivel: 'level', fue: 'strength', des: 'dexterity', int: 'intelligence',
+    fuerza: 'strength', destreza: 'dexterity', inteligencia: 'intelligence',
+  },
   modifiers: {
     'a la vida máxima': 'life', 'al maná máximo': 'mana', 'al escudo de energía máximo': 'energyShield',
     'a la fuerza': 'strength', 'a la destreza': 'dexterity', 'a la inteligencia': 'intelligence',
@@ -39,7 +45,11 @@ export const spanish: ItemText = {
   metadata: /^(?:Corrupt[oa]|Sin identificar|Reflejad[oa]|Fracturad[oa]|Nota:|Precio:|No puedes usar este objeto)/i,
   speed: /^Ataques por segundo\s*:\s*(.*)$/i,
   damage: /^Daño (?:de )?([\p{L}]+)\s*:\s*(.*)$/iu,
-  modifier: /^Agrega (?:de )?(\d+(?:[.,]\d+)?) a (\d+(?:[.,]\d+)?) de daño de (fuego|hielo|frío|rayo)\b/i,
+  addedDamage: /^Agrega (?:de )?(\d+(?:\.\d+)?) a (\d+(?:\.\d+)?) de daño de (fuego|hielo|frío|rayo)\b/i,
+  increasedStats: {
+    movementSpeed: /^velocidad de movimiento aumentada un (\d+(?:\.\d+)?)%$/i,
+    attackSpeed: /^velocidad de ataque aumentada un (\d+(?:\.\d+)?)%$/i,
+  },
   augmented: /\s*\(aumentad[oa]\)/gi,
   elementNames: {
     físico: 'physical', fisico: 'physical', fuego: 'fire', hielo: 'cold', frío: 'cold',

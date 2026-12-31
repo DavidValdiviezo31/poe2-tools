@@ -1,48 +1,12 @@
 import { messages, type Messages } from '../i18n/index.ts';
-import { itemTexts, type ItemText } from './item-text/index.ts';
-
-export interface ItemField {
-  raw: string;
-  id?: string;
-  value?: number;
-}
+import { itemTexts } from './item-text/index.ts';
+import { lookup, readProperty, readModifier, readRequirement, type ItemField } from './item-text/fields.ts';
 
 const weaponClasses = new Set([
   'oneHandAxes', 'twoHandAxes', 'oneHandMaces', 'twoHandMaces', 'oneHandSwords', 'twoHandSwords',
   'bows', 'claws', 'crossbows', 'daggers', 'flails', 'quarterstaves', 'spears', 'talismans',
   'traps', 'sceptres', 'staves', 'wands',
 ]);
-
-function lookup(map: Record<string, string>, key: string) {
-  return Object.hasOwn(map, key) ? map[key] : undefined;
-}
-
-function readProperty(raw: string, text: ItemText): ItemField | undefined {
-  const line = raw.replace(text.augmented, '').trim();
-  const speed = line.match(text.speed);
-  if (speed) {
-    const value = text.normalizeNumbers(speed[1]);
-    return { raw, id: 'attacksPerSecond', value: /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined };
-  }
-  const damage = line.match(text.damage);
-  if (damage && Object.hasOwn(text.elementNames, damage[1].toLowerCase())) {
-    return { raw, id: `damage.${text.elementNames[damage[1].toLowerCase()]}` };
-  }
-  const property = line.match(/^([^:]+):\s*(.*)$/);
-  if (!property) return;
-  const id = lookup(text.properties, property[1].trim().toLowerCase());
-  if (!id) return;
-  const number = text.normalizeNumbers(property[2]).match(/^[+-]?\d+(?:\.\d+)?(?=%|$)/);
-  return { raw, id, value: number ? Number(number[0]) : undefined };
-}
-
-function readModifier(raw: string, text: ItemText): ItemField {
-  const line = raw.replace(/\s*\([\p{L}]+\)$/u, '').trim().toLowerCase();
-  const match = line.match(/^([+-]?\d+(?:[.,]\d+)?)%?\s+(.+)$/);
-  const id = match && lookup(text.modifiers, match[2]);
-  if (!match || !id) return { raw };
-  return { raw, id, value: Number(text.normalizeNumbers(match[1])) };
-}
 
 export function readItem(data: string, ui: Messages = messages.en, context: 'item' | 'weapon' = 'item') {
   const lines = data.normalize('NFC').split(/\r?\n/).map(line => line.trim()).filter(Boolean);
@@ -77,8 +41,7 @@ export function readItem(data: string, ui: Messages = messages.en, context: 'ite
     if (text.itemClass.test(raw) || text.rarity.test(raw)) continue;
     if (text.requirements.test(raw)) inRequirements = true;
     if (inRequirements) {
-      const label = raw.split(':')[0].toLowerCase();
-      requirements.push({ raw, id: lookup(text.requirementNames, label) });
+      requirements.push(readRequirement(raw, text));
       continue;
     }
     const property = readProperty(raw, text);
@@ -95,10 +58,13 @@ export function readItem(data: string, ui: Messages = messages.en, context: 'ite
     }
   }
 
+  if (context === 'item' && !names.length && !properties.length && !modifiers.length && !requirements.length && !other.length) {
+    throw new Error(ui.incompleteItem);
+  }
   const magic = rarityId === 'magic';
   const base = names[1] ?? (magic || rarityId === 'rare' || rarityId === 'unique' ? '' : names[0] ?? '');
   return {
-    data, text, className, classId, isWeapon, rarity, rarityId, magic,
+    data, className, classId, isWeapon, rarity, rarityId, magic,
     name: names[0] ?? '', base, properties, requirements, modifiers, other,
   };
 }

@@ -1,7 +1,7 @@
 ---
 import { ChartNoAxesColumn, Clock, Trash, ChevronRight, X, ArrowRight } from '@lucide/astro';
 import { en } from '../i18n/en';
-import { routes } from '../lib/routes';
+import { tools } from '../lib/routes';
 import ItemInput from './ItemInput.astro';
 import emblem from '../assets/emblem.webp';
 ---
@@ -34,9 +34,10 @@ import emblem from '../assets/emblem.webp';
         <p class="mt-4 flex justify-between border-t border-gold/20 pt-3 text-sm text-ash">
           <span data-i18n="elementalDps">{en.elementalDps}</span> <strong class="font-medium text-parchment tabular-nums" id="elemental"></strong>
         </p>
-        <a id="send-item" href={routes.items} class="quiet mt-3 w-fit">
+        <button id="send-item" type="button" data-destination={tools.items.href} class="quiet mt-3 w-fit">
           <span data-i18n="sendItem">{en.sendItem}</span><ArrowRight size={16} />
-        </a>
+        </button>
+        <p id="transfer-error" role="alert" class="text-sm text-red-300 empty:hidden"></p>
         <p id="duplicate-notice" class="mt-3 text-sm text-gold empty:hidden"></p>
       </div>
       <p class="sr-only" role="status" id="result-status"></p>
@@ -81,6 +82,14 @@ import emblem from '../assets/emblem.webp';
     <button class="remove-entry quiet shrink-0" title={en.remove} data-i18n-title="remove"><X size={17} /></button>
   </li>
 </template>
+<dialog id="confirm-transfer" aria-labelledby="transfer-title">
+  <h2 id="transfer-title" data-i18n="replaceItem">{en.replaceItem}</h2>
+  <p class="my-5 text-sm text-ash" data-i18n="replaceWarning">{en.replaceWarning}</p>
+  <form method="dialog" class="flex flex-wrap justify-end gap-3">
+    <button class="secondary" value="cancel" data-i18n="cancel">{en.cancel}</button>
+    <button class="primary" value="replace" data-i18n="replace">{en.replace}</button>
+  </form>
+</dialog>
 <dialog id="confirm-clear" aria-labelledby="clear-title">
   <h2 id="clear-title" data-i18n="confirmClear">{en.confirmClear}</h2>
   <p class="my-5 text-sm text-ash" data-i18n="clearWarning">{en.clearWarning}</p>

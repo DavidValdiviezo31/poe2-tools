@@ -6,6 +6,7 @@ export const en = {
   homeDescription: 'Calculate weapon DPS and inspect item stats in Path of Exile 2 using copied text in English or Spanish.',
   homeSubtitle: 'Copy an item in game with Ctrl + C, then paste it into a tool.',
   dpsCard: 'DPS Calculator',
+  dpsTab: 'DPS',
   itemCard: 'Item Reader',
   items: 'Items',
   itemTitle: 'Item Reader | Path of Exile 2',
@@ -26,6 +27,10 @@ export const en = {
   reference: 'Reference item',
   sendItem: 'Open in Items',
   transferError: 'Session storage is unavailable. Copy the text and paste it in Items.',
+  replaceItem: 'Replace the reference item?',
+  replaceWarning: 'This will replace the text in Items with the current weapon.',
+  replace: 'Replace item',
+  invalidItem: 'Check the item details.',
   itemHint: 'Paste an item to see its details here.',
   itemClass: 'Item class',
   rarity: 'Rarity',
@@ -34,6 +39,7 @@ export const en = {
   modifiers: 'Modifiers',
   other: 'Other details',
   missingItemClass: 'Paste the full item text, including the Item Class or Clase de objeto line.',
+  incompleteItem: 'The item has no details. Copy the full item text in Path of Exile 2.',
   multipleItems: 'Paste one item at a time.',
   itemSample: `Item Class: Rings
 Rarity: Rare

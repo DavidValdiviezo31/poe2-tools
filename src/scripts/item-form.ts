@@ -1,7 +1,7 @@
 import { initializeLanguage, translate } from '../i18n/browser';
 import { messages, type Language, type Messages } from '../i18n';
+import type { Tool } from '../lib/routes';
 
-type Tool = 'dps' | 'items';
 type Draft = { data: string; inspected: boolean; name?: string; assumedSpeed?: boolean };
 
 export function saveDraft(tool: Tool, draft: Draft) {
@@ -13,10 +13,16 @@ export function saveDraft(tool: Tool, draft: Draft) {
   }
 }
 
-function readDraft(tool: Tool): Draft | undefined {
+export function readDraft(tool: Tool): Draft | undefined {
   try {
     const draft = JSON.parse(sessionStorage.getItem(`poe2_draft_${tool}`) ?? 'null');
-    if (typeof draft?.data === 'string') return draft;
+    if (typeof draft?.data !== 'string') return;
+    return {
+      data: draft.data,
+      inspected: draft.inspected === true,
+      name: typeof draft.name === 'string' ? draft.name : undefined,
+      assumedSpeed: draft.assumedSpeed === true,
+    };
   } catch {
     // The form can still be used without session storage.
   }
@@ -38,8 +44,10 @@ export function bindItemForm<T>(options: FormOptions<T>) {
   let ui = messages.en;
   let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined;
   let current: T | undefined;
+  let revision = 0;
 
   function reset() {
+    revision++;
     current = undefined;
     clipboardError = undefined;
     error.textContent = '';
@@ -67,7 +75,7 @@ export function bindItemForm<T>(options: FormOptions<T>) {
     try {
       show(options.parse(input.value, ui, draft));
     } catch (reason) {
-      error.textContent = reason instanceof Error ? reason.message : ui.invalidWeapon;
+      error.textContent = reason instanceof Error ? reason.message : options.tool === 'dps' ? ui.invalidWeapon : ui.invalidItem;
       input.setAttribute('aria-invalid', 'true');
       if (!draft) input.focus();
     }
@@ -93,9 +101,11 @@ export function bindItemForm<T>(options: FormOptions<T>) {
     }
   });
   paste.addEventListener('click', async () => {
+    const requestedAt = revision;
     paste.disabled = true;
     try {
       const data = await navigator.clipboard.readText();
+      if (revision !== requestedAt) return;
       if (data.trim()) {
         fill(data);
         edit(data);
@@ -104,12 +114,13 @@ export function bindItemForm<T>(options: FormOptions<T>) {
         error.textContent = ui[clipboardError];
       }
     } catch {
+      if (revision !== requestedAt) return;
       clipboardError = 'clipboardDenied';
       error.textContent = ui[clipboardError];
     } finally {
       paste.disabled = false;
-      input.focus();
     }
+    input.focus();
   });
   document.querySelector('#example')!.addEventListener('click', () => {
     const data = options.tool === 'items' ? ui.itemSample : ui.sample;
@@ -139,6 +150,9 @@ export function bindItemForm<T>(options: FormOptions<T>) {
   });
 
   return {
+    get current() {
+      return current;
+    },
     load(data: string, result: T) {
       fill(data);
       reset();

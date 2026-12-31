@@ -1,73 +1,70 @@
 import { messages, type Messages } from '../i18n/index.ts';
-import type { DamageType, ItemText } from './item-text/index.ts';
-import { readItem } from './item.ts';
+import type { DamageType, DamageRange } from './item-text/index.ts';
+import { readItem, type Item } from './item.ts';
 
-type DamageRange = { type: DamageType; min: number; max: number };
-
-function readRange(type: DamageType, value: string, text: ItemText, ui: Messages): DamageRange {
-  const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)(?:\s*\(([\p{L}]+)\))?$/iu);
-  const tag = match?.[3] ? text.elementNames[match[3].toLowerCase()] : type;
-  const validTag = tag === type ||
-    (type === 'elemental' && ['fire', 'cold', 'lightning'].includes(tag));
-  if (!match || !validTag || Number(match[1]) > Number(match[2])) {
-    throw new Error(ui.invalidRange(ui.damage[type]));
-  }
-  return { type: tag, min: Number(match[1]), max: Number(match[2]) };
+function matches(a: DamageRange, b: DamageRange) {
+  return a.min === b.min && a.max === b.max;
 }
 
-function readDamage(lines: string[], text: ItemText, ui: Messages) {
+function readDamage(item: Item, ui: Messages) {
+  const properties = new Set<DamageType>();
   const ranges: DamageRange[] = [];
   const grouped: DamageRange[] = [];
-  const modifiers: DamageRange[] = [];
-  const properties = new Set<DamageType>();
-  for (const line of lines) {
-    const mod = line.match(text.modifier);
-    if (mod) {
-      modifiers.push({
-        type: text.elementNames[mod[3].toLowerCase()],
-        min: Number(mod[1].replace(',', '.')),
-        max: Number(mod[2].replace(',', '.')),
-      });
-      continue;
-    }
-
-    const stat = line.match(text.damage);
-    if (!stat) continue;
-    const field = stat[1].toLowerCase();
-    if (!Object.hasOwn(text.elementNames, field)) continue;
-    const type = text.elementNames[field];
-    if (properties.has(type)) throw new Error(ui.repeatedDamage(ui.damage[type]));
-    properties.add(type);
-
-    const target = type === 'elemental' ? grouped : ranges;
-    for (const value of text.normalizeNumbers(stat[2]).split(',')) {
-      target.push(readRange(type, value, text, ui));
-    }
+  for (const { damageType, ranges: values } of item.properties) {
+    if (!damageType) continue;
+    if (properties.has(damageType)) throw new Error(ui.repeatedDamage(ui.damage[damageType]));
+    if (!values) throw new Error(ui.invalidRange(ui.damage[damageType]));
+    properties.add(damageType);
+    if (damageType === 'elemental') grouped.push(...values);
+    else ranges.push(...values);
   }
 
-  // Prefer the game's explicit element tags over modifiers with matching values.
-  const named = ranges.filter(({ type }) => type === 'fire' || type === 'cold' || type === 'lightning');
+  // Explicit labels take precedence even if an unlabelled range with the same roll comes first.
+  const named = ranges.filter(part => ['fire', 'cold', 'lightning'].includes(part.type));
+  const available = item.modifiers.flatMap(part => part.ranges ?? [])
+    .filter(mod => !properties.has(mod.type));
+  const skipped = new Set<DamageRange>();
   for (const range of grouped) {
-    const matches = (part: DamageRange) => part.min === range.min && part.max === range.max;
-    const index = named.findIndex(part => matches(part) && (range.type === 'elemental' || part.type === range.type));
-    if (index !== -1) {
+    if (range.type === 'elemental') continue;
+    const index = named.findIndex(part => part.type === range.type && matches(part, range));
+    if (index >= 0) {
+      named.splice(index, 1);
+      skipped.add(range);
+    }
+    const mod = available.findIndex(part => part.type === range.type && matches(part, range));
+    if (mod >= 0) available.splice(mod, 1);
+  }
+  for (const range of grouped) {
+    if (skipped.has(range)) continue;
+    if (range.type !== 'elemental') {
+      ranges.push(range);
+      continue;
+    }
+    const index = named.findIndex(part => matches(part, range));
+    if (index >= 0) {
       named.splice(index, 1);
       continue;
     }
-    const mod = modifiers.findIndex(part => !properties.has(part.type) && matches(part) &&
-      (range.type === 'elemental' || part.type === range.type));
-    const modifier = mod === -1 ? undefined : modifiers.splice(mod, 1)[0];
-    ranges.push(modifier ?? range);
+    const candidates = available.filter(part => matches(part, range));
+    // A shared roll cannot identify which element belongs to which modifier.
+    if (candidates.length && candidates.every(part => part.type === candidates[0].type)) {
+      ranges.push(candidates[0]);
+      available.splice(available.indexOf(candidates[0]), 1);
+    } else {
+      ranges.push(range);
+    }
   }
   return ranges;
 }
 
 export function calculate(data: string, legacy = false, ui: Messages = messages.en) {
-  const item = readItem(data, ui, 'weapon');
+  return calculateItem(readItem(data, ui, 'weapon'), legacy, ui);
+}
+
+export function calculateItem(item: Item, legacy = false, ui: Messages = messages.en) {
   if (!item.isWeapon) throw new Error(ui.unsupported);
-  const { text, name, magic } = item;
-  const stats = [...item.properties, ...item.modifiers].map(({ raw }) => raw.replace(text.augmented, '').trim());
-  const ranges = readDamage(stats, text, ui);
+  const { data, name, magic } = item;
+  const ranges = readDamage(item, ui);
   if (!ranges.length) throw new Error(ui.missingDamage);
 
   const speeds = item.properties.filter(field => field.id === 'attacksPerSecond');

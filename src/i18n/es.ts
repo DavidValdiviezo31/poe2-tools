@@ -8,6 +8,7 @@ export const es: typeof en = {
   homeDescription: 'Calcula el DPS de armas y consulta las estadísticas de objetos de Path of Exile 2 en inglés o español.',
   homeSubtitle: 'Copia un objeto en el juego con Ctrl + C y pégalo en una herramienta.',
   dpsCard: 'Calculadora de DPS',
+  dpsTab: 'DPS',
   itemCard: 'Lector de objetos',
   items: 'Objetos',
   itemTitle: 'Lector de objetos | Path of Exile 2',
@@ -28,6 +29,10 @@ export const es: typeof en = {
   reference: 'Objeto de referencia',
   sendItem: 'Abrir en Objetos',
   transferError: 'El almacenamiento de sesión no está disponible. Copia el texto y pégalo en Objetos.',
+  replaceItem: '¿Sustituir el objeto de referencia?',
+  replaceWarning: 'El texto de Objetos se sustituirá por el arma actual.',
+  replace: 'Sustituir objeto',
+  invalidItem: 'Revisa los datos del objeto.',
   itemHint: 'Pega un objeto para ver sus detalles aquí.',
   itemClass: 'Clase de objeto',
   rarity: 'Rareza',
@@ -36,6 +41,7 @@ export const es: typeof en = {
   modifiers: 'Modificadores',
   other: 'Otros detalles',
   missingItemClass: 'Pega el texto completo, incluida la línea Clase de objeto o Item Class.',
+  incompleteItem: 'Faltan los datos del objeto. Copia el texto completo en Path of Exile 2.',
   multipleItems: 'Pega un solo objeto a la vez.',
   itemSample: `Clase de objeto: Anillos
 Rareza: Raro
