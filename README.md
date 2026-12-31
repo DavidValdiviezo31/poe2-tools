@@ -1,98 +1,100 @@
 # PoE2 Tools
 
-PoE2 Tools incluye la calculadora de DPS y un lector de objetos. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
+**English** · [Español](README.es.md)
 
-[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
+PoE2 Tools includes a weapon DPS calculator and an item reader for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
+
+[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Items](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Original calculator](https://marantle.github.io/poe2-item-dps/) · [Original source](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
 
-### 0.1.0 · 2026-12-31 · Navegación y lectura de objetos
+### 0.1.0 · 2026-12-31 · Navigation and item reading
 
-- **Navegación.** Nueva portada en `/poe2-tools/` y rutas independientes para DPS y Objetos. Cada herramienta conserva su borrador durante la sesión.
-- **Lector de objetos.** Agrupa propiedades, requisitos y modificadores en inglés y español. Conserva el texto original y distingue los valores ausentes de los que valen cero. Desde DPS se puede enviar un arma a la ficha de referencia A.
-- **DPS e historial.** Mejora la identificación del daño elemental y la lectura de rangos decimales. El historial admite hasta 25 armas, evita duplicados y permite deshacer la eliminación de una entrada.
-- **Interfaz.** La barra de desplazamiento ya no cambia el ancho de la página. Al cambiar el idioma se reutilizan las filas del historial y las barras de daño.
-- **Rendimiento.** Se agrupan las escrituras de borradores y se sirven imágenes adaptadas a la pantalla. GitHub Actions ejecuta las pruebas y la comprobación de tipos en paralelo antes de compilar.
+- **Navigation.** The new home page at `/poe2-tools/` links to dedicated DPS and Items pages. Each tool keeps its own draft for the browser session.
+- **Item reader.** Groups properties, requirements and modifiers in English and Spanish. It preserves the original text and distinguishes missing values from zero. You can send a weapon from DPS to reference slot A in Items.
+- **DPS and history.** Improved elemental damage detection and decimal range parsing. History holds up to 25 weapons, skips duplicates and lets you undo a deletion.
+- **Interface.** The page width stays stable when the scrollbar appears. Switching languages reuses the existing history rows and damage bars.
+- **Performance.** Draft edits are saved in batches and images adapt to the screen. GitHub Actions runs tests and type checks in parallel before building the site.
 
-### 0.0.1 · 2026-12-30 · Calculadora de DPS
+### 0.0.1 · 2026-12-30 · DPS calculator
 
-- Migración a Astro y Tailwind CSS con cálculo de DPS físico, elemental y de caos, validación de armas e historial local.
-- Selector de idioma y lectura de estadísticas en inglés y español. El idioma de la interfaz se puede elegir de forma independiente.
-- Publicación en GitHub Pages con rutas de recursos adaptadas al subdirectorio del repositorio.
+- Migrated to Astro and Tailwind CSS with physical, elemental and chaos DPS calculations, weapon validation and local history.
+- Added a language selector and support for English and Spanish item stats. The interface language is independent of the language used in the game.
+- Published to GitHub Pages with asset paths that include the repository subdirectory.
 
-## Desarrollo local
+## Local development
 
-El proyecto usa Astro 7, TypeScript en modo estricto y Tailwind CSS 4 con el plugin de Vite. Requiere Node.js 22.23.4 o posterior y pnpm 12.31.0.
+The project uses Astro 7, TypeScript in strict mode and Tailwind CSS 4 with the Vite plugin. It requires Node.js 22.23.4 or later and pnpm 12.31.0.
 
 ```sh
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-El servidor se inicia en segundo plano. Abre [la página local](http://localhost:4321/poe2-tools/) en el navegador. Si Astro elige otro puerto, consulta la dirección con `pnpm astro dev status`.
+The server starts in the background. Open the [local site](http://localhost:4321/poe2-tools/) in your browser. If Astro selects a different port, run `pnpm astro dev status` to find the address.
 
-| Comando | Función |
+| Command | Purpose |
 | --- | --- |
-| `pnpm astro dev status` | Consultar el estado del servidor |
-| `pnpm astro dev logs` | Leer los registros |
-| `pnpm astro dev stop` | Detener el servidor |
-| `pnpm check` | Comprobar los archivos Astro y TypeScript |
-| `pnpm test` | Ejecutar las pruebas de lectura de objetos y cálculo de DPS |
-| `pnpm build` | Generar el sitio estático en `dist/` |
-| `pnpm preview` | Revisar la compilación localmente |
+| `pnpm astro dev status` | Check the server status |
+| `pnpm astro dev logs` | Read the logs |
+| `pnpm astro dev stop` | Stop the server |
+| `pnpm check` | Check Astro and TypeScript files |
+| `pnpm test` | Run the item reader and DPS tests |
+| `pnpm build` | Generate the static site in `dist/` |
+| `pnpm preview` | Preview the build locally |
 
-El índice de herramientas vive en `src/pages/index.astro`, la calculadora en `src/pages/dps-calc/index.astro` y el lector en `src/pages/items/index.astro`. Las rutas se definen en `src/lib/routes.ts`. La cabecera, la navegación y la ayuda de cada herramienta se comparten en `src/layouts/Layout.astro`. La paleta y la tipografía se definen en `src/styles/global.css`.
+The home page is in `src/pages/index.astro`, the calculator in `src/pages/dps-calc/index.astro` and the reader in `src/pages/items/index.astro`. Routes are defined in `src/lib/routes.ts`. The tools share the header, navigation and help layout in `src/layouts/Layout.astro`. The color palette and typography are defined in `src/styles/global.css`.
 
-## Uso de DPS
+## Using DPS
 
-1. Elige **English** o **Español** en la cabecera. La página empieza en inglés y recuerda tu elección en el navegador.
-2. Coloca el cursor sobre un arma en Path of Exile 2 y pulsa Ctrl+C. Usa **Pegar** o Ctrl+V para introducir el texto completo en **Datos del arma**. También puedes usar **Ejemplo**.
-3. Pulsa **Calcular DPS** o usa Ctrl+Enter (⌘+Enter en Mac). Selecciona una entrada del **Historial** para recuperar el texto y el desglose.
+1. Choose **English** or **Español** in the header. The site defaults to English and remembers your choice in the browser.
+2. Hover over a weapon in Path of Exile 2 and press Ctrl+C. Use **Paste** or Ctrl+V to enter the full text in **Weapon stats**. You can also use **Example**.
+3. Select **Calculate DPS** or press Ctrl+Enter (⌘+Enter on Mac). Select a **History** entry to restore the weapon text and damage breakdown.
 
-**Limpiar** vacía el formulario y el resultado. La **×** junto a cada arma elimina esa entrada. **Deshacer** permite recuperarla hasta el siguiente cambio del historial. **Borrar historial** elimina todos los cálculos guardados después de confirmar.
+**Clear** resets the form and result. The **×** next to a weapon removes that entry. **Undo** restores it until the next history change. **Clear history** removes all saved calculations after confirmation.
 
-Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya está en el historial. La comparación usa el texto completo del objeto e ignora las diferencias de mayúsculas, espacios y líneas vacías. Dos armas con el mismo nombre y estadísticas distintas se guardan por separado.
+If you calculate the same weapon again, the calculator displays the result and tells you the weapon is already in your history. It compares the full item text while ignoring differences in capitalization, spacing and blank lines. Weapons with the same name and different stats are saved separately.
 
-## Lectura de objetos
+## Reading items
 
-En [Objetos](http://localhost:4321/poe2-tools/items/) puedes pegar un objeto completo y pulsar **Analizar objeto**. La ficha de referencia A muestra la clase, la rareza, el nombre, la base y los grupos de propiedades, requisitos, modificadores y otros detalles disponibles. Desde DPS, **Abrir en Objetos** carga el arma calculada. Si hay otro objeto en la ficha, la aplicación pide confirmación antes de sustituirlo.
+In [Items](http://localhost:4321/poe2-tools/items/), paste the full item text and select **Inspect item**. Reference slot A shows the class, rarity, name, base type, properties, requirements, modifiers and other available details. Select **Open in Items** in DPS to send the calculated weapon to the reader. If the slot already contains a different item, the app asks for confirmation before replacing it.
 
-Cada pestaña conserva su propio texto y resultado en `sessionStorage` durante la sesión del navegador. Al recuperar un cálculo, la aplicación vuelve a calcular el DPS sin añadir una entrada al historial.
+Each tool keeps its text and result in `sessionStorage` for the browser session. Restoring a calculation recomputes DPS without adding a history entry.
 
-El lector `src/lib/item.ts` detecta el idioma mediante `Item Class` o `Clase de objeto`. Conserva las líneas originales y asigna identificadores comunes a los campos reconocidos. Las clases desconocidas se pueden inspeccionar. Las propiedades ausentes se distinguen de las que valen cero.
+The reader in `src/lib/item.ts` detects the language from `Item Class` or `Clase de objeto`. It preserves the original lines and assigns shared identifiers to recognized fields. You can inspect unknown item classes. Missing properties and zero values are distinct.
 
-El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluidos requisitos en una línea y modificadores con intervalos de tirada. Los campos desconocidos conservan su texto para que se puedan mostrar y comparar.
+The module `src/lib/item-text/fields.ts` parses individual fields, including inline requirements and modifiers with roll ranges. Unrecognized fields retain their text for display and comparison.
 
-## Cálculo e historial
+## Calculation and history
 
-Para cada tipo de daño, el DPS del arma es `(mínimo + máximo) / 2 × ataques por segundo`. Por ejemplo, un arma con 20–40 de daño físico y 1,5 ataques por segundo tiene 45 de DPS físico. El subtotal elemental suma fuego, frío y rayo. El total suma físico, elemental y caos.
+For each damage type, weapon DPS equals `(minimum + maximum) / 2 × attacks per second`. For example, a weapon with 20–40 physical damage and 1.5 attacks per second has 45 physical DPS. The elemental subtotal combines fire, cold and lightning. Total DPS combines physical, elemental and chaos damage.
 
-El módulo `src/lib/dps.ts` ofrece `calculate(data)` para texto copiado y `calculateItem(item)` para objetos ya interpretados por `readItem`. Ambos validan la clase de arma, al menos un rango de daño y la estadística `Attacks per Second` o `Ataques por segundo`. Para entradas antiguas sin velocidad de ataque, se conserva la estimación original de un ataque por segundo.
+The module `src/lib/dps.ts` provides `calculate(data)` for copied text and `calculateItem(item)` for items already parsed by `readItem`. Both require a valid weapon class, at least one damage range and the `Attacks per Second` or `Ataques por segundo` stat. Older entries without attack speed retain the original estimate of one attack per second.
 
-El lector admite rangos decimales, espacios como separadores de miles y las etiquetas `(fire)`, `(cold)` y `(lightning)` o `(fuego)`, `(hielo)` y `(rayo)`. En español admite punto o coma decimal. Cuando faltan las etiquetas, busca modificadores con los mismos valores. Si varios elementos coinciden, el rango se conserva como elemental.
+The reader supports decimal ranges, spaces as thousands separators and the labels `(fire)`, `(cold)` and `(lightning)` or `(fuego)`, `(hielo)` and `(rayo)`. Spanish text can use a decimal point or comma. When labels are missing, the reader looks for modifiers with matching values. If several elements match, the range stays classified as elemental.
 
-El componente `src/components/Calculator.astro` contiene los resultados y el historial. El módulo `src/lib/history.ts` gestiona la deduplicación, la recuperación y el límite de 25 entradas. El script `src/scripts/calculator.ts` usa la clave `poe2_dps_calculations` de la versión original. El servidor local y GitHub Pages tienen historiales independientes.
+The component `src/components/Calculator.astro` contains the results and history. The module `src/lib/history.ts` handles deduplication, recovery and the 25-entry limit. The script `src/scripts/calculator.ts` uses the original storage key, `poe2_dps_calculations`. The local server and GitHub Pages have separate histories.
 
-## Añadir una herramienta
+## Adding a tool
 
-1. Registra su ruta, icono, textos y ayuda en `src/lib/routes.ts`. La portada y las pestañas se generan a partir de ese registro.
-2. Crea la página bajo `src/pages/` con `Layout` y el identificador de la herramienta. Añade sus textos a los catálogos de idiomas.
-3. Si acepta objetos, reutiliza `ItemInput.astro` y `bindItemForm` de `src/scripts/item-form.ts` para gestionar el formulario, el portapapeles y el borrador de la sesión.
+1. Register its route, icon, text and help in `src/lib/routes.ts`. The home page and tabs use this registry.
+2. Create a page under `src/pages/` with `Layout` and the tool identifier. Add its text to the language catalogs.
+3. For tools that accept items, reuse `ItemInput.astro` and `bindItemForm` from `src/scripts/item-form.ts` to handle the form, clipboard and session draft.
 
-## Añadir un idioma
+## Adding a language
 
-1. Crea un catálogo en `src/i18n/` con la estructura de `en.ts` y regístralo en `src/i18n/index.ts`. El selector usa los idiomas registrados y `browser.ts` guarda la preferencia en `poe2_language`.
-2. Para reconocer objetos del cliente en ese idioma, crea un archivo en `src/lib/item-text/` con las clases, etiquetas, modificadores y formato decimal. Regístralo en `src/lib/item-text/index.ts`.
-3. Añade ejemplos de objeto y arma a `tests/item.test.mjs` y `tests/dps.test.mjs` y ejecuta `pnpm test` y `pnpm check`.
+1. Create a catalog in `src/i18n/` following the structure of `en.ts` and register it in `src/i18n/index.ts`. The selector lists registered languages and `browser.ts` stores the preference in `poe2_language`.
+2. To recognize item text from the game client in that language, create a file in `src/lib/item-text/` with classes, labels, modifiers and decimal formats. Register it in `src/lib/item-text/index.ts`.
+3. Add item and weapon examples to `tests/item.test.mjs` and `tests/dps.test.mjs`, then run `pnpm test` and `pnpm check`.
 
 ## Roadmap
 
-El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen comparadores de objetos y sets, conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal.
+The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include item and equipment set comparisons, currency conversion and an item price checker using POE 2 Economy as its primary source.
 
 ## GitHub Pages
 
-`astro.config.mjs` apunta a `https://davidvaldiviezo31.github.io` con la ruta base `/poe2-tools`. Para enlaces internos y recursos de `public/`, usa `import.meta.env.BASE_URL` como prefijo.
+`astro.config.mjs` targets `https://davidvaldiviezo31.github.io` with the base path `/poe2-tools`. Prefix internal links and assets from `public/` with `import.meta.env.BASE_URL`.
 
-El [flujo de publicación](.github/workflows/pages.yml) comprueba el proyecto, ejecuta las pruebas, compila y publica en cada envío a `main` o al ejecutarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
+The [deployment workflow](.github/workflows/pages.yml) checks the project, runs tests, builds and publishes on every push to `main` or when triggered manually from **Actions**. To enable it, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**.
 
-Si cambias de repositorio, ajusta `site` al dominio de GitHub Pages y `base` al nombre del repositorio precedido por `/` antes de publicar.
+If you move the project to another repository, set `site` to the GitHub Pages domain and `base` to the repository name prefixed with `/` before publishing.
