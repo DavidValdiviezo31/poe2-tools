@@ -17,9 +17,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - uses: withastro/action@v6
         with:
-          build-cmd: pnpm check && pnpm test && pnpm build
+          # Regenerate the small image variants instead of caching them per commit.
+          cache: false
+          build-cmd: |
+            pnpm test &
+            tests=$!
+            pnpm check && wait "$tests" && pnpm build
 
   deploy:
     needs: build
