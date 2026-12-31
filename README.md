@@ -8,6 +8,12 @@ PoE2 Tools includes a weapon DPS calculator and an item comparator for Path of E
 
 ## Changelog
 
+### 0.2.4 · 2026-12-31 · Modifier comparison
+
+- Compare flask recovery, duration, current charges, capacity and charges per use in English and Spanish.
+- Align effects with matching wording, units, conditions and scope even when their rolls differ. Show changes in the order the numbers appear.
+- Use the actual roll from advanced item text and preserve the original line for inspection.
+
 ### 0.2.3 · 2026-12-31 · Same-class comparisons
 
 - Compare items of the same class across languages. Both previews stay available when the classes differ.
@@ -89,6 +95,8 @@ If you calculate the same weapon again, the calculator displays the result and t
 The comparison in `src/lib/comparison.ts` calculates B minus A. It displays percentage points for percentage stats and skips relative changes when A is zero. An absent value appears as **No data**. For two weapons, it uses `calculateItem` to compare DPS. If a weapon lacks attack speed or damage, its other stats remain available.
 
 When B improves total DPS or a comparable resistance, expand **Upgrade cost** and enter its price and currency. The estimate uses the price of B and the gain over A. It resets when you change B.
+
+For effects without a known stat identifier, the comparator matches the wording within the same language and compares the numeric values in order. A change such as `+5 pp / +1 / +2` refers to three values in the same line. Different conditions, units and scopes stay separate.
 
 Each slot keeps its text and inspection state in `sessionStorage` for the browser session. Restoring a calculation recomputes DPS without adding a history entry.
 

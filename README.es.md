@@ -8,6 +8,12 @@ PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz
 
 ## Changelog
 
+### 0.2.4 · 2026-12-31 · Comparación de modificadores
+
+- Se comparan la recuperación, duración, cargas actuales, capacidad y consumo por uso de los frascos en inglés y español.
+- Los efectos con el mismo texto, unidades, condiciones y alcance se alinean aunque cambien los valores. Las diferencias siguen el orden de los números en cada línea.
+- La copia avanzada usa el valor de la tirada y conserva la línea original para consultarla.
+
 ### 0.2.3 · 2026-12-31 · Comparación por clase
 
 - Se comparan objetos de la misma clase en ambos idiomas. Si las clases difieren, se conservan las dos fichas.
@@ -89,6 +95,8 @@ Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya es
 El módulo `src/lib/comparison.ts` calcula B menos A. Muestra puntos porcentuales para los porcentajes y omite el cambio relativo si A vale cero. Un valor ausente aparece como **Sin dato**. Para dos armas, usa `calculateItem` para comparar el DPS. Si falta daño o velocidad de ataque, las demás estadísticas siguen disponibles.
 
 Si B mejora el DPS total o una resistencia comparable, abre **Coste de la mejora** e introduce el precio y la moneda. La estimación usa el precio de B y la ganancia respecto a A. El precio se borra al cambiar B.
+
+Para efectos sin un identificador conocido, el comparador busca el mismo texto dentro de un idioma y compara los números en orden. Un cambio como `+5 pp / +1 / +2` corresponde a tres valores de la misma línea. Las condiciones, unidades y alcances distintos se mantienen separados.
 
 Cada ficha conserva su texto y estado de análisis en `sessionStorage` durante la sesión del navegador. Al recuperar un cálculo, la aplicación vuelve a calcular el DPS sin añadir una entrada al historial.
 

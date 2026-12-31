@@ -36,7 +36,8 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 | Armas | DPS total, físico, elemental, fuego, hielo, rayo y caos. Mostrar también ataques por segundo, crítico y rangos de daño. |
 | Armaduras y escudos | Armadura, evasión, escudo de energía, bloqueo, vida, resistencias, requisitos y modificadores. |
 | Amuletos, anillos, cinturones y charms | Atributos, vida, maná, espíritu, resistencias, cargas, ranuras y efectos de activación cuando correspondan. |
-| Gemas, joyas, frascos, mapas, monedas y otros objetos | Propiedades disponibles y texto de los efectos. Para clases desconocidas, mostrar las líneas en paralelo y señalar diferencias. |
+| Frascos | Recuperación de vida o maná, duración, cargas actuales, capacidad, consumo y modificadores. |
+| Gemas, joyas, mapas, monedas y otros objetos | Propiedades disponibles y texto de los efectos. Los efectos sin identificador se alinean por texto, unidades, condiciones y alcance dentro de cada idioma. |
 
 Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la comparación requiere la misma clase en A y B, aunque el texto esté en idiomas distintos. Si las clases difieren, se conservan ambas fichas y se muestra un aviso. Para clases desconocidas, se compara el nombre de clase normalizado.
 
