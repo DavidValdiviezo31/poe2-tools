@@ -17,6 +17,11 @@ export interface ItemText {
   speed: RegExp
   damage: RegExp
   addedDamage: RegExp
+  recovery: RegExp
+  recoveryResources: Record<string, string>
+  currentCharges: RegExp
+  chargeUse: RegExp
+  reducedStats: Record<string, RegExp>
   increasedStats: Record<string, RegExp>
   augmented: RegExp
   elementNames: Record<string, DamageType>

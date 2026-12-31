@@ -107,9 +107,28 @@ export const spanish: ItemText = {
   speed: /^Ataques por segundo\s*:\s*(.*)$/i,
   damage: /^Daño (?:de )?([\p{L}]+)\s*:\s*(.*)$/iu,
   addedDamage: /^Agrega (?:de )?(\d+(?:\.\d+)?) a (\d+(?:\.\d+)?) de daño (?:de )?(físico|fuego|hielo|frío|rayo|caos)$/i,
+  recovery: /^Recupera ([\d.]+) de (vida|maná|mana) (?:en|durante) ([\d.]+) segundos?$/i,
+  recoveryResources: { vida: 'lifeRecovered', maná: 'manaRecovered', mana: 'manaRecovered' },
+  currentCharges: /^Actualmente tiene (\d+) cargas?$/i,
+  chargeUse: /^Consume (\d+) de (\d+) cargas? (?:cuando lo usas|al usarlo)$/i,
+  reducedStats: {
+    recoveryRate: /^velocidad de recuperación reducida un ([\d.]+)%$/i,
+    chargesPerUse: /^cargas reducidas un ([\d.]+)% por cada uso$/i
+  },
   increasedStats: {
     movementSpeed: /^velocidad de movimiento aumentada un \+?(\d+(?:\.\d+)?)%$/i,
-    attackSpeed: /^velocidad de ataque aumentada un \+?(\d+(?:\.\d+)?)%$/i
+    attackSpeed: /^velocidad de ataque aumentada un \+?(\d+(?:\.\d+)?)%$/i,
+    castSpeed: /^velocidad de lanzamiento de hechizos aumentada un \+?([\d.]+)%$/i,
+    amountRecovered: /^cantidad recuperada aumentada un \+?([\d.]+)%$/i,
+    recoveryRate: /^velocidad de recuperación aumentada un \+?([\d.]+)%$/i,
+    chargesGained: /^cargas ganadas aumentadas un \+?([\d.]+)%$/i,
+    maxCharges: /^cargas máximas aumentadas un \+?([\d.]+)%$/i,
+    chargesPerUse: /^cargas aumentadas un \+?([\d.]+)% por cada uso$/i,
+    physicalDamage: /^daño físico aumentado un \+?([\d.]+)%$/i,
+    criticalChance: /^probabilidad de impacto crítico aumentada un \+?([\d.]+)%$/i,
+    armour: /^armadura aumentada un \+?([\d.]+)%$/i,
+    evasion: /^evasión aumentada un \+?([\d.]+)%$/i,
+    energyShield: /^escudo de energía aumentado un \+?([\d.]+)%$/i
   },
   augmented: /\s*\(aumentad[oa]\)/gi,
   elementNames: {

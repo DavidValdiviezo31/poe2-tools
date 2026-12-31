@@ -95,9 +95,28 @@ export const english: ItemText = {
   speed: /^Attacks per Second\s*:\s*(.*)$/i,
   damage: /^(\w+) Damage\s*:\s*(.*)$/i,
   addedDamage: /^Adds (\d+(?:\.\d+)?) to (\d+(?:\.\d+)?) (Physical|Fire|Cold|Lightning|Chaos) Damage$/i,
+  recovery: /^Recovers ([\d.]+) (Life|Mana) over ([\d.]+) Seconds?$/i,
+  recoveryResources: { life: 'lifeRecovered', mana: 'manaRecovered' },
+  currentCharges: /^Currently has (\d+) Charges?$/i,
+  chargeUse: /^Consumes (\d+) of (\d+) Charges? on use$/i,
+  reducedStats: {
+    recoveryRate: /^([\d.]+)% reduced recovery rate$/i,
+    chargesPerUse: /^([\d.]+)% reduced charges per use$/i
+  },
   increasedStats: {
     movementSpeed: /^\+?(\d+(?:\.\d+)?)% increased movement speed$/i,
-    attackSpeed: /^\+?(\d+(?:\.\d+)?)% increased attack speed$/i
+    attackSpeed: /^\+?(\d+(?:\.\d+)?)% increased attack speed$/i,
+    castSpeed: /^\+?([\d.]+)% increased cast speed$/i,
+    amountRecovered: /^\+?([\d.]+)% increased amount recovered$/i,
+    recoveryRate: /^\+?([\d.]+)% increased recovery rate$/i,
+    chargesGained: /^\+?([\d.]+)% increased charges gained$/i,
+    maxCharges: /^\+?([\d.]+)% increased maximum charges$/i,
+    chargesPerUse: /^\+?([\d.]+)% increased charges per use$/i,
+    physicalDamage: /^\+?([\d.]+)% increased physical damage$/i,
+    criticalChance: /^\+?([\d.]+)% increased critical hit chance$/i,
+    armour: /^\+?([\d.]+)% increased armour$/i,
+    evasion: /^\+?([\d.]+)% increased evasion rating$/i,
+    energyShield: /^\+?([\d.]+)% increased energy shield$/i
   },
   augmented: /\s*\(augmented\)/gi,
   elementNames: {

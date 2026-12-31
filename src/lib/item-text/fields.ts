@@ -9,10 +9,56 @@ export interface ItemField {
   ranges?: DamageRange[]
   scope?: 'local' | 'global'
   implicit?: boolean
+  pattern?: string
+  rolls?: { value: number; percent: boolean }[]
 }
 
 export function lookup<T> (map: Record<string, T>, key: string): T | undefined {
   return Object.hasOwn(map, key) ? map[key] : undefined
+}
+
+function statText (raw: string, text: ItemText) {
+  // Advanced copy shows the possible roll interval next to the actual value.
+  return normalizeNumberText(raw.replace(text.augmented, ''), text)
+    .replace(/(?<=\d)\s*\(-?\d+(?:\.\d+)?\s*[-–—]\s*-?\d+(?:\.\d+)?\)/g, '')
+    .trim()
+}
+
+function readRecovery (raw: string, line: string, text: ItemText): ItemField | undefined {
+  const recovery = line.match(text.recovery)
+  if (recovery) {
+    const resource = text.recoveryResources[recovery[2].toLowerCase()]
+    const amount = Number(recovery[1])
+    const duration = Number(recovery[3])
+    if (Number.isFinite(amount) && Number.isFinite(duration)) {
+      return { raw, values: { [resource]: amount, recoveryDuration: duration } }
+    }
+  }
+  const current = line.match(text.currentCharges)
+  if (current && Number.isFinite(Number(current[1]))) return { raw, id: 'currentCharges', value: Number(current[1]) }
+  const use = line.match(text.chargeUse)
+  if (use && Number.isFinite(Number(use[1])) && Number.isFinite(Number(use[2]))) {
+    return { raw, values: { chargesPerUse: Number(use[1]), maxCharges: Number(use[2]) } }
+  }
+}
+
+// Keep the wording, units and conditions in the key, but separate variable rolls.
+export function readEffect (field: ItemField, text: ItemText): ItemField {
+  if (!/\d/.test(field.raw) || text.metadata.test(field.raw) || field.raw.startsWith('{')) return field
+  const line = statText(field.raw, text).toLowerCase()
+    .replace(/\s*\((?:implicit|implícit[oa]|global|local)\)$/iu, '')
+    .replace(/(?<=\d)\s*[-–—]\s*(?=\d)/g, '–')
+    .replace(/\b(seconds|charges|stacks|segundos|cargas)\b/g, unit => unit.slice(0, -1))
+    .replace(/\bacumulaciones\b/g, 'acumulación')
+    .replace(/\s+/g, ' ')
+  const rolls: NonNullable<ItemField['rolls']> = []
+  const pattern = line.replace(/[+-]?\d+(?:\.\d+)?(?:\s*%)?/g, token => {
+    const percent = token.endsWith('%')
+    rolls.push({ value: Number(token.replace('%', '')), percent })
+    return percent ? '#%' : '#'
+  })
+  if (!rolls.length || !rolls.every(roll => Number.isFinite(roll.value))) return field
+  return { ...field, pattern, rolls }
 }
 
 function readRanges (value: string, type: DamageType, text: ItemText): DamageRange[] | undefined {
@@ -32,6 +78,8 @@ function readRanges (value: string, type: DamageType, text: ItemText): DamageRan
 
 export function readProperty (raw: string, text: ItemText): ItemField | undefined {
   const line = raw.replace(text.augmented, '').trim()
+  const recovery = readRecovery(raw, normalizeNumberText(line, text), text)
+  if (recovery) return recovery
   const speed = line.match(text.speed)
   if (speed) {
     const value = normalizeNumberText(speed[1], text)
@@ -47,10 +95,11 @@ export function readProperty (raw: string, text: ItemText): ItemField | undefine
   if (!property) return
   const id = lookup(text.properties, property[1].trim().toLowerCase())
   if (!id) return
-  const value = normalizeNumberText(property[2], text)
+  const value = statText(property[2], text)
   const number = value.match(/^[+-]?\d+(?:\.\d+)?(?=%?$)/)
   const parsed = number ? Number(number[0]) : undefined
-  return { raw, id, value: Number.isFinite(parsed) ? parsed : undefined }
+  if (!Number.isFinite(parsed)) return readEffect({ raw, id }, text)
+  return { raw, id, value: parsed }
 }
 
 export function readModifier (raw: string, text: ItemText): ItemField {
@@ -59,9 +108,7 @@ export function readModifier (raw: string, text: ItemText): ItemField {
   const field: ItemField = { raw }
   if (scope) field.scope = scope
   if (implicit) field.implicit = true
-  // Advanced copy includes the roll interval next to the actual number.
-  const line = normalizeNumberText(raw, text)
-    .replace(/(?<=\d)\(-?\d+(?:\.\d+)?[-–—]-?\d+(?:\.\d+)?\)/g, '')
+  const line = statText(raw, text)
     .replace(/\s*\((?:implicit|implícit[oa]|global|local)\)$/iu, '').trim().toLowerCase()
   const added = line.match(text.addedDamage)
   if (added) {
@@ -70,13 +117,15 @@ export function readModifier (raw: string, text: ItemText): ItemField {
     const max = Number(added[2])
     if (min <= max && Number.isFinite(max)) return { ...field, id: `addedDamage.${type}`, ranges: [{ type, min, max }] }
   }
-  for (const [id, pattern] of Object.entries(text.increasedStats)) {
-    const match = line.match(pattern)
-    if (match && Number.isFinite(Number(match[1]))) return { ...field, id, value: Number(match[1]) }
+  for (const [stats, sign] of [[text.increasedStats, 1], [text.reducedStats, -1]] as const) {
+    for (const [id, pattern] of Object.entries(stats)) {
+      const match = line.match(pattern)
+      if (match && Number.isFinite(Number(match[1]))) return { ...field, id, value: sign * Number(match[1]) }
+    }
   }
   const match = line.match(/^([+-]?\d+(?:\.\d+)?)%?\s+(.+)$/)
   const id = match && lookup(text.modifiers, match[2])
-  if (!match || !id || !Number.isFinite(Number(match[1]))) return field
+  if (!match || !id || !Number.isFinite(Number(match[1]))) return readEffect(field, text)
   return { ...field, id, value: Number(match[1]) }
 }
 

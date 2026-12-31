@@ -15,6 +15,7 @@ export interface ComparisonRow {
   b?: Stat
   change?: number
   rangeChange?: [number, number]
+  rollChanges?: { value: number; percent: boolean }[]
   relative?: number
   different: boolean
 }
@@ -95,12 +96,16 @@ function fieldsFor (item: ComparedItem | undefined, group: Group, weapon: Weapon
 }
 
 function matchKey (field: Stat) {
+  if (field.pattern) return JSON.stringify([field.id, field.pattern, !!field.implicit, field.scope])
   if (!field.id) return field.raw.toLowerCase().replace(/\s+/g, ' ')
   return [field.id, !!field.implicit, !!field.percent, field.scope].join(':')
 }
 
 function equalValues (a: Stat, b: Stat) {
   if (a.equivalent && b.equivalent) return a.equivalent === b.equivalent
+  if (a.rolls && b.rolls) {
+    return a.rolls.length === b.rolls.length && a.rolls.every((roll, i) => roll.value === b.rolls![i].value)
+  }
   if (a.value !== undefined && b.value !== undefined) return a.value === b.value
   if (a.ranges && b.ranges) {
     return a.ranges.length === b.ranges.length && a.ranges.every(({ type, min, max }, index) => {
@@ -121,6 +126,12 @@ function compareRow (group: Group, a?: Stat, b?: Stat): ComparisonRow {
   }
   if (a?.ranges?.length === 1 && b?.ranges?.length === 1 && a.ranges[0].type === b.ranges[0].type) {
     row.rangeChange = [b.ranges[0].min - a.ranges[0].min, b.ranges[0].max - a.ranges[0].max]
+  }
+  if (a?.rolls && b?.rolls && a.rolls.length === b.rolls.length) {
+    row.rollChanges = a.rolls.map((roll, index) => ({
+      value: b.rolls![index].value - roll.value,
+      percent: roll.percent
+    }))
   }
   if (a?.value !== undefined && b?.value !== undefined) {
     row.change = b.value - a.value

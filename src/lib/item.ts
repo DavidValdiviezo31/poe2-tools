@@ -1,6 +1,6 @@
 import { messages, type Messages } from '../i18n/index.ts'
 import { itemTexts } from './item-text/index.ts'
-import { lookup, readProperty, readModifier, readRequirement, type ItemField } from './item-text/fields.ts'
+import { lookup, readProperty, readModifier, readRequirement, readEffect, type ItemField } from './item-text/fields.ts'
 
 const weaponClasses = new Set([
   'oneHandAxes', 'twoHandAxes', 'oneHandMaces', 'twoHandMaces', 'oneHandSwords', 'twoHandSwords',
@@ -41,20 +41,27 @@ export function readItem (data: string, ui: Messages = messages.en, context: 'it
     if (text.itemClass.test(raw) || text.rarity.test(raw)) continue
     if (text.requirements.test(raw)) inRequirements = true
     if (inRequirements) {
+      header = false
       requirements.push(readRequirement(raw, text))
       continue
     }
     const property = readProperty(raw, text)
     if (property) {
+      header = false
       properties.push(property)
       continue
     }
     if (text.metadata.test(raw) || raw.includes(':') || raw.startsWith('{')) {
-      other.push({ raw })
-    } else if (header && names.length < 2) {
-      names.push(raw)
+      header = false
+      other.push(readEffect({ raw }, text))
     } else {
-      modifiers.push(readModifier(raw, text))
+      const modifier = readModifier(raw, text)
+      if (header && names.length < 2 && !modifier.id && (rarity || !modifier.rolls)) {
+        names.push(raw)
+      } else {
+        header = false
+        modifiers.push(modifier)
+      }
     }
   }
 

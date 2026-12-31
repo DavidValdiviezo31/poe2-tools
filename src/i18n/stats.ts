@@ -38,6 +38,16 @@ export const statLabels: Record<Language, Record<string, string>> = {
     base: 'Base type',
     charges: 'Charges',
     chargesPerUse: 'Charges per use',
+    maxCharges: 'Maximum charges',
+    currentCharges: 'Current charges',
+    chargesGained: 'Charges gained',
+    lifeRecovered: 'Life recovered',
+    manaRecovered: 'Mana recovered',
+    recoveryDuration: 'Recovery duration',
+    amountRecovered: 'Increased amount recovered',
+    recoveryRate: 'Recovery rate',
+    physicalDamage: 'Increased physical damage',
+    castSpeed: 'Cast speed',
     duration: 'Duration'
   },
   es: {
@@ -77,6 +87,16 @@ export const statLabels: Record<Language, Record<string, string>> = {
     base: 'Tipo base',
     charges: 'Cargas',
     chargesPerUse: 'Cargas por uso',
+    maxCharges: 'Cargas máximas',
+    currentCharges: 'Cargas actuales',
+    chargesGained: 'Cargas ganadas',
+    lifeRecovered: 'Vida recuperada',
+    manaRecovered: 'Maná recuperado',
+    recoveryDuration: 'Duración de la recuperación',
+    amountRecovered: 'Aumento de la cantidad recuperada',
+    recoveryRate: 'Velocidad de recuperación',
+    physicalDamage: 'Aumento del daño físico',
+    castSpeed: 'Velocidad de lanzamiento',
     duration: 'Duración'
   }
 }

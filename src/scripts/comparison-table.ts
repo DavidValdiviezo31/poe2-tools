@@ -30,10 +30,12 @@ const accentColors: Record<string, string> = {
   elemental: 'var(--elemental)',
   physical: 'var(--physical)',
   life: '#f48a89',
+  lifeRecovered: '#f48a89',
   strength: '#e89a80',
   dexterity: '#96c88c',
   intelligence: '#8cbbf5',
   mana: '#8caaff',
+  manaRecovered: '#8caaff',
   energyShield: '#9fc7db',
   armour: '#ccab87',
   evasion: '#98c6aa',
@@ -41,6 +43,7 @@ const accentColors: Record<string, string> = {
   criticalChance: '#dcacdb',
   attacksPerSecond: '#dabf90',
   attackSpeed: '#dabf90',
+  castSpeed: '#dabf90',
   movementSpeed: '#b4d6c8'
 }
 
@@ -51,8 +54,9 @@ function accentFor (row: ComparisonRow) {
 
 function changeType (row: ComparisonRow) {
   if (!row.different) return 'same'
-  if (!row.change || row.id === 'itemLevel') return 'changed'
-  const gain = (row.change > 0) !== (row.group === 'requirements')
+  if (!row.change || ['itemLevel', 'currentCharges', 'recoveryDuration'].includes(row.id ?? '')) return 'changed'
+  const lowerIsBetter = row.group === 'requirements' || row.id === 'chargesPerUse'
+  const gain = (row.change > 0) !== lowerIsBetter
   return gain ? 'gained' : 'lost'
 }
 
@@ -202,7 +206,8 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
           cell.className = 'missing'
         } else if (field.value !== undefined) {
           const format = group === 'dps' ? dps : number
-          cell.textContent = format.format(field.value) + (field.percent ? '%' : '')
+          const unit = field.percent ? '%' : row.id === 'recoveryDuration' ? ' s' : ''
+          cell.textContent = format.format(field.value) + unit
           if (field.raw) cell.title = field.raw
         } else if (field.ranges) {
           cell.textContent = field.ranges.map(range => `${number.format(range.min)}–${number.format(range.max)}`).join(', ')
@@ -217,6 +222,10 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
         delta.textContent = row.rangeChange.map(value => signed.format(value)).join(' / ')
         continue
       }
+      if (row.rollChanges) {
+        delta.textContent = row.rollChanges.map(roll => signed.format(roll.value) + (roll.percent ? ` ${ui.points}` : '')).join(' / ')
+        continue
+      }
       if (!row.a || !row.b) {
         delta.textContent = row.a ? ui.onlyA : ui.onlyB
         delta.className = 'exclusive'
@@ -227,7 +236,8 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
         delta.title = row.different ? ui.changed : ui.same
         continue
       }
-      delta.textContent = signed.format(row.change) + (row.a?.percent ? ` ${ui.points}` : '')
+      const unit = row.a?.percent ? ` ${ui.points}` : row.id === 'recoveryDuration' ? ' s' : ''
+      delta.textContent = signed.format(row.change) + unit
       if (row.change === 0) continue
       const requirement = group === 'requirements'
       if (tr.dataset.change !== 'changed') delta.className = tr.dataset.change === 'gained' ? 'gain' : 'loss'
