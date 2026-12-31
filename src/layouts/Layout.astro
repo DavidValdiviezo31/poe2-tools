@@ -1,13 +1,29 @@
 ---
 import '../styles/global.css';
-import { en } from '../i18n/en';
+import { messages } from '../i18n';
+import { routes } from '../lib/routes';
+import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown, Boxes } from '@lucide/astro';
+import valley from '../assets/valley.webp';
 import favicon from '../assets/favicon.png';
 
 interface Props {
-  title: string;
+  tool: keyof typeof routes;
 }
 
-const { title } = Astro.props;
+const { tool } = Astro.props;
+const { en } = messages;
+const pages = {
+  home: { title: 'homeTitle', description: 'homeDescription', subtitle: 'homeSubtitle', guide: [] },
+  dps: {
+    title: 'title', description: 'description', subtitle: 'subtitle',
+    guide: ['guideCopy', 'guidePaste', 'guideCalculate', 'guideHistory'], details: 'guideFormula',
+  },
+  items: {
+    title: 'itemTitle', description: 'itemDescription', subtitle: 'itemSubtitle',
+    guide: ['itemGuideCopy', 'itemGuidePaste', 'itemGuideInspect', 'itemGuideReference'], details: 'itemGuideDetails',
+  },
+} as const;
+const page = pages[tool];
 ---
 
 <!doctype html>
@@ -15,12 +31,91 @@ const { title } = Astro.props;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={en.description} />
+    <meta name="description" content={en[page.description]} data-i18n-content={page.description} />
     <link rel="icon" type="image/png" href={favicon.src} />
     <meta name="theme-color" content="#0e0e0f" />
-    <title>{title}</title>
+    <title data-i18n={page.title}>{en[page.title]}</title>
   </head>
   <body class="bg-obsidian text-parchment antialiased">
-    <slot />
+    <header class="border-b border-gold/15 bg-black/30">
+      <div class="wrap flex min-h-16 flex-wrap items-center justify-between sm:min-h-[72px]">
+        <a href={routes.home} aria-current={tool === "home" ? "page" : undefined} class="brand flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight">
+          <Swords size={28} class="text-gold" stroke-width={1.6} />
+          <span>PoE2 <span class="text-gold">Tools</span></span>
+        </a>
+        <nav class="tool-tabs" aria-label={en.tools} data-i18n-label="tools">
+          <a href={routes.dps} aria-current={tool === 'dps' ? 'page' : undefined}><Swords size={17} /> DPS</a>
+          <a href={routes.items} aria-current={tool === 'items' ? 'page' : undefined}>
+            <Boxes size={17} /><span data-i18n="items">{en.items}</span>
+          </a>
+        </nav>
+        <nav class="utility-nav flex items-center gap-4 text-sm sm:gap-6">
+          {tool !== 'home' && (
+            <button class="quiet" id="guide-button" aria-label={en.guide} data-i18n-label="guide">
+              <BookOpen size={17} /><span data-i18n="guide">{en.guide}</span>
+            </button>
+          )}
+          <div class="language-picker">
+            <button id="language" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+              <Globe size={17} />
+              <span class="sr-only" data-i18n="languageLabel">{en.languageLabel}</span>
+              <span data-i18n="language">{en.language}</span>
+              <ChevronDown size={14} />
+            </button>
+            <div id="language-menu" role="menu" aria-label={en.languageLabel} data-i18n-label="languageLabel" hidden>
+              {Object.entries(messages).map(([code, locale]) => (
+                <button type="button" role="menuitemradio" aria-checked={code === 'en'} tabindex="-1" lang={code}>
+                  {locale.language}
+                  <Check size={16} />
+                </button>
+              ))}
+            </div>
+          </div>
+          <span class="h-4 w-px bg-gold/25"></span>
+          <a class="quiet" href="https://github.com/DavidValdiviezo31/poe2-tools" aria-label="GitHub">
+            <CodeXml size={19} /><span class="hidden sm:inline">GitHub</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <div class="hero relative isolate">
+        <img src={valley.src} alt="" class="landscape" fetchpriority="high" />
+        <div class="sparks" aria-hidden="true">
+          {Array.from({length: 18}, (_, i) => <i style={`--x:${25 + i * 4.3}%;--delay:-${i * 1.7}s;--duration:${5 + i % 6}s`}></i>)}
+        </div>
+        <div class="wrap relative">
+          <p class="eyebrow">Path of Exile 2</p>
+          <h1 class="mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]">
+            {tool === 'home' ? (<>PoE2 <span class="text-gold">Tools</span></>) : tool === 'items' ? (
+              <><span data-i18n="itemHeadingBefore">{en.itemHeadingBefore}</span> <span class="text-gold" data-i18n="itemHeading">{en.itemHeading}</span> <span data-i18n="itemHeadingAfter">{en.itemHeadingAfter}</span></>
+            ) : (
+              <><span data-i18n="headingBefore">{en.headingBefore}</span> <span class="text-gold">DPS</span> <span data-i18n="headingAfter">{en.headingAfter}</span></>
+            )}
+          </h1>
+          <p class="mt-3 max-w-[34rem] text-sm text-ash sm:text-base" data-i18n={page.subtitle}>{en[page.subtitle]}</p>
+        </div>
+      </div>
+      <slot />
+    </main>
+    {'details' in page && (
+      <dialog id="guide" aria-labelledby="guide-title">
+        <form method="dialog" class="flex items-center justify-between">
+          <h2 id="guide-title" data-i18n="guide">{en.guide}</h2>
+          <button class="quiet" aria-label={en.close} data-i18n-label="close"><X size={20} /></button>
+        </form>
+        <ol class="my-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ash">
+          {page.guide.map(key => <li data-i18n={key}>{en[key]}</li>)}
+        </ol>
+        <p class="border-t border-gold/20 pt-4 text-sm leading-relaxed text-ash" data-i18n={page.details}>
+          {en[page.details]}
+        </p>
+      </dialog>
+    )}
   </body>
 </html>
+
+<script>
+  const guide = document.querySelector<HTMLDialogElement>('#guide')!;
+  document.querySelector('#guide-button')?.addEventListener('click', () => guide.showModal());
+</script>

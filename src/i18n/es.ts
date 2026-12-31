@@ -3,6 +3,54 @@ import type { en } from './en';
 export const es: typeof en = {
   language: 'Español',
   languageLabel: 'Idioma',
+  tools: 'Herramientas',
+  homeTitle: 'PoE2 Tools | Path of Exile 2',
+  homeDescription: 'Calcula el DPS de armas y consulta las estadísticas de objetos de Path of Exile 2 en inglés o español.',
+  homeSubtitle: 'Copia un objeto en el juego con Ctrl + C y pégalo en una herramienta.',
+  dpsCard: 'Calculadora de DPS',
+  itemCard: 'Lector de objetos',
+  items: 'Objetos',
+  itemTitle: 'Lector de objetos | Path of Exile 2',
+  itemDescription: 'Consulta las propiedades, los requisitos y los modificadores de un objeto de Path of Exile 2 en inglés o español.',
+  itemHeading: 'objetos',
+  itemHeadingBefore: 'Lector de',
+  itemHeadingAfter: '',
+  itemSubtitle: 'Consulta las estadísticas y los modificadores de cualquier objeto.',
+  itemGuideCopy: 'Coloca el cursor sobre un objeto en Path of Exile 2 y pulsa Ctrl + C.',
+  itemGuidePaste: 'Pega el texto completo del objeto, incluida la clase de objeto, en inglés o español.',
+  itemGuideInspect: 'Pulsa Analizar objeto o usa Ctrl + Enter (⌘ + Enter en Mac).',
+  itemGuideReference: 'Este objeto es tu referencia. También puedes enviar un arma desde DPS.',
+  itemGuideDetails: 'El lector agrupa propiedades, requisitos y modificadores. Conserva el texto original del juego.',
+  itemStats: 'Datos del objeto',
+  itemPlaceholder: 'Pega el texto completo del objeto en inglés o español…',
+  inspect: 'Analizar objeto',
+  inspectTitle: 'Analizar objeto (Ctrl o ⌘ + Enter)',
+  reference: 'Objeto de referencia',
+  sendItem: 'Abrir en Objetos',
+  transferError: 'El almacenamiento de sesión no está disponible. Copia el texto y pégalo en Objetos.',
+  itemHint: 'Pega un objeto para ver sus detalles aquí.',
+  itemClass: 'Clase de objeto',
+  rarity: 'Rareza',
+  properties: 'Propiedades',
+  requirements: 'Requisitos',
+  modifiers: 'Modificadores',
+  other: 'Otros detalles',
+  missingItemClass: 'Pega el texto completo, incluida la línea Clase de objeto o Item Class.',
+  multipleItems: 'Pega un solo objeto a la vez.',
+  itemSample: `Clase de objeto: Anillos
+Rareza: Raro
+Lazo de tormenta
+Anillo de rubí
+--------
+Requiere: Nivel 45
+--------
+Nivel de objeto: 68
+--------
++25% a la resistencia al fuego (implícito)
+--------
++80 a la vida máxima
++32% a la resistencia al hielo
++12 a la fuerza`,
   title: 'Calculadora de DPS de armas | Path of Exile 2',
   description: 'Calcula el DPS de tu arma en Path of Exile 2. Consulta el daño físico, elemental y de caos y recupera tus armas recientes.',
   headingBefore: 'Calculadora de',

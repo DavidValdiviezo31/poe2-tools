@@ -10,7 +10,7 @@
   "scripts": {
     "dev": "astro dev --background",
     "check": "astro check",
-    "test": "node --test tests/dps.test.mjs",
+    "test": "node --test tests/*.test.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

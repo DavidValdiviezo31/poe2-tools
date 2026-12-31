@@ -3,12 +3,17 @@ import { spanish } from './es.ts';
 import type { Messages } from '../../i18n/index.ts';
 
 export type DamageType = keyof Messages['damage'];
-export interface WeaponText {
+export interface ItemText {
   itemClass: RegExp;
-  weaponClasses: string[];
+  classes: Record<string, string>;
   normalizeClass: (value: string) => string;
-  magic: RegExp;
-  warning: RegExp;
+  rarity: RegExp;
+  rarities: Record<string, string>;
+  properties: Record<string, string>;
+  requirements: RegExp;
+  requirementNames: Record<string, string>;
+  modifiers: Record<string, string>;
+  metadata: RegExp;
   speed: RegExp;
   damage: RegExp;
   modifier: RegExp;
@@ -17,4 +22,4 @@ export interface WeaponText {
   normalizeNumbers: (value: string) => string;
 }
 
-export const weaponTexts: WeaponText[] = [english, spanish];
+export const itemTexts: ItemText[] = [english, spanish];

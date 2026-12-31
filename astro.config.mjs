@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   site: 'https://davidvaldiviezo31.github.io',
-  base: '/poe2_dps-calc',
+  base: '/poe2-tools',
   output: 'static',
   vite: {
     plugins: [tailwindcss()],

@@ -18,15 +18,13 @@ function preferredLanguage(): Language {
 export function translate(language: Language) {
   const ui = messages[language];
   document.documentElement.lang = language;
-  document.title = ui.title;
-  document.querySelector<HTMLMetaElement>('meta[name="description"]')!.content = ui.description;
   for (const option of options) {
     option.setAttribute('aria-checked', String(option.lang === language));
   }
   for (const element of document.querySelectorAll<HTMLElement>('[data-i18n]')) {
     element.textContent = ui[element.dataset.i18n as keyof Messages] as string;
   }
-  for (const [field, attribute] of [['label', 'aria-label'], ['placeholder', 'placeholder'], ['title', 'title']]) {
+  for (const [field, attribute] of [['label', 'aria-label'], ['placeholder', 'placeholder'], ['title', 'title'], ['content', 'content']]) {
     for (const element of document.querySelectorAll<HTMLElement>(`[data-i18n-${field}]`)) {
       const name = element.getAttribute(`data-i18n-${field}`) as keyof Messages;
       element.setAttribute(attribute, ui[name] as string);

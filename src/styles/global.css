@@ -35,6 +35,69 @@ html {
   margin-inline: auto;
 }
 
+.tool-card {
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+
+.tool-card:hover, .tool-card:focus-visible {
+  border-color: #93744b;
+  box-shadow: 0 12px 36px #0005, inset 0 1px #ffdf9726;
+  transform: translateY(-2px);
+}
+
+.tool-card h2 svg:last-child {
+  transition: transform .2s;
+}
+
+.tool-card:hover h2 svg:last-child {
+  transform: translateX(3px);
+}
+
+.tool-tabs {
+  display: flex;
+  align-self: stretch;
+  gap: 8px;
+  margin-right: auto;
+  margin-left: clamp(24px, 4vw, 64px);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.tool-tabs a {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-inline: 18px;
+  font-size: .9rem;
+  font-weight: 500;
+  color: var(--color-ash);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+}
+
+.tool-tabs a:hover, .tool-tabs a[aria-current="page"] {
+  color: var(--color-gold);
+  background: linear-gradient(transparent, #dfb7730d);
+}
+
+.tool-tabs a[aria-current="page"] {
+  border-color: var(--color-gold);
+}
+
+.tool-tabs a:focus-visible {
+  outline-offset: -4px;
+}
+
+@media (max-width: 820px) {
+  .brand, .utility-nav { min-height: 62px; }
+  .tool-tabs {
+    order: 1;
+    width: 100%;
+    margin: 0;
+    min-height: 44px;
+  }
+}
+
 .language-picker {
   position: relative;
   z-index: 1;
@@ -229,11 +292,11 @@ button:disabled {
   padding-block: 5px;
 }
 
-.quiet:is(:hover,:focus-visible):not(:disabled), #example, #paste, #undo {
+.quiet:is(:hover,:focus-visible):not(:disabled), #example, #paste, #undo, #send-item {
   color: var(--color-gold);
 }
 
-#example:hover, #paste:hover, #undo:hover {
+#example:hover, #paste:hover, #undo:hover, #send-item:hover {
   color: #ffe3a7;
 }
 
@@ -382,8 +445,8 @@ dialog::backdrop {
 }
 
 @media (max-width: 640px) {
-  #guide-button span, header nav > span { display: none; }
-  header nav { gap: 12px; }
+  #guide-button span, .utility-nav > span { display: none; }
+  .utility-nav { gap: 12px; }
   .language-picker { font-size: .8rem; }
   #language { gap: 4px; }
   #language svg:first-child { display: none; }
@@ -432,8 +495,8 @@ dialog::backdrop {
 }
 
 @media (max-width: 380px) {
-  header .wrap > div { font-size: 1.25rem; gap: 6px; }
-  header nav { gap: 10px; }
+  .brand { font-size: 1.25rem; gap: 6px; }
+  .utility-nav { gap: 10px; }
   .panel { padding: 14px; }
   .primary, .secondary { padding-inline: 9px; gap: 6px; }
   .panel-title { gap: 6px; }

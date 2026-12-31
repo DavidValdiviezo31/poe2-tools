@@ -1,80 +1,27 @@
 ---
+import { ArrowRight, Boxes, Swords } from '@lucide/astro';
 import Layout from '../layouts/Layout.astro';
-import Calculator from '../components/Calculator.astro';
-import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown } from '@lucide/astro';
-import { messages } from '../i18n';
-import valley from '../assets/valley.webp';
-const { en } = messages;
+import { en } from '../i18n/en';
+import { routes } from '../lib/routes';
+
+const tools = [
+  { url: routes.dps, icon: Swords, title: 'dpsCard', summary: 'subtitle' },
+  { url: routes.items, icon: Boxes, title: 'itemCard', summary: 'itemSubtitle' },
+] as const;
 ---
 
-<Layout title={en.title}>
-  <header class="border-b border-gold/15 bg-black/30">
-    <div class="wrap flex h-16 items-center justify-between sm:h-[72px]">
-      <div class="flex items-center gap-2.5 font-serif text-2xl font-semibold tracking-tight">
-        <Swords size={28} class="text-gold" stroke-width={1.6} />
-        <span>PoE2 <span class="text-gold">Tools</span></span>
-      </div>
-      <nav class="flex items-center gap-4 text-sm sm:gap-6">
-        <button class="quiet" id="guide-button" aria-label={en.guide} data-i18n-label="guide">
-          <BookOpen size={17} /><span data-i18n="guide">{en.guide}</span>
-        </button>
-        <div class="language-picker">
-          <button id="language" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
-            <Globe size={17} />
-            <span class="sr-only" data-i18n="languageLabel">{en.languageLabel}</span>
-            <span data-i18n="language">{en.language}</span>
-            <ChevronDown size={14} />
-          </button>
-          <div id="language-menu" role="menu" aria-label={en.languageLabel} data-i18n-label="languageLabel" hidden>
-            {Object.entries(messages).map(([code, locale]) => (
-              <button type="button" role="menuitemradio" aria-checked={code === 'en'} tabindex="-1" lang={code}>
-                {locale.language}
-                <Check size={16} />
-              </button>
-            ))}
-          </div>
-        </div>
-        <span class="h-4 w-px bg-gold/25"></span>
-        <a class="quiet" href="https://github.com/DavidValdiviezo31/poe2_dps-calc" aria-label="GitHub">
-          <CodeXml size={19} /><span class="hidden sm:inline">GitHub</span>
-        </a>
-      </nav>
-    </div>
-  </header>
-  <main>
-    <div class="hero relative isolate">
-      <img src={valley.src} alt="" class="landscape" fetchpriority="high" />
-      <div class="sparks" aria-hidden="true">
-        {Array.from({length: 18}, (_, i) => <i style={`--x:${25 + i * 4.3}%;--delay:-${i * 1.7}s;--duration:${5 + i % 6}s`}></i>)}
-      </div>
-      <div class="wrap relative">
-        <p class="eyebrow">Path of Exile 2</p>
-        <h1 class="mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]">
-          <span data-i18n="headingBefore">{en.headingBefore}</span> <span class="text-gold">DPS</span> <span data-i18n="headingAfter">{en.headingAfter}</span>
-        </h1>
-        <p class="mt-3 max-w-[34rem] text-sm text-ash sm:text-base" data-i18n="subtitle">{en.subtitle}</p>
-      </div>
-    </div>
-    <Calculator />
-  </main>
-  <dialog id="guide" aria-labelledby="guide-title">
-    <form method="dialog" class="flex items-center justify-between">
-      <h2 id="guide-title" data-i18n="guide">{en.guide}</h2>
-      <button class="quiet" aria-label={en.close} data-i18n-label="close"><X size={20} /></button>
-    </form>
-    <ol class="my-5 list-decimal space-y-3 pl-5 text-sm leading-relaxed text-ash">
-      <li data-i18n="guideCopy">{en.guideCopy}</li>
-      <li data-i18n="guidePaste">{en.guidePaste}</li>
-      <li data-i18n="guideCalculate">{en.guideCalculate}</li>
-      <li data-i18n="guideHistory">{en.guideHistory}</li>
-    </ol>
-    <p class="border-t border-gold/20 pt-4 text-sm leading-relaxed text-ash" data-i18n="guideFormula">
-      {en.guideFormula}
-    </p>
-  </dialog>
+<Layout tool="home">
+  <div class="wrap relative grid gap-5 pb-16 sm:gap-6 md:grid-cols-2">
+    {tools.map(({ url, icon: Icon, title, summary }) => (
+      <a class="panel tool-card" href={url}>
+        <h2><Icon /><span data-i18n={title}>{en[title]}</span><ArrowRight class="ml-auto" /></h2>
+        <p data-i18n={summary} class="mt-3 text-sm leading-relaxed text-ash">{en[summary]}</p>
+      </a>
+    ))}
+  </div>
 </Layout>
 
 <script>
-  const guide = document.querySelector<HTMLDialogElement>('#guide')!;
-  document.querySelector('#guide-button')!.addEventListener('click', () => guide.showModal());
+  import { initializeLanguage, translate } from '../i18n/browser';
+  initializeLanguage(translate);
 </script>

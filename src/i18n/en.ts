@@ -1,6 +1,54 @@
 export const en = {
   language: 'English',
   languageLabel: 'Language',
+  tools: 'Tools',
+  homeTitle: 'PoE2 Tools | Path of Exile 2',
+  homeDescription: 'Calculate weapon DPS and inspect item stats in Path of Exile 2 using copied text in English or Spanish.',
+  homeSubtitle: 'Copy an item in game with Ctrl + C, then paste it into a tool.',
+  dpsCard: 'DPS Calculator',
+  itemCard: 'Item Reader',
+  items: 'Items',
+  itemTitle: 'Item Reader | Path of Exile 2',
+  itemDescription: 'Inspect the properties, requirements and modifiers of a Path of Exile 2 item in English or Spanish.',
+  itemHeading: 'Item',
+  itemHeadingBefore: '',
+  itemHeadingAfter: 'Reader',
+  itemSubtitle: 'Inspect the stats and modifiers of any item.',
+  itemGuideCopy: 'Hover over an item in Path of Exile 2 and press Ctrl + C.',
+  itemGuidePaste: 'Paste the full item text, including Item Class, in English or Spanish.',
+  itemGuideInspect: 'Click Inspect item or press Ctrl + Enter (⌘ + Enter on Mac).',
+  itemGuideReference: 'This item is your reference. You can also send a weapon here from DPS.',
+  itemGuideDetails: 'The reader groups properties, requirements and modifiers. It preserves the original wording of the game.',
+  itemStats: 'Item stats',
+  itemPlaceholder: 'Paste the full item text in English or Spanish…',
+  inspect: 'Inspect item',
+  inspectTitle: 'Inspect item (Ctrl or ⌘ + Enter)',
+  reference: 'Reference item',
+  sendItem: 'Open in Items',
+  transferError: 'Session storage is unavailable. Copy the text and paste it in Items.',
+  itemHint: 'Paste an item to see its details here.',
+  itemClass: 'Item class',
+  rarity: 'Rarity',
+  properties: 'Properties',
+  requirements: 'Requirements',
+  modifiers: 'Modifiers',
+  other: 'Other details',
+  missingItemClass: 'Paste the full item text, including the Item Class or Clase de objeto line.',
+  multipleItems: 'Paste one item at a time.',
+  itemSample: `Item Class: Rings
+Rarity: Rare
+Storm Loop
+Ruby Ring
+--------
+Requires: Level 45
+--------
+Item Level: 68
+--------
++25% to Fire Resistance (implicit)
+--------
++80 to maximum Life
++32% to Cold Resistance
++12 to Strength`,
   title: 'Weapon DPS Calculator | Path of Exile 2',
   description: 'Calculate weapon DPS in Path of Exile 2 from copied item stats. See physical, elemental and chaos damage and revisit your recent weapons.',
   headingBefore: '',

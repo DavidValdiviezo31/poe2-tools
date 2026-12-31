@@ -1,27 +1,10 @@
 import { messages, type Messages } from '../i18n/index.ts';
-import { weaponTexts, type DamageType, type WeaponText } from './weapon-text/index.ts';
+import type { DamageType, ItemText } from './item-text/index.ts';
+import { readItem } from './item.ts';
 
 type DamageRange = { type: DamageType; min: number; max: number };
 
-function readWeapon(lines: string[], ui: Messages) {
-  const classes = weaponTexts.flatMap(text => lines.flatMap(line => {
-    const match = line.match(text.itemClass);
-    return match ? [{ text, value: match[1] }] : [];
-  }));
-  if (!classes.length) throw new Error(ui.missingClass);
-  if (classes.length > 1) throw new Error(ui.multipleWeapons);
-
-  const { text, value } = classes[0];
-  const itemClass = text.normalizeClass(value.trim().toLowerCase().replace(/[\s-]+/g, ' '));
-  if (!text.weaponClasses.includes(itemClass)) throw new Error(ui.unsupported);
-  const separator = lines.indexOf('--------');
-  const header = separator === -1 ? lines : lines.slice(0, separator);
-  const names = header.filter(line => line && !line.includes(':') && !text.warning.test(line));
-  const magic = header.some(line => text.magic.test(line));
-  return { text, name: names[0] ?? '', type: names[1] ?? '', magic };
-}
-
-function readRange(type: DamageType, value: string, text: WeaponText, ui: Messages): DamageRange {
+function readRange(type: DamageType, value: string, text: ItemText, ui: Messages): DamageRange {
   const match = value.trim().match(/^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)(?:\s*\(([\p{L}]+)\))?$/iu);
   const tag = match?.[3] ? text.elementNames[match[3].toLowerCase()] : type;
   const validTag = tag === type ||
@@ -32,7 +15,7 @@ function readRange(type: DamageType, value: string, text: WeaponText, ui: Messag
   return { type: tag, min: Number(match[1]), max: Number(match[2]) };
 }
 
-function readDamage(lines: string[], text: WeaponText, ui: Messages) {
+function readDamage(lines: string[], text: ItemText, ui: Messages) {
   const ranges: DamageRange[] = [];
   const grouped: DamageRange[] = [];
   const modifiers: DamageRange[] = [];
@@ -80,17 +63,17 @@ function readDamage(lines: string[], text: WeaponText, ui: Messages) {
 }
 
 export function calculate(data: string, legacy = false, ui: Messages = messages.en) {
-  const lines = data.normalize('NFC').split(/\r?\n/).map(line => line.trim());
-  const { text, ...weapon } = readWeapon(lines, ui);
-  const stats = lines.map(line => line.replace(text.augmented, '').trim());
+  const item = readItem(data, ui, 'weapon');
+  if (!item.isWeapon) throw new Error(ui.unsupported);
+  const { text, name, magic } = item;
+  const stats = [...item.properties, ...item.modifiers].map(({ raw }) => raw.replace(text.augmented, '').trim());
   const ranges = readDamage(stats, text, ui);
   if (!ranges.length) throw new Error(ui.missingDamage);
 
-  const speeds = stats.flatMap(line => line.match(text.speed)?.[1] ?? []);
+  const speeds = item.properties.filter(field => field.id === 'attacksPerSecond');
   if (speeds.length > 1) throw new Error(ui.repeatedSpeed);
   const assumedSpeed = legacy && !speeds.length;
-  const speed = text.normalizeNumbers(speeds[0] ?? '');
-  const aps = assumedSpeed ? 1 : Number(speed?.match(/^\d+(?:\.\d+)?$/)?.[0]);
+  const aps = assumedSpeed ? 1 : speeds[0]?.value ?? NaN;
   if (!Number.isFinite(aps) || aps <= 0) {
     throw new Error(ui.missingSpeed);
   }
@@ -103,7 +86,7 @@ export function calculate(data: string, legacy = false, ui: Messages = messages.
   const physical = damage.filter(part => part.type === 'physical').reduce((sum, part) => sum + part.dps, 0);
   const elemental = damage.filter(part => part.type !== 'physical' && part.type !== 'chaos')
     .reduce((sum, part) => sum + part.dps, 0);
-  return { ...weapon, data, aps, assumedSpeed, damage, total, physical, elemental };
+  return { name, type: item.base === name ? '' : item.base, magic, data, aps, assumedSpeed, damage, total, physical, elemental };
 }
 
 export type Calculation = ReturnType<typeof calculate>;

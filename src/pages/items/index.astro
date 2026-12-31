@@ -1,0 +1,47 @@
+---
+import { Boxes } from '@lucide/astro';
+import Layout from '../../layouts/Layout.astro';
+import ItemInput from '../../components/ItemInput.astro';
+import { en } from '../../i18n/en';
+import emblem from '../../assets/emblem.webp';
+
+const sections = ['properties', 'requirements', 'modifiers', 'other'] as const;
+---
+
+<Layout tool="items">
+  <div class="wrap relative grid gap-5 pb-16 sm:gap-6 md:grid-cols-2">
+    <ItemInput tool="items" />
+    <section class="panel flex flex-col" id="result" aria-labelledby="item-heading">
+      <div class="panel-title">
+        <h2 id="item-heading"><Boxes /> <span data-i18n="reference">{en.reference}</span> A</h2>
+      </div>
+      <div id="empty-item" class="empty-state flex-1">
+        <img class="emblem" src={emblem.src} width="148" height="148" alt="" />
+        <p class="mt-4 text-sm text-ash" data-i18n="itemHint">{en.itemHint}</p>
+      </div>
+      <div id="item-details" class="wrap-anywhere" hidden>
+        <h3 class="font-serif text-2xl text-gold" id="item-name"></h3>
+        <p class="text-sm text-ash" id="item-base"></p>
+        <dl class="mt-4 space-y-2 text-sm">
+          <div class="flex justify-between gap-3">
+            <dt data-i18n="itemClass" class="text-ash">{en.itemClass}</dt>
+            <dd id="item-class" class="text-right"></dd>
+          </div>
+          <div class="flex justify-between gap-3" id="item-rarity-row">
+            <dt data-i18n="rarity" class="text-ash">{en.rarity}</dt>
+            <dd id="item-rarity" class="text-right"></dd>
+          </div>
+        </dl>
+        {sections.map(section => (
+          <section id={section} class="mt-4 border-t border-gold/15 pt-3" hidden>
+            <h4 class="font-serif text-lg text-gold" data-i18n={section}>{en[section]}</h4>
+            <ul class="mt-1 space-y-1 text-sm leading-relaxed"></ul>
+          </section>
+        ))}
+      </div>
+      <p class="sr-only" role="status" id="item-status"></p>
+    </section>
+  </div>
+</Layout>
+
+<script src="../../scripts/items.ts"></script>

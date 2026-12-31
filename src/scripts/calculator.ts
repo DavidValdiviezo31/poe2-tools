@@ -1,19 +1,13 @@
 import { calculate, type Calculation } from '../lib/dps';
-
-import { messages, type Language } from '../i18n';
-import { initializeLanguage, translate } from '../i18n/browser';
+import { messages } from '../i18n';
+import { bindItemForm, saveDraft } from './item-form';
 
 let ui = messages.en;
-let current: Calculation | undefined;
-let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined;
 let storageError: 'temporary' | 'storageError' | undefined;
 
 const key = 'poe2_dps_calculations';
 let format: Intl.NumberFormat;
 let rangeFormat: Intl.NumberFormat;
-const form = document.querySelector<HTMLFormElement>('#calculator')!;
-const input = document.querySelector<HTMLTextAreaElement>('#weapon')!;
-const error = document.querySelector('#error')!;
 const empty = document.querySelector<HTMLElement>('#empty-result')!;
 const breakdown = document.querySelector<HTMLElement>('#breakdown')!;
 const damage = document.querySelector('#damage')!;
@@ -25,7 +19,6 @@ const duplicateNotice = document.querySelector('#duplicate-notice')!;
 const resultStatus = document.querySelector('#result-status')!;
 const undoRow = document.querySelector<HTMLElement>('#undo-row')!;
 const undo = document.querySelector<HTMLButtonElement>('#undo')!;
-const paste = document.querySelector<HTMLButtonElement>('#paste')!;
 const damageTemplate = document.querySelector<HTMLTemplateElement>('#damage-row')!;
 const entryTemplate = document.querySelector<HTMLTemplateElement>('#history-row')!;
 
@@ -34,7 +27,7 @@ function weaponName(result: Calculation) {
 }
 
 function showResult(result: Calculation) {
-  current = result;
+  saveDraft('dps', { data: result.data, inspected: true, name: result.name, assumedSpeed: result.assumedSpeed });
   empty.hidden = true;
   breakdown.hidden = false;
   document.querySelector('#weapon-name')!.textContent = weaponName(result);
@@ -64,22 +57,11 @@ function showResult(result: Calculation) {
 }
 
 function resetResult() {
-  current = undefined;
-  clipboardError = undefined;
-  error.textContent = '';
   duplicateNotice.textContent = '';
   resultStatus.textContent = '';
-  input.removeAttribute('aria-invalid');
   empty.hidden = false;
   breakdown.hidden = true;
   document.querySelector('#speed')!.textContent = '';
-}
-
-function fillInput(data: string) {
-  resetResult();
-  input.value = data;
-  input.setSelectionRange(0, 0);
-  input.scrollTop = 0;
 }
 
 function weaponKey(data: string) {
@@ -130,10 +112,7 @@ function renderHistory() {
     button.querySelector('.summary')!.textContent = parts.join(' · ');
     button.querySelector('.total')!.textContent = `${format.format(result.total)} DPS`;
     button.addEventListener('click', () => {
-      fillInput(result.data);
-      showResult(result);
-      input.focus({ preventScroll: true });
-      form.scrollIntoView({ block: 'start' });
+      form.load(result.data, result);
     });
     const remove = row.querySelector<HTMLButtonElement>('.remove-entry')!;
     remove.title = ui.remove;
@@ -200,61 +179,14 @@ function recordCalculation(result: Calculation) {
   saveHistory();
 }
 
-function validateInput() {
-  try {
-    return calculate(input.value, false, ui);
-  } catch (reason) {
-    error.textContent = reason instanceof Error ? reason.message : ui.invalidWeapon;
-    input.setAttribute('aria-invalid', 'true');
-    input.focus();
-  }
-}
-
-form.addEventListener('submit', event => {
-  event.preventDefault();
-  resetResult();
-  const result = validateInput();
-  if (!result) return;
-  recordCalculation(result);
-  showResult(result);
-  if (window.matchMedia('(max-width: 767px)').matches) {
-    document.querySelector('#result')!.scrollIntoView({ block: 'nearest' });
-  }
-});
-
-form.addEventListener('reset', () => {
-  resetResult();
-  input.focus();
-});
-input.addEventListener('input', resetResult);
-input.addEventListener('keydown', event => {
-  if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+document.querySelector('#send-item')!.addEventListener('click', event => {
+  const data = document.querySelector<HTMLTextAreaElement>('#weapon')!.value;
+  if (!saveDraft('items', { data, inspected: true })) {
     event.preventDefault();
-    form.requestSubmit();
+    document.querySelector('#error')!.textContent = ui.transferError;
   }
 });
-paste.addEventListener('click', async () => {
-  paste.disabled = true;
-  try {
-    const text = await navigator.clipboard.readText();
-    if (text.trim()) {
-      fillInput(text);
-    } else {
-      clipboardError = 'clipboardEmpty';
-      error.textContent = ui[clipboardError];
-    }
-  } catch {
-    clipboardError = 'clipboardDenied';
-    error.textContent = ui[clipboardError];
-  } finally {
-    paste.disabled = false;
-    input.focus();
-  }
-});
-document.querySelector('#example')!.addEventListener('click', () => {
-  fillInput(ui.sample);
-  input.focus();
-});
+
 clear.addEventListener('click', () => {
   confirmClear.returnValue = '';
   confirmClear.showModal();
@@ -267,14 +199,22 @@ confirmClear.addEventListener('close', () => {
 window.addEventListener('storage', event => {
   if (event.key === key || event.key === null) loadHistory();
 });
-initializeLanguage((language: Language) => {
-  ui = translate(language);
-  format = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6, useGrouping: false });
-  if (duplicateNotice.textContent) duplicateNotice.textContent = ui.duplicate;
-  if (current) showResult(current);
-  if (clipboardError) error.textContent = ui[clipboardError];
-  else if (input.hasAttribute('aria-invalid')) validateInput();
-  renderHistory();
+const form = bindItemForm<Calculation>({
+  tool: 'dps',
+  parse(data, language, draft) {
+    const result = calculate(data, draft?.assumedSpeed, language);
+    if (!draft) recordCalculation(result);
+    else if (typeof draft.name === 'string') result.name = draft.name;
+    return result;
+  },
+  display: showResult,
+  reset: resetResult,
+  languageChanged(language, translations) {
+    ui = translations;
+    format = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6, useGrouping: false });
+    if (duplicateNotice.textContent) duplicateNotice.textContent = ui.duplicate;
+    renderHistory();
+  },
 });
 loadHistory();
