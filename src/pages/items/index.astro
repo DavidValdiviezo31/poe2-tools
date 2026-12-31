@@ -1,5 +1,5 @@
 ---
-import { ArrowLeftRight, ChartNoAxesColumn, Pin } from '@lucide/astro'
+import { ArrowLeftRight, ChartNoAxesColumn, FlaskConical, Pin } from '@lucide/astro'
 import Layout from '../../layouts/Layout.astro'
 import ItemInput from '../../components/ItemInput.astro'
 import { en } from '../../i18n/en'
@@ -13,6 +13,10 @@ import '../../styles/comparison.css'
       <ItemInput tool='items' side='B' />
     </div>
     <div class='comparison-tools'>
+      <button class='quiet' id='compare-example' type='button'>
+        <FlaskConical size={16} />
+        <span data-i18n='compareExample'>{en.compareExample}</span>
+      </button>
       <button class='quiet' id='pin' type='button' aria-pressed='false' disabled>
         <Pin size={16} />
         <span data-i18n='pin'>{en.pin}</span>
@@ -34,7 +38,16 @@ import '../../styles/comparison.css'
       </div>
       <p class='text-sm text-ash' id='item-hint' data-i18n='itemHint'>{en.itemHint}</p>
       <p class='text-sm text-ash' id='no-changes' data-i18n='noChanges' hidden>{en.noChanges}</p>
+      <p class='text-sm text-ash' id='no-matches' data-i18n='noMatches' hidden>{en.noMatches}</p>
       <p class='text-sm text-red-300 empty:hidden' id='dps-errors' role='status'></p>
+      <div class='stat-filters' hidden>
+        {(['allStats', 'gained', 'lost', 'changed'] as const).map(key => (
+          <button type='button' data-filter={key} aria-pressed={key === 'allStats'}>
+            <span data-i18n={key}>{en[key]}</span>
+            <strong></strong>
+          </button>
+        ))}
+      </div>
       <details id='upgrade-cost' hidden>
         <summary data-i18n='upgradeCost'>{en.upgradeCost}</summary>
         <div class='price-fields'>

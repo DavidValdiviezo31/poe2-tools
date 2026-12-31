@@ -6,7 +6,7 @@ function matches (a: DamageRange, b: DamageRange) {
   return a.min === b.min && a.max === b.max
 }
 
-function readDamage (item: Item, ui: Messages) {
+export function readDamage (item: Item, ui: Messages) {
   const properties = new Set<DamageType>()
   const ranges: DamageRange[] = []
   const grouped: DamageRange[] = []
@@ -21,7 +21,7 @@ function readDamage (item: Item, ui: Messages) {
 
   // Explicit labels take precedence even if an unlabelled range with the same roll comes first.
   const named = ranges.filter(part => ['fire', 'cold', 'lightning'].includes(part.type))
-  const available = item.modifiers.flatMap(part => part.ranges ?? [])
+  const available = item.modifiers.filter(part => part.scope !== 'global').flatMap(part => part.ranges ?? [])
     .filter(mod => !properties.has(mod.type))
   const skipped = new Set<DamageRange>()
   for (const range of grouped) {
@@ -83,7 +83,20 @@ export function calculateItem (item: Item, legacy = false, ui: Messages = messag
   const physical = damage.filter(part => part.type === 'physical').reduce((sum, part) => sum + part.dps, 0)
   const elemental = damage.filter(part => part.type !== 'physical' && part.type !== 'chaos')
     .reduce((sum, part) => sum + part.dps, 0)
-  return { name, type: item.base === name ? '' : item.base, magic, data, aps, assumedSpeed, damage, total, physical, elemental }
+  return {
+    name,
+    type: item.base === name ? '' : item.base,
+    base: item.base,
+    classId: item.classId,
+    magic,
+    data,
+    aps,
+    assumedSpeed,
+    damage,
+    total,
+    physical,
+    elemental
+  }
 }
 
 export type Calculation = ReturnType<typeof calculate>

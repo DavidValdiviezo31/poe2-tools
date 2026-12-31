@@ -90,3 +90,30 @@ test('manual price applies only to positive gains in total DPS and resistance', 
   assert.equal(cost('totalDps', -5), undefined)
   assert.equal(cost('totalDps', 0), 0)
 })
+
+test('global modifiers never assign an element to an unidentified roll', () => {
+  const weapon = bow('Elemental Damage: 10-20\nAttacks per Second: 2\n--------\nAdds 10 to 20 Fire Damage (global)')
+  const { rows } = compare(weapon, weapon)
+  assert.equal(rows.find(row => row.id === 'elemental').a.value, 30)
+  assert.equal(rows.find(row => row.id === 'fire'), undefined)
+  assert.equal(rows.find(row => row.id === 'addedDamage.fire').a.scope, 'global')
+  assert.equal(rows.find(row => row.id === 'damage.elemental').different, false)
+})
+
+test('an inferred elemental roll matches its labelled equivalent without counting it twice', () => {
+  const a = bow('Elemental Damage: 10-20\nAttacks per Second: 2\n--------\nAdds 10 to 20 Fire Damage')
+  const b = bow('Fire Damage: 10-20\nAttacks per Second: 2')
+  const { rows } = compare(a, b)
+  assert.equal(rows.find(row => row.id === 'damage.fire').different, false)
+  assert.equal(rows.find(row => row.id === 'totalDps').a.value, 30)
+  assert.equal(rows.find(row => row.id === 'totalDps').change, 0)
+})
+
+test('an invalid damage line does not hide other damage properties', () => {
+  const a = bow('Physical Damage: unknown\nFire Damage: 10-20\nAttacks per Second: 2')
+  const b = bow('Physical Damage: 20-40\nFire Damage: 10-20\nAttacks per Second: 2')
+  const { rows, errors } = compare(a, b)
+  assert.ok(errors.A)
+  assert.equal(rows.find(row => row.id === 'damage.physical').a.raw, 'Physical Damage: unknown')
+  assert.equal(rows.find(row => row.id === 'damage.fire').different, false)
+})

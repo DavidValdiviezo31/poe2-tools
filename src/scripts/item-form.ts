@@ -34,6 +34,7 @@ interface FormOptions<T extends { data: string }> {
   parse: (data: string, ui: Messages, draft?: Draft) => T
   display: (result: T) => void
   reset: () => void
+  onInput?: () => void
   languageChanged?: (language: Language, ui: Messages, current?: T) => void
   draftDetails?: (result: T) => Pick<Draft, 'name' | 'assumedSpeed'>
 }
@@ -73,6 +74,7 @@ export function bindItemForm<T extends { data: string }> (options: FormOptions<T
 
   function edit () {
     reset()
+    options.onInput?.()
     clearTimeout(pendingDraft)
     pendingDraft = window.setTimeout(flushDraft, 200)
   }
@@ -112,10 +114,13 @@ export function bindItemForm<T extends { data: string }> (options: FormOptions<T
       document.querySelector('#result')!.scrollIntoView({ block: 'nearest' })
     }
   })
-  form.addEventListener('reset', () => {
+  form.addEventListener('reset', event => {
+    event.preventDefault()
     if (input.readOnly) return
+    fill('')
     reset()
     persist({ data: '', inspected: false })
+    options.onInput?.()
     input.focus()
   })
   input.addEventListener('input', edit)

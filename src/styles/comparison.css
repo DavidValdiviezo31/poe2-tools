@@ -22,13 +22,93 @@
   border-color: var(--color-gold);
 }
 
-.item-name {
-  margin-top: 16px;
-  color: var(--color-gold);
-  font: 500 1.1rem/1.35 var(--font-serif);
+.show-preview .input-actions,
+.show-preview .submit-actions,
+.show-preview textarea {
+  display: none;
 }
 
-.item-name:empty {
+.preview-actions:not([hidden]) {
+  display: flex;
+  gap: 16px;
+}
+
+.item-preview {
+  --rarity: var(--color-parchment);
+  position: relative;
+  flex: 1;
+  align-items: center;
+  gap: 20px;
+  padding: 16px;
+  border: 1px solid color-mix(in srgb, var(--rarity) 28%, transparent);
+  border-radius: 8px;
+  background: radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--rarity) 12%, transparent), transparent 60%), #101011;
+}
+
+.item-preview:not([hidden]) {
+  display: flex;
+  animation: appear 0.25s ease-out;
+}
+
+.item-preview[data-rarity='rare'] {
+  --rarity: #e8ce84;
+}
+
+.item-preview[data-rarity='magic'] {
+  --rarity: #9ba9ff;
+}
+
+.item-preview[data-rarity='unique'] {
+  --rarity: #ed9258;
+}
+
+.base-art {
+  display: grid;
+  place-items: center;
+  flex: 0 0 80px;
+  height: 96px;
+  color: var(--rarity);
+}
+
+.base-art svg {
+  width: 38px;
+  height: 38px;
+  opacity: 0.8;
+  stroke-width: 1.3;
+}
+
+.base-art img {
+  object-fit: contain;
+  filter: drop-shadow(0 5px 6px #0009);
+}
+
+.base-art:has(img:not([hidden])) span {
+  display: none;
+}
+
+.item-summary {
+  min-width: 0;
+  color: var(--color-ash);
+  font-size: 0.8rem;
+}
+
+.item-type {
+  font-size: 0.73rem;
+  letter-spacing: 0.04em;
+}
+
+.item-name {
+  margin-block: 4px;
+  color: var(--rarity);
+  font: 600 1.35rem/1.25 var(--font-serif);
+}
+
+.item-level {
+  margin-top: 5px;
+  font-size: 0.75rem;
+}
+
+.item-level:empty {
   display: none;
 }
 
@@ -47,6 +127,44 @@
 
 .comparison-tools button {
   min-height: 40px;
+}
+
+.stat-filters:not([hidden]) {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 16px;
+}
+
+.stat-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #463b2d;
+  padding: 7px 12px;
+  font-size: 0.8rem;
+  border-radius: 7px;
+  color: var(--color-ash);
+}
+
+.stat-filters button[aria-pressed='true'],
+.stat-filters button:hover:not(:disabled) {
+  color: var(--color-parchment);
+  border-color: var(--color-gold);
+  background: #dfb7730d;
+}
+
+.stat-filters strong {
+  color: var(--color-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-filter='gained'] strong {
+  color: var(--elemental);
+}
+
+[data-filter='lost'] strong {
+  color: #f59c82;
 }
 
 #pin[aria-pressed='true'] {
@@ -126,6 +244,11 @@
   font-weight: 400;
 }
 
+.comparison th[scope='row'] {
+  hyphens: auto;
+  text-wrap: pretty;
+}
+
 .comparison thead th {
   color: var(--color-ash);
   font-weight: 500;
@@ -140,8 +263,27 @@
   border-top: 1px solid #dfb77320;
 }
 
-.comparison .changes-only tr[data-stat]:not([data-changed]) {
-  display: none;
+.comparison tr[data-stat] th[scope='row'] {
+  color: var(--accent, var(--color-ash));
+}
+
+.comparison tr[data-accent] th[scope='row'] {
+  border-left: 3px solid var(--accent);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+}
+
+.comparison tr[data-stat]:hover {
+  background: #ffffff05;
+}
+
+.comparison .total-dps {
+  background: linear-gradient(90deg, #dfb77315, transparent);
+  --accent: var(--color-gold);
+}
+
+.comparison .exclusive {
+  color: var(--color-gold);
+  font-size: 0.85em;
 }
 
 .comparison .group-heading {
@@ -173,6 +315,31 @@
 }
 
 @media (max-width: 640px) {
+  .item-preview {
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .base-art {
+    flex-basis: 60px;
+    height: 76px;
+  }
+
+  .base-art img {
+    width: 60px;
+    height: 76px;
+  }
+
+  .item-name {
+    font-size: 1.15rem;
+  }
+
+  .stat-filters button {
+    padding: 6px 9px;
+    gap: 5px;
+    font-size: 0.75rem;
+  }
+
   .comparison table {
     font-size: 0.8rem;
   }
@@ -183,7 +350,7 @@
   }
 
   .comparison thead th:first-child {
-    width: 28%;
+    width: 31%;
   }
 
   .comparison .total-dps > * {

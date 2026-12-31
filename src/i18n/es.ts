@@ -5,7 +5,7 @@ export const es: typeof en = {
   languageLabel: 'Idioma',
   tools: 'Herramientas',
   homeTitle: 'PoE2 Tools | Path of Exile 2',
-  homeDescription: 'Calcula el DPS de armas y consulta las estadísticas de objetos de Path of Exile 2 en inglés o español.',
+  homeDescription: 'Calcula el DPS de armas y compara objetos de Path of Exile 2 en inglés o español.',
   homeSubtitle: 'Copia un objeto en el juego con Ctrl + C y pégalo en una herramienta.',
   dpsCard: 'Calculadora de DPS',
   dpsTab: 'DPS',
@@ -20,11 +20,21 @@ export const es: typeof en = {
   itemGuideCopy: 'Coloca el cursor sobre un objeto en Path of Exile 2 y pulsa Ctrl + C.',
   itemGuidePaste: 'Pega el texto completo del objeto de referencia en A y el de la alternativa en B. Puedes combinar inglés y español.',
   itemGuideInspect: 'Analiza cada objeto con su botón o con Ctrl + Enter (⌘ + Enter en Mac).',
-  itemGuideReference: 'Fija A para probar varias alternativas. También puedes enviar un arma a A desde DPS.',
+  itemGuideReference: 'Pulsa Editar para cambiar un objeto. Fija A para probar varias alternativas o envía un arma a A desde DPS.',
   itemGuideDetails: 'El cambio es B menos A. Los porcentajes se comparan en puntos porcentuales. Un requisito más alto exige más de ese atributo.',
   itemStats: 'Objeto',
   itemPlaceholder: 'Pega el texto completo del objeto en inglés o español…',
   inspect: 'Analizar',
+  editItem: 'Editar',
+  allStats: 'Todo',
+  gained: 'Mejoras',
+  lost: 'Pérdidas',
+  changed: 'Otros cambios',
+  onlyA: 'Solo en A',
+  onlyB: 'Solo en B',
+  same: 'Sin cambios',
+  compareExample: 'Probar una comparación',
+  noMatches: 'No hay estadísticas que coincidan con este filtro.',
   inspectTitle: 'Analizar objeto (Ctrl o ⌘ + Enter)',
   reference: 'Referencia',
   candidate: 'Alternativa',
@@ -51,14 +61,14 @@ export const es: typeof en = {
   perResistance: 'por punto de resistencia',
   candidateSample: `Clase de objeto: Anillos
 Rareza: Raro
-Anillo de brasas
-Anillo de rubí
+Anillo azur
+Anillo de zafiro
 --------
 Requiere: Nivel 48
 --------
 Nivel de objeto: 72
 --------
-+25% a la resistencia al fuego (implícito)
++25% a la resistencia al hielo (implícito)
 --------
 +96 a la vida máxima
 +22% a la resistencia al hielo

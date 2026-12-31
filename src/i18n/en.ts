@@ -3,7 +3,7 @@ export const en = {
   languageLabel: 'Language',
   tools: 'Tools',
   homeTitle: 'PoE2 Tools | Path of Exile 2',
-  homeDescription: 'Calculate weapon DPS and inspect item stats in Path of Exile 2 using copied text in English or Spanish.',
+  homeDescription: 'Calculate weapon DPS and compare Path of Exile 2 items using copied text in English or Spanish.',
   homeSubtitle: 'Copy an item in game with Ctrl + C, then paste it into a tool.',
   dpsCard: 'DPS Calculator',
   dpsTab: 'DPS',
@@ -18,11 +18,21 @@ export const en = {
   itemGuideCopy: 'Hover over an item in Path of Exile 2 and press Ctrl + C.',
   itemGuidePaste: 'Paste the full text of your reference item in A and the alternative in B. You can mix English and Spanish.',
   itemGuideInspect: 'Inspect each item with its button or Ctrl + Enter (⌘ + Enter on Mac).',
-  itemGuideReference: 'Pin A to try several alternatives. You can also send a weapon to A from DPS.',
+  itemGuideReference: 'Select Edit to change an item. Pin A to try several alternatives, or send a weapon to A from DPS.',
   itemGuideDetails: 'Changes are B minus A. Percentage stats use percentage points. A higher requirement means you need more of that attribute.',
   itemStats: 'Item',
   itemPlaceholder: 'Paste the full item text in English or Spanish…',
   inspect: 'Inspect',
+  editItem: 'Edit',
+  allStats: 'All',
+  gained: 'Gains',
+  lost: 'Losses',
+  changed: 'Other changes',
+  onlyA: 'Only in A',
+  onlyB: 'Only in B',
+  same: 'Unchanged',
+  compareExample: 'Try a comparison',
+  noMatches: 'No stats match this filter.',
   inspectTitle: 'Inspect item (Ctrl or ⌘ + Enter)',
   reference: 'Reference',
   candidate: 'Alternative',
@@ -49,14 +59,14 @@ export const en = {
   perResistance: 'per resistance point',
   candidateSample: `Item Class: Rings
 Rarity: Rare
-Ember Band
-Ruby Ring
+Azure Band
+Sapphire Ring
 --------
 Requires: Level 48
 --------
 Item Level: 72
 --------
-+25% to Fire Resistance (implicit)
++25% to Cold Resistance (implicit)
 --------
 +96 to maximum Life
 +22% to Cold Resistance
@@ -149,7 +159,7 @@ Item Level: 68
   sample: `Item Class: Two Hand Maces
 Rarity: Rare
 Storm Crusher
-Great Mace
+Greatmace
 --------
 Physical Damage: 85-142 (augmented)
 Elemental Damage: 12-24, 6-40 (augmented)

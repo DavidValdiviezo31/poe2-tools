@@ -1,11 +1,13 @@
-import { calculateItem } from './dps.ts'
+import { calculateItem, readDamage } from './dps.ts'
+import type { DamageRange } from './item-text/index.ts'
 import type { Item } from './item.ts'
 import type { ItemField } from './item-text/fields.ts'
 import { messages, type Messages } from '../i18n/index.ts'
 
 export const groups = ['dps', 'identity', 'properties', 'requirements', 'modifiers', 'other'] as const
 type Group = typeof groups[number]
-type Stat = ItemField & { percent?: boolean; implicit?: boolean; scope?: 'local' | 'global'; equivalent?: string }
+type Stat = ItemField & { percent?: boolean; equivalent?: string }
+type ComparedItem = Item & { baseId?: string }
 export interface ComparisonRow {
   group: Group
   id?: string
@@ -23,8 +25,14 @@ export function costPerGain (row: ComparisonRow, price: number) {
   if (row.group === 'modifiers' && row.a?.percent && row.id?.endsWith('Resistance')) return price / row.change
 }
 
-function weaponStats (item: Item, ui: Messages) {
-  if (!item.isWeapon) return { fields: [] }
+interface WeaponStats {
+  fields: Stat[]
+  damage?: DamageRange[]
+  error?: string
+}
+
+function weaponStats (item: Item | undefined, ui: Messages): WeaponStats {
+  if (!item?.isWeapon) return { fields: [] }
   try {
     const result = calculateItem(item, false, ui)
     const fields: Stat[] = [
@@ -39,26 +47,39 @@ function weaponStats (item: Item, ui: Messages) {
       if (ambiguous && type !== 'chaos') continue
       fields.push({ id: type, raw: '', value: parts.reduce((sum, part) => sum + part.dps, 0) })
     }
-    return { fields }
+    return { fields, damage: result.damage }
   } catch (error) {
-    return { fields: [], error: error instanceof Error ? error.message : ui.invalidWeapon }
+    const message = error instanceof Error ? error.message : ui.invalidWeapon
+    // A weapon without attack speed can still have valid damage ranges.
+    try {
+      return { fields: [], damage: readDamage(item, ui), error: message }
+    } catch {
+      return { fields: [], error: message }
+    }
   }
 }
 
-function fieldsFor (item: Item | undefined, group: Group, ui: Messages): { fields: Stat[]; error?: string } {
-  if (!item) return { fields: [] }
-  if (group === 'dps') return weaponStats(item, ui)
+function fieldsFor (item: ComparedItem | undefined, group: Group, weapon: WeaponStats): Stat[] {
+  if (!item) return []
+  if (group === 'dps') return weapon.fields
   if (group === 'identity') {
-    return {
-      fields: [
-        { id: 'itemClass', raw: item.className, equivalent: item.classId },
-        { id: 'rarity', raw: item.rarity, equivalent: item.rarityId },
-        { id: 'base', raw: item.base }
-      ].filter(field => field.raw)
-    }
+    return [
+      { id: 'itemClass', raw: item.className, equivalent: item.classId },
+      { id: 'rarity', raw: item.rarity, equivalent: item.rarityId },
+      { id: 'base', raw: item.base, equivalent: item.baseId }
+    ].filter(field => field.raw)
   }
   const fields: Stat[] = []
+  if (group === 'properties' && weapon.damage) {
+    for (const range of weapon.damage) {
+      const source = item.properties.find(field => field.ranges?.some(part =>
+        part.min === range.min && part.max === range.max && (part.type === range.type || part.type === 'elemental')
+      ))
+      fields.push({ raw: source?.raw ?? '', id: `damage.${range.type}`, ranges: [range], damageType: range.type })
+    }
+  }
   for (const field of item[group]) {
+    if (field.damageType && weapon.damage) continue
     if (field.values) {
       for (const [id, value] of Object.entries(field.values)) fields.push({ id, value, raw: field.raw })
     } else if (field.damageType === 'elemental' && field.ranges) {
@@ -67,12 +88,10 @@ function fieldsFor (item: Item | undefined, group: Group, ui: Messages): { field
         fields.push({ ...field, id: `damage.${range.type}`, ranges: [range], damageType: range.type })
       }
     } else if (group !== 'requirements' || !/^[^:]+:\s*$/.test(field.raw)) {
-      const implicit = /\((?:implicit|implícit[oa])\)$/i.test(field.raw)
-      const scope = /\(global\)$/i.test(field.raw) ? 'global' : /\(local\)$/i.test(field.raw) ? 'local' : undefined
-      fields.push({ ...field, implicit, scope, percent: field.raw.includes('%') })
+      fields.push({ ...field, percent: field.raw.includes('%') })
     }
   }
-  return { fields }
+  return fields
 }
 
 function matchKey (field: Stat) {
@@ -110,21 +129,23 @@ function compareRow (group: Group, a?: Stat, b?: Stat): ComparisonRow {
   return row
 }
 
-export function compareItems (a?: Item, b?: Item, ui: Messages = messages.en) {
+export function compareItems (a?: ComparedItem, b?: ComparedItem, ui: Messages = messages.en) {
   const rows: ComparisonRow[] = []
   const errors: { A?: string; B?: string } = {}
+  const weaponA = weaponStats(a, ui)
+  const weaponB = weaponStats(b, ui)
+  const showDps = !a || !b || (a.isWeapon && b.isWeapon)
+  if (showDps && weaponA.error) errors.A = weaponA.error
+  if (showDps && weaponB.error) errors.B = weaponB.error
   for (const group of groups) {
-    if (group === 'dps' && a && b && (!a.isWeapon || !b.isWeapon)) continue
-    const left = fieldsFor(a, group, ui)
-    const right = fieldsFor(b, group, ui)
-    if (left.error) errors.A = left.error
-    if (right.error) errors.B = right.error
-    const remaining = [...right.fields]
-    const matches = left.fields.map(field => {
+    if (group === 'dps' && !showDps) continue
+    const left = fieldsFor(a, group, weaponA)
+    const remaining = fieldsFor(b, group, weaponB)
+    const matches = left.map(field => {
       const index = remaining.findIndex(other => matchKey(other) === matchKey(field) && equalValues(field, other))
       return index < 0 ? undefined : remaining.splice(index, 1)[0]
     })
-    for (const [position, field] of left.fields.entries()) {
+    for (const [position, field] of left.entries()) {
       if (matches[position]) {
         rows.push(compareRow(group, field, matches[position]))
         continue

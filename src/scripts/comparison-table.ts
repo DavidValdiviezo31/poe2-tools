@@ -6,6 +6,9 @@ import { messages, type Language } from '../i18n'
 const table = document.querySelector<HTMLTableElement>('#comparison')!
 const hint = document.querySelector<HTMLElement>('#item-hint')!
 const noChanges = document.querySelector<HTMLElement>('#no-changes')!
+const noMatches = document.querySelector<HTMLElement>('#no-matches')!
+const filters = document.querySelector<HTMLElement>('.stat-filters')!
+const filterButtons = Array.from(filters.querySelectorAll('button'))
 const errors = document.querySelector('#dps-errors')!
 const filter = document.querySelector<HTMLInputElement>('#changes')!
 const upgrade = document.querySelector<HTMLDetailsElement>('#upgrade-cost')!
@@ -16,6 +19,41 @@ const costs = document.querySelector('#costs')!
 let candidate: Item | undefined
 let gains: ComparisonRow[] = []
 let locale: Language = 'en'
+let selected = 'allStats'
+
+const accentColors: Record<string, string> = {
+  fire: 'var(--fire)',
+  cold: 'var(--cold)',
+  lightning: 'var(--lightning)',
+  chaos: 'var(--chaos)',
+  elemental: 'var(--elemental)',
+  physical: 'var(--physical)',
+  life: '#f48a89',
+  strength: '#e89a80',
+  dexterity: '#96c88c',
+  intelligence: '#8cbbf5',
+  mana: '#8caaff',
+  energyShield: '#9fc7db',
+  armour: '#ccab87',
+  evasion: '#98c6aa',
+  spirit: '#dbc98d',
+  criticalChance: '#dcacdb',
+  attacksPerSecond: '#dabf90',
+  attackSpeed: '#dabf90',
+  movementSpeed: '#b4d6c8'
+}
+
+function accentFor (row: ComparisonRow) {
+  const type = row.id?.split('.').at(-1)?.replace(/Resistance$/, '')
+  return type && Object.hasOwn(accentColors, type) ? accentColors[type] : undefined
+}
+
+function changeType (row: ComparisonRow) {
+  if (!row.different) return 'same'
+  if (!row.change || row.id === 'itemLevel') return 'changed'
+  const gain = (row.change > 0) !== (row.group === 'requirements')
+  return gain ? 'gained' : 'lost'
+}
 
 function renderCosts () {
   const ui = messages[locale]
@@ -42,17 +80,43 @@ price.addEventListener('input', renderCosts)
 currency.addEventListener('input', renderCosts)
 
 function applyFilter () {
-  let visible = false
+  const counts: Record<string, number> = { allStats: 0, gained: 0, lost: 0, changed: 0 }
+  let visible = 0
   for (const group of table.tBodies) {
-    group.hidden = filter.checked && !group.querySelector('[data-changed]')
-    if (!group.hidden) visible = true
+    let groupCount = 0
+    for (const row of group.querySelectorAll<HTMLElement>('tr[data-stat]')) {
+      const kind = row.dataset.change!
+      if (kind !== 'same') counts[kind]++
+      const included = !filter.checked || kind !== 'same'
+      if (included) counts.allStats++
+      row.hidden = !included || (selected !== 'allStats' && selected !== kind)
+      if (!row.hidden) groupCount++
+    }
+    group.hidden = groupCount === 0
+    visible += groupCount
   }
-  table.classList.toggle('changes-only', filter.checked)
-  noChanges.hidden = visible || filter.disabled
-  table.hidden = !visible
+  for (const button of filterButtons) {
+    const key = button.dataset.filter!
+    button.querySelector('strong')!.textContent = String(counts[key])
+    button.setAttribute('aria-pressed', String(selected === key))
+    button.disabled = counts[key] === 0 && selected !== key
+  }
+  noChanges.hidden = filter.disabled || counts.allStats !== 0
+  noMatches.hidden = filter.disabled || visible > 0 || counts.allStats === 0
+  table.hidden = visible === 0
 }
 
-filter.addEventListener('change', applyFilter)
+for (const button of filterButtons) {
+  button.addEventListener('click', () => {
+    selected = button.dataset.filter!
+    applyFilter()
+  })
+}
+
+filter.addEventListener('change', () => {
+  selected = 'allStats'
+  applyFilter()
+})
 
 function rowLabel (row: ComparisonRow, language: Language) {
   const ui = messages[language]
@@ -85,14 +149,19 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
   renderCosts()
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 6 })
   const dps = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-  const signed = new Intl.NumberFormat(language, { signDisplay: 'exceptZero', maximumFractionDigits: 2 })
+  const signed = new Intl.NumberFormat(language, { signDisplay: 'exceptZero', maximumFractionDigits: 6 })
+  const percentage = new Intl.NumberFormat(language, { signDisplay: 'exceptZero', maximumFractionDigits: 2 })
   const columns = [!!a, !!b, comparing]
   hint.hidden = !!a || !!b
   errors.textContent = Object.entries(problems).map(([side, message]) => `${side} · ${message}`).join(' ')
   if (comparing && filter.disabled) filter.checked = true
   filter.disabled = !comparing
   filter.parentElement!.hidden = !comparing
-  if (!comparing) filter.checked = false
+  filters.hidden = !comparing
+  if (!comparing) {
+    filter.checked = false
+    selected = 'allStats'
+  }
   table.querySelectorAll<HTMLElement>('thead [data-side]').forEach((cell, index) => {
     cell.hidden = !columns[index]
   })
@@ -111,7 +180,12 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
     for (const row of fields) {
       const tr = body.insertRow()
       tr.dataset.stat = row.id ?? 'effect'
-      if (row.different) tr.dataset.changed = ''
+      tr.dataset.change = changeType(row)
+      const accent = accentFor(row)
+      if (accent) {
+        tr.dataset.accent = ''
+        tr.style.setProperty('--accent', accent)
+      }
       if (row.id === 'totalDps') tr.className = 'total-dps'
       const label = document.createElement('th')
       label.scope = 'row'
@@ -140,16 +214,22 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
         delta.textContent = row.rangeChange.map(value => signed.format(value)).join(' / ')
         continue
       }
+      if (!row.a || !row.b) {
+        delta.textContent = row.a ? ui.onlyA : ui.onlyB
+        delta.className = 'exclusive'
+        continue
+      }
       if (row.change === undefined) {
-        delta.textContent = row.different ? (row.a && row.b ? '≠' : ui.noData) : '='
+        delta.textContent = row.different ? '≠' : '='
+        delta.title = row.different ? ui.changed : ui.same
         continue
       }
       delta.textContent = signed.format(row.change) + (row.a?.percent ? ` ${ui.points}` : '')
       if (row.change === 0) continue
       const requirement = group === 'requirements'
-      delta.className = (row.change > 0) !== requirement ? 'gain' : 'loss'
+      if (tr.dataset.change !== 'changed') delta.className = tr.dataset.change === 'gained' ? 'gain' : 'loss'
       const detail = document.createElement('small')
-      const relative = row.relative === undefined ? '' : `${signed.format(row.relative)}%`
+      const relative = row.relative === undefined ? '' : `${percentage.format(row.relative)}%`
       const note = requirement ? (row.change > 0 ? ui.higherRequirement : ui.lowerRequirement) : ''
       detail.textContent = [relative, note].filter(Boolean).join(' · ')
       if (detail.textContent) delta.append(detail)

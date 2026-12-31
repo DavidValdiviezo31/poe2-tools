@@ -7,6 +7,8 @@ export interface ItemField {
   values?: Record<string, number>
   damageType?: DamageType
   ranges?: DamageRange[]
+  scope?: 'local' | 'global'
+  implicit?: boolean
 }
 
 export function lookup<T> (map: Record<string, T>, key: string): T | undefined {
@@ -33,7 +35,8 @@ export function readProperty (raw: string, text: ItemText): ItemField | undefine
   const speed = line.match(text.speed)
   if (speed) {
     const value = normalizeNumberText(speed[1], text)
-    return { raw, id: 'attacksPerSecond', value: /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined }
+    const speedValue = /^\d+(?:\.\d+)?$/.test(value) ? Number(value) : undefined
+    return { raw, id: 'attacksPerSecond', value: Number.isFinite(speedValue) ? speedValue : undefined }
   }
   const damage = line.match(text.damage)
   const type = damage && lookup(text.elementNames, damage[1].toLowerCase())
@@ -46,10 +49,16 @@ export function readProperty (raw: string, text: ItemText): ItemField | undefine
   if (!id) return
   const value = normalizeNumberText(property[2], text)
   const number = value.match(/^[+-]?\d+(?:\.\d+)?(?=%?$)/)
-  return { raw, id, value: number ? Number(number[0]) : undefined }
+  const parsed = number ? Number(number[0]) : undefined
+  return { raw, id, value: Number.isFinite(parsed) ? parsed : undefined }
 }
 
 export function readModifier (raw: string, text: ItemText): ItemField {
+  const implicit = /\((?:implicit|implícit[oa])\)$/i.test(raw)
+  const scope = /\(global\)$/i.test(raw) ? 'global' : /\(local\)$/i.test(raw) ? 'local' : undefined
+  const field: ItemField = { raw }
+  if (scope) field.scope = scope
+  if (implicit) field.implicit = true
   // Advanced copy includes the roll interval next to the actual number.
   const line = normalizeNumberText(raw, text)
     .replace(/(?<=\d)\(-?\d+(?:\.\d+)?[-–—]-?\d+(?:\.\d+)?\)/g, '')
@@ -59,16 +68,16 @@ export function readModifier (raw: string, text: ItemText): ItemField {
     const type = text.elementNames[added[3].toLowerCase()]
     const min = Number(added[1])
     const max = Number(added[2])
-    if (min <= max && Number.isFinite(max)) return { raw, id: `addedDamage.${type}`, ranges: [{ type, min, max }] }
+    if (min <= max && Number.isFinite(max)) return { ...field, id: `addedDamage.${type}`, ranges: [{ type, min, max }] }
   }
   for (const [id, pattern] of Object.entries(text.increasedStats)) {
     const match = line.match(pattern)
-    if (match) return { raw, id, value: Number(match[1]) }
+    if (match && Number.isFinite(Number(match[1]))) return { ...field, id, value: Number(match[1]) }
   }
   const match = line.match(/^([+-]?\d+(?:\.\d+)?)%?\s+(.+)$/)
   const id = match && lookup(text.modifiers, match[2])
-  if (!match || !id) return { raw }
-  return { raw, id, value: Number(match[1]) }
+  if (!match || !id || !Number.isFinite(Number(match[1]))) return field
+  return { ...field, id, value: Number(match[1]) }
 }
 
 export function readRequirement (raw: string, text: ItemText): ItemField {

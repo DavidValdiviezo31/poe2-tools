@@ -54,15 +54,18 @@ import emblem from '../assets/emblem.webp'
         hidden
       >
         <div class='flex items-center justify-between gap-4'>
-          <div class='min-w-0'>
-            <h3
-              class='wrap-anywhere font-serif text-xl text-gold'
-              id='weapon-name'
-            ></h3>
-            <p
-              id='weapon-type'
-              class='wrap-anywhere text-sm text-ash'
-            ></p>
+          <div class='flex min-w-0 items-center gap-3'>
+            <img id='weapon-art' width='48' height='64' alt='' decoding='async' referrerpolicy='no-referrer' hidden />
+            <div class='min-w-0'>
+              <h3
+                class='wrap-anywhere font-serif text-xl text-gold'
+                id='weapon-name'
+              ></h3>
+              <p
+                id='weapon-type'
+                class='wrap-anywhere text-sm text-ash'
+              ></p>
+            </div>
           </div>
           <div class='shrink-0 text-right'>
             <p

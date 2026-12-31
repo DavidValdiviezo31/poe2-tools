@@ -24,7 +24,7 @@ html {
   scrollbar-gutter: stable;
   scroll-behavior: smooth;
   --physical: #d2c2a9;
-  --fire: #e77e54;
+  --fire: #f68370;
   --cold: #80b8e3;
   --lightning: #e9c164;
   --chaos: #be8cdb;
@@ -492,6 +492,11 @@ textarea[aria-invalid] {
 
 .damage-row > div:first-child {
   flex-wrap: wrap;
+}
+
+#weapon-art {
+  object-fit: contain;
+  filter: drop-shadow(0 4px 6px #0008);
 }
 
 .entry .summary {

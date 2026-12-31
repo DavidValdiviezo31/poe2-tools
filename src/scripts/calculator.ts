@@ -14,6 +14,7 @@ const breakdown = document.querySelector<HTMLElement>('#breakdown')!
 const damage = document.querySelector('#damage')!
 const resultName = document.querySelector('#weapon-name')!
 const resultType = document.querySelector('#weapon-type')!
+const art = document.querySelector<HTMLImageElement>('#weapon-art')!
 const speed = document.querySelector('#speed')!
 const total = document.querySelector('#total')!
 const elemental = document.querySelector('#elemental')!
@@ -61,10 +62,18 @@ function formatResult (result: Calculation) {
 function showResult (result: Calculation) {
   empty.hidden = true
   breakdown.hidden = false
+  if (result.classId) {
+    import('../lib/item-bases').then(({ findBase }) => {
+      if (form.current !== result) return
+      const base = findBase(result)
+      if (base) art.src = base.image
+    }).catch(() => { art.hidden = true })
+  }
   const rows = document.createDocumentFragment()
   for (const part of result.damage) {
     const row = damageTemplate.content.cloneNode(true) as DocumentFragment
     const bar = row.querySelector<HTMLElement>('.bar')!
+    row.querySelector<HTMLElement>('.damage-label')!.style.color = `var(--${part.type})`
     bar.style.width = `${result.total ? part.dps / result.total * 100 : 0}%`
     bar.style.backgroundColor = `var(--${part.type})`
     rows.append(row)
@@ -77,7 +86,12 @@ function showResult (result: Calculation) {
   }
 }
 
+art.addEventListener('load', () => { art.hidden = false })
+art.addEventListener('error', () => { art.hidden = true })
+
 function resetResult () {
+  art.hidden = true
+  art.removeAttribute('src')
   transferError.textContent = ''
   duplicateNotice.textContent = ''
   resultStatus.textContent = ''
