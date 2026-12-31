@@ -8,6 +8,12 @@ PoE2 Tools includes a weapon DPS calculator and an item comparator for Path of E
 
 ## Changelog
 
+### 0.2.2 · 2026-12-31 · Stable item previews and DPS results
+
+- Item cards and DPS results now reserve space for artwork and show a loading placeholder until the image is decoded. Missing or slow images fall back to a category icon after at most four seconds.
+- Added localized rarity badges, item level and quality, and a reveal animation that respects reduced motion preferences.
+- Refined the DPS summary and contained tall weapon artwork within its frame.
+
 ### 0.2.1 · 2026-12-31 · Item previews and comparison filters
 
 - Added base artwork, rarity colors and compact item previews. Select **Edit** to reopen the text.

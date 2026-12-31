@@ -8,6 +8,12 @@ PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz
 
 ## Changelog
 
+### 0.2.2 · 2026-12-31 · Fichas estables y resultados de DPS
+
+- Las fichas y los resultados de DPS reservan espacio para la imagen y muestran un esqueleto de carga hasta que está lista. Si falla o tarda más de cuatro segundos, se usa un icono de categoría.
+- Se añadieron insignias de rareza traducidas, nivel y calidad del objeto, y una animación de entrada que respeta la preferencia de movimiento reducido.
+- Se reorganizó el resumen de DPS y se ajustaron las imágenes de armas largas a su marco.
+
 ### 0.2.1 · 2026-12-31 · Fichas de objetos y filtros de comparación
 
 - Se añadieron imágenes de las bases, colores de rareza y fichas compactas. Pulsa **Editar** para volver al texto.
