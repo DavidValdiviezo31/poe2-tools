@@ -1,9 +1,6 @@
 import type { Item } from '../lib/item'
-import type { findBase } from '../lib/item-bases'
-import { statLabels } from '../i18n/stats'
+import { bindIdentity } from './item-identity'
 import { messages, type Language } from '../i18n'
-
-type Base = ReturnType<typeof findBase>
 
 function iconFor (item: Item) {
   if (item.isWeapon) return 'weapon'
@@ -14,15 +11,11 @@ function iconFor (item: Item) {
   return id ? 'equipment' : 'other'
 }
 
-export function bindPreview (tool: string) {
+export function bindPreview (tool: string, onReady: () => void) {
   const form = document.querySelector<HTMLFormElement>(`[data-tool="${tool}"]`)!
   const preview = form.querySelector<HTMLElement>('.item-preview')!
   const actions = form.querySelector<HTMLElement>('.preview-actions')!
-  const name = form.querySelector('.item-name')!
-  const type = form.querySelector('.item-type')!
-  const baseLine = form.querySelector('.item-base')!
-  const level = form.querySelector('.item-level')!
-  const art = form.querySelector('img')!
+  const identity = bindIdentity(preview, onReady)
   const input = form.querySelector('textarea')!
   const edit = form.querySelector<HTMLButtonElement>('[data-edit]')!
   let active: Item | undefined
@@ -38,28 +31,15 @@ export function bindPreview (tool: string) {
     input.focus()
     input.select()
   })
-  art.addEventListener('load', () => { art.hidden = false })
-  art.addEventListener('error', () => { art.hidden = true })
-
   return {
-    show (item: Item, language: Language, base?: Base) {
+    get pending () { return identity.pending },
+    show (item: Item, language: Language) {
       const ui = messages[language]
       const icon = iconFor(item)
       for (const fallback of form.querySelectorAll<HTMLElement>('[data-icon]')) {
         fallback.hidden = fallback.dataset.icon !== icon
       }
-      preview.dataset.rarity = item.rarityId ?? 'normal'
-      name.textContent = item.name || item.className
-      type.textContent = [item.rarity, item.className].filter(Boolean).join(' · ')
-      const baseName = item.base || base?.[language]
-      baseLine.textContent = baseName && baseName !== item.name ? baseName : ''
-      const itemLevel = item.properties.find(field => field.id === 'itemLevel')?.value
-      level.textContent = itemLevel === undefined ? '' : `${statLabels[language].itemLevel} ${itemLevel}`
-      if (base?.image !== art.getAttribute('src')) {
-        art.hidden = true
-        if (base) art.src = base.image
-        else art.removeAttribute('src')
-      }
+      const base = identity.show(item, language)
       if (item !== active || input.readOnly) {
         const focused = form.contains(document.activeElement)
         active = item
@@ -67,12 +47,12 @@ export function bindPreview (tool: string) {
         if (focused && !input.readOnly) edit.focus({ preventScroll: true })
       }
       form.setAttribute('aria-label', `${ui.itemStats} ${tool === 'items' ? 'A' : 'B'}`)
+      return base
     },
     reset () {
       active = undefined
       toggle(false)
-      art.hidden = true
-      art.removeAttribute('src')
+      identity.clear()
     }
   }
 }

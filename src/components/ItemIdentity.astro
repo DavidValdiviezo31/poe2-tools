@@ -1,0 +1,35 @@
+---
+import { Swords, FlaskConical, Boxes, Gem, Shield, Coins } from '@lucide/astro'
+import '../styles/item-identity.css'
+
+interface Props {
+  weapon?: boolean
+}
+
+const { weapon = false } = Astro.props
+---
+
+<div class='item-identity'>
+  <div class='base-art' aria-hidden='true'>
+    <span data-icon='weapon'><Swords /></span>
+    {!weapon && (
+      <>
+        <span data-icon='equipment'><Shield /></span>
+        <span data-icon='jewel'><Gem /></span>
+        <span data-icon='flask'><FlaskConical /></span>
+        <span data-icon='currency'><Coins /></span>
+        <span data-icon='other'><Boxes /></span>
+      </>
+    )}
+    <img id={weapon ? 'weapon-art' : undefined} alt='' decoding='async' referrerpolicy='no-referrer' hidden />
+  </div>
+  <div class='item-summary wrap-anywhere'>
+    <div class='item-type'>
+      <span class='rarity-badge'></span>
+      <span class='item-class'></span>
+    </div>
+    <h3 class='item-name' id={weapon ? 'weapon-name' : undefined}></h3>
+    <p class='item-base' id={weapon ? 'weapon-type' : undefined}></p>
+    <p class='item-level'></p>
+  </div>
+</div>

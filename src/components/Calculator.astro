@@ -4,6 +4,9 @@ import { ChartNoAxesColumn, Clock, Trash, ChevronRight, X, ArrowRight } from '@l
 import { en } from '../i18n/en'
 import { tools } from '../lib/routes'
 import ItemInput from './ItemInput.astro'
+import ItemIdentity from './ItemIdentity.astro'
+import ResultSkeleton from './ResultSkeleton.astro'
+import '../styles/calculator.css'
 import emblem from '../assets/emblem.webp'
 ---
 
@@ -53,21 +56,9 @@ import emblem from '../assets/emblem.webp'
         id='breakdown'
         hidden
       >
-        <div class='flex items-center justify-between gap-4'>
-          <div class='flex min-w-0 items-center gap-3'>
-            <img id='weapon-art' width='48' height='64' alt='' decoding='async' referrerpolicy='no-referrer' hidden />
-            <div class='min-w-0'>
-              <h3
-                class='wrap-anywhere font-serif text-xl text-gold'
-                id='weapon-name'
-              ></h3>
-              <p
-                id='weapon-type'
-                class='wrap-anywhere text-sm text-ash'
-              ></p>
-            </div>
-          </div>
-          <div class='shrink-0 text-right'>
+        <div class='weapon-overview'>
+          <ItemIdentity weapon />
+          <div class='dps-total'>
             <p
               class='text-xs tracking-wider text-ash uppercase'
               data-i18n='totalDps'
@@ -109,6 +100,7 @@ import emblem from '../assets/emblem.webp'
           id='duplicate-notice'
           class='mt-3 text-sm text-gold empty:hidden'
         ></p>
+        <ResultSkeleton />
       </div>
       <p
         class='sr-only'

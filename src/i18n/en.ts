@@ -80,6 +80,8 @@ Item Level: 72
   itemHint: 'Inspect one item to see its stats. Inspect both to compare them.',
   itemClass: 'Item class',
   rarity: 'Rarity',
+  loadingItem: 'Loading item…',
+  rarities: { normal: 'Normal', magic: 'Magic', rare: 'Rare', unique: 'Unique' },
   properties: 'Properties',
   requirements: 'Requirements',
   modifiers: 'Modifiers',

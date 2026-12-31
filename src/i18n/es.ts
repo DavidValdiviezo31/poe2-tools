@@ -82,6 +82,8 @@ Nivel de objeto: 72
   itemHint: 'Analiza un objeto para ver sus estadísticas. Analiza ambos para compararlos.',
   itemClass: 'Clase de objeto',
   rarity: 'Rareza',
+  loadingItem: 'Cargando objeto…',
+  rarities: { normal: 'Normal', magic: 'Mágico', rare: 'Raro', unique: 'Único' },
   properties: 'Propiedades',
   requirements: 'Requisitos',
   modifiers: 'Modificadores',

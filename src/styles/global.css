@@ -494,29 +494,8 @@ textarea[aria-invalid] {
   flex-wrap: wrap;
 }
 
-#weapon-art {
-  object-fit: contain;
-  filter: drop-shadow(0 4px 6px #0008);
-}
-
 .entry .summary {
   max-width: 48%;
-}
-
-@media (max-width: 480px) {
-  #breakdown > div:first-child {
-    flex-wrap: wrap;
-    gap: 10px;
-  }
-  #breakdown > div:first-child > div:first-child {
-    flex: 1 1 8rem;
-  }
-  #breakdown > div:first-child > div:last-child {
-    min-width: 0;
-  }
-  #total {
-    font-size: 1.625rem;
-  }
 }
 
 .remove-entry {

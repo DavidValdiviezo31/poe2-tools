@@ -34,82 +34,13 @@
 }
 
 .item-preview {
-  --rarity: var(--color-parchment);
   position: relative;
   flex: 1;
-  align-items: center;
-  gap: 20px;
-  padding: 16px;
-  border: 1px solid color-mix(in srgb, var(--rarity) 28%, transparent);
-  border-radius: 8px;
-  background: radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--rarity) 12%, transparent), transparent 60%), #101011;
+  min-height: 130px;
 }
 
 .item-preview:not([hidden]) {
   display: flex;
-  animation: appear 0.25s ease-out;
-}
-
-.item-preview[data-rarity='rare'] {
-  --rarity: #e8ce84;
-}
-
-.item-preview[data-rarity='magic'] {
-  --rarity: #9ba9ff;
-}
-
-.item-preview[data-rarity='unique'] {
-  --rarity: #ed9258;
-}
-
-.base-art {
-  display: grid;
-  place-items: center;
-  flex: 0 0 80px;
-  height: 96px;
-  color: var(--rarity);
-}
-
-.base-art svg {
-  width: 38px;
-  height: 38px;
-  opacity: 0.8;
-  stroke-width: 1.3;
-}
-
-.base-art img {
-  object-fit: contain;
-  filter: drop-shadow(0 5px 6px #0009);
-}
-
-.base-art:has(img:not([hidden])) span {
-  display: none;
-}
-
-.item-summary {
-  min-width: 0;
-  color: var(--color-ash);
-  font-size: 0.8rem;
-}
-
-.item-type {
-  font-size: 0.73rem;
-  letter-spacing: 0.04em;
-}
-
-.item-name {
-  margin-block: 4px;
-  color: var(--rarity);
-  font: 600 1.35rem/1.25 var(--font-serif);
-}
-
-.item-level {
-  margin-top: 5px;
-  font-size: 0.75rem;
-}
-
-.item-level:empty {
-  display: none;
 }
 
 .comparison-tools,
@@ -315,25 +246,6 @@
 }
 
 @media (max-width: 640px) {
-  .item-preview {
-    gap: 12px;
-    padding: 12px;
-  }
-
-  .base-art {
-    flex-basis: 60px;
-    height: 76px;
-  }
-
-  .base-art img {
-    width: 60px;
-    height: 76px;
-  }
-
-  .item-name {
-    font-size: 1.15rem;
-  }
-
   .stat-filters button {
     padding: 6px 9px;
     gap: 5px;

@@ -1,0 +1,93 @@
+.weapon-overview {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  border-radius: 9px;
+  border: 1px solid #dfb77340;
+  background: radial-gradient(ellipse at 10% 50%, #dfb77310, transparent 62%), #101011;
+}
+
+.weapon-overview .item-identity {
+  --art-width: 58px;
+  --art-height: 88px;
+  padding: 14px;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+}
+
+.dps-total {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: center;
+  padding: 14px;
+  min-width: 0;
+  text-align: right;
+  border-left: 1px solid #dfb77322;
+  background: linear-gradient(120deg, transparent, #dfb7730b);
+}
+
+#total {
+  line-height: 1.2;
+  font-size: clamp(1.6rem, 2.4vw, 2.15rem);
+}
+
+#speed:not(:empty) {
+  border: 1px solid #dfb77330;
+  border-radius: 6px;
+  padding: 4px 9px;
+  color: var(--color-parchment);
+  font-variant-numeric: tabular-nums;
+}
+
+#damage {
+  margin-block: 20px;
+}
+
+.damage-label {
+  font-weight: 600;
+}
+
+#breakdown .track {
+  height: 5px;
+  margin-top: 7px;
+}
+
+#send-item {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #dfb7730a;
+  border: 1px solid #dfb77338;
+}
+
+#send-item:hover {
+  background: #dfb77318;
+}
+
+#duplicate-notice:not(:empty) {
+  padding-left: 10px;
+  border-left: 2px solid #dfb77380;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 480px), (min-width: 768px) and (max-width: 960px) {
+  .weapon-overview {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .weapon-overview .item-identity {
+    --art-width: 48px;
+    --art-height: 70px;
+  }
+
+  .dps-total {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-left: 0;
+    border-top: 1px solid #dfb77322;
+    padding-block: 9px;
+  }
+}

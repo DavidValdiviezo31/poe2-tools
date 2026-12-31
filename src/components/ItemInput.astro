@@ -1,5 +1,7 @@
 ---
-import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search, Pencil, Boxes, Gem, Shield, Coins } from '@lucide/astro'
+import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search, Pencil } from '@lucide/astro'
+import ItemIdentity from './ItemIdentity.astro'
+import ResultSkeleton from './ResultSkeleton.astro'
 import { en } from '../i18n/en'
 import type { Tool } from '../lib/routes'
 
@@ -93,21 +95,8 @@ const error = items ? `error-${side}` : 'error'
   </div>
   {items && (
     <div class='item-preview' hidden>
-      <div class='base-art' aria-hidden='true'>
-        <span data-icon='weapon'><Swords /></span>
-        <span data-icon='equipment'><Shield /></span>
-        <span data-icon='jewel'><Gem /></span>
-        <span data-icon='flask'><FlaskConical /></span>
-        <span data-icon='currency'><Coins /></span>
-        <span data-icon='other'><Boxes /></span>
-        <img width='80' height='96' alt='' decoding='async' referrerpolicy='no-referrer' hidden />
-      </div>
-      <div class='item-summary wrap-anywhere'>
-        <p class='item-type'></p>
-        <p class='item-name' aria-live='polite'></p>
-        <p class='item-base'></p>
-        <p class='item-level'></p>
-      </div>
+      <ItemIdentity />
+      <ResultSkeleton />
     </div>
   )}
 </form>

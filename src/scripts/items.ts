@@ -4,15 +4,14 @@ import { messages, type Language } from '../i18n'
 import { bindItemForm } from './item-form'
 import { renderComparison } from './comparison-table'
 import { bindPreview } from './item-preview'
-import type { findBase } from '../lib/item-bases'
+import { setLoading } from './item-identity'
 
 const pin = document.querySelector<HTMLButtonElement>('#pin')!
 const pinText = pin.querySelector('span')!
 const swap = document.querySelector<HTMLButtonElement>('#swap')!
 const example = document.querySelector<HTMLButtonElement>('#compare-example')!
-const previews = [bindPreview('items'), bindPreview('items_b')]
-let lookup: typeof findBase | undefined
-let loading = false
+const previews = [bindPreview('items', refresh), bindPreview('items_b', refresh)]
+const result = document.querySelector<HTMLElement>('#result')!
 let language: Language = 'en'
 let pinned = false
 let updating = false
@@ -31,22 +30,15 @@ function refresh () {
   swap.disabled = pinned || !a.current || !b.current
   updateExample()
   pin.hidden = swap.hidden = !a.current && !b.current
-  if (!lookup && !loading && (a.current?.classId || b.current?.classId)) {
-    loading = true
-    import('../lib/item-bases').then(module => {
-      lookup = module.findBase
-      refresh()
-    }).catch(() => {
-      // The comparator still works with category icons if the catalog fails to load.
-    })
-  }
   const items = [a.current, b.current].map((item, index) => {
     if (!item) return undefined
-    const base = lookup?.(item)
-    previews[index].show(item, language, base)
+    const base = previews[index].show(item, language)
     return base ? { ...item, base: item.base || base[language], baseId: base.id } : item
   })
   renderComparison(items[0], items[1], language)
+  const loading = previews.some(preview => preview.pending)
+  setLoading(result, loading)
+  result.classList.toggle('revealed', !loading && !!(a.current || b.current))
 }
 
 function bindSide (tool: 'items' | 'items_b') {

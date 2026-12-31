@@ -2,6 +2,7 @@
 import { ArrowLeftRight, ChartNoAxesColumn, FlaskConical, Pin } from '@lucide/astro'
 import Layout from '../../layouts/Layout.astro'
 import ItemInput from '../../components/ItemInput.astro'
+import ResultSkeleton from '../../components/ResultSkeleton.astro'
 import { en } from '../../i18n/en'
 import '../../styles/comparison.css'
 ---
@@ -73,6 +74,7 @@ import '../../styles/comparison.css'
           </tr>
         </thead>
       </table>
+      <ResultSkeleton />
     </section>
   </div>
 </Layout>

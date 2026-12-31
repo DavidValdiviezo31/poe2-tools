@@ -1,10 +1,12 @@
 import { calculate, type Calculation } from '../lib/dps'
-import { messages } from '../i18n'
+import { messages, type Language } from '../i18n'
+import { bindIdentity } from './item-identity'
 import { addCalculation, decodeHistory, encodeHistory, historyKey, historyLimit } from '../lib/history'
 import { bindItemForm, readDraft, saveDraft } from './item-form'
 import { initializeLanguage, translate } from '../i18n/browser'
 
 let ui = messages.en
+let locale: Language = 'en'
 let storageError: 'temporary' | 'storageError' | undefined
 
 let format: Intl.NumberFormat
@@ -12,10 +14,10 @@ let rangeFormat: Intl.NumberFormat
 const empty = document.querySelector<HTMLElement>('#empty-result')!
 const breakdown = document.querySelector<HTMLElement>('#breakdown')!
 const damage = document.querySelector('#damage')!
-const resultName = document.querySelector('#weapon-name')!
-const resultType = document.querySelector('#weapon-type')!
-const art = document.querySelector<HTMLImageElement>('#weapon-art')!
-const speed = document.querySelector('#speed')!
+const identity = bindIdentity(breakdown, () => {
+  if (form.current) formatResult(form.current)
+})
+const speed = document.querySelector<HTMLElement>('#speed')!
 const total = document.querySelector('#total')!
 const elemental = document.querySelector('#elemental')!
 const entries = document.querySelector('#entries')!
@@ -43,8 +45,8 @@ function setText (element: Element, text: string) {
 }
 
 function formatResult (result: Calculation) {
-  setText(resultName, weaponName(result))
-  setText(resultType, result.magic ? ui.magic : result.type)
+  identity.show(result, locale)
+  speed.style.visibility = identity.pending ? 'hidden' : ''
   speed.textContent = result.assumedSpeed
     ? ui.estimatedSpeed
     : `${format.format(result.aps)} ${ui.attacks}`
@@ -56,19 +58,14 @@ function formatResult (result: Calculation) {
     range.textContent = `${rangeFormat.format(part.min)}–${rangeFormat.format(part.max)}`
     value.textContent = format.format(part.dps)
   })
-  resultStatus.textContent = `${weaponName(result)}, ${total.textContent} ${ui.totalDps}. ${duplicateNotice.textContent}`
+  if (!identity.pending) {
+    resultStatus.textContent = `${weaponName(result)}, ${total.textContent} ${ui.totalDps}. ${duplicateNotice.textContent}`
+  }
 }
 
 function showResult (result: Calculation) {
   empty.hidden = true
   breakdown.hidden = false
-  if (result.classId) {
-    import('../lib/item-bases').then(({ findBase }) => {
-      if (form.current !== result) return
-      const base = findBase(result)
-      if (base) art.src = base.image
-    }).catch(() => { art.hidden = true })
-  }
   const rows = document.createDocumentFragment()
   for (const part of result.damage) {
     const row = damageTemplate.content.cloneNode(true) as DocumentFragment
@@ -80,18 +77,10 @@ function showResult (result: Calculation) {
   }
   damage.replaceChildren(rows)
   formatResult(result)
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    breakdown.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }],
-      { duration: 300, easing: 'ease-out' })
-  }
 }
 
-art.addEventListener('load', () => { art.hidden = false })
-art.addEventListener('error', () => { art.hidden = true })
-
 function resetResult () {
-  art.hidden = true
-  art.removeAttribute('src')
+  identity.clear()
   transferError.textContent = ''
   duplicateNotice.textContent = ''
   resultStatus.textContent = ''
@@ -255,6 +244,7 @@ const form = bindItemForm<Calculation>({
   draftDetails: ({ name, assumedSpeed }) => ({ name, assumedSpeed }),
   reset: resetResult,
   languageChanged (language, translations, current) {
+    locale = language
     ui = translations
     format = new Intl.NumberFormat(language, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
     rangeFormat = new Intl.NumberFormat(language, { maximumFractionDigits: 6 })
