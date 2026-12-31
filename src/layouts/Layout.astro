@@ -159,22 +159,24 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
         <div class='wrap relative'>
           <p class='eyebrow'>Path of Exile 2</p>
           <h1 class='mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]'>
-            {'heading' in page ? (
-              <>
-                <span data-i18n={page.heading[0]}>{en[page.heading[0]]}</span>{' '}
-                <span
-                  class='text-gold'
-                  data-i18n={page.heading[1]}
-                >
-                  {en[page.heading[1]]}
-                </span>{' '}
-                <span data-i18n={page.heading[2]}>{en[page.heading[2]]}</span>
-              </>
-            ) : (
-              <>
-                PoE2 <span class='text-gold'>Tools</span>
-              </>
-            )}
+            {'heading' in page
+              ? (
+                  <>
+                    <span data-i18n={page.heading[0]}>{en[page.heading[0]]}</span>{' '}
+                    <span
+                      class='text-gold'
+                      data-i18n={page.heading[1]}
+                    >
+                      {en[page.heading[1]]}
+                    </span>{' '}
+                    <span data-i18n={page.heading[2]}>{en[page.heading[2]]}</span>
+                  </>
+                )
+              : (
+                  <>
+                    PoE2 <span class='text-gold'>Tools</span>
+                  </>
+                )}
           </h1>
           <p
             class='mt-3 max-w-[34rem] text-sm text-ash sm:text-base'

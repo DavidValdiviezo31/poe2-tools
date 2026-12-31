@@ -1,39 +1,39 @@
-import { readItem, type Item } from '../lib/item';
-import { bindItemForm } from './item-form';
+import { readItem, type Item } from '../lib/item'
+import { bindItemForm } from './item-form'
 
-const details = document.querySelector<HTMLElement>('#item-details')!;
-const empty = document.querySelector<HTMLElement>('#empty-item')!;
-const status = document.querySelector('#item-status')!;
+const details = document.querySelector<HTMLElement>('#item-details')!
+const empty = document.querySelector<HTMLElement>('#empty-item')!
+const status = document.querySelector('#item-status')!
 
-function showItem(item: Item) {
-  empty.hidden = true;
-  details.hidden = false;
-  document.querySelector('#item-name')!.textContent = item.name || item.className;
-  document.querySelector('#item-base')!.textContent = item.base === item.name ? '' : item.base;
-  document.querySelector('#item-class')!.textContent = item.className;
-  document.querySelector('#item-rarity')!.textContent = item.rarity;
-  document.querySelector<HTMLElement>('#item-rarity-row')!.hidden = !item.rarity;
+function showItem (item: Item) {
+  empty.hidden = true
+  details.hidden = false
+  document.querySelector('#item-name')!.textContent = item.name || item.className
+  document.querySelector('#item-base')!.textContent = item.base === item.name ? '' : item.base
+  document.querySelector('#item-class')!.textContent = item.className
+  document.querySelector('#item-rarity')!.textContent = item.rarity
+  document.querySelector<HTMLElement>('#item-rarity-row')!.hidden = !item.rarity
   for (const group of ['properties', 'requirements', 'modifiers', 'other'] as const) {
-    const section = document.querySelector<HTMLElement>(`#${group}`)!;
-    const list = section.querySelector('ul')!;
-    section.hidden = !item[group].length;
-    list.replaceChildren();
+    const section = document.querySelector<HTMLElement>(`#${group}`)!
+    const list = section.querySelector('ul')!
+    section.hidden = !item[group].length
+    list.replaceChildren()
     for (const field of item[group]) {
-      const line = document.createElement('li');
-      line.textContent = field.raw;
-      list.append(line);
+      const line = document.createElement('li')
+      line.textContent = field.raw
+      list.append(line)
     }
   }
-  status.textContent = item.name || item.className;
+  status.textContent = item.name || item.className
 }
 
 bindItemForm({
   tool: 'items',
   parse: (data, ui) => readItem(data, ui),
   display: showItem,
-  reset() {
-    details.hidden = true;
-    empty.hidden = false;
-    status.textContent = '';
-  },
-});
+  reset () {
+    details.hidden = true
+    empty.hidden = false
+    status.textContent = ''
+  }
+})

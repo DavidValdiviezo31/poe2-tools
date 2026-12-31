@@ -1,184 +1,184 @@
-import { initializeLanguage, translate } from '../i18n/browser';
-import { messages, type Language, type Messages } from '../i18n';
-import type { Tool } from '../lib/routes';
+import { initializeLanguage, translate } from '../i18n/browser'
+import { messages, type Language, type Messages } from '../i18n'
+import type { Tool } from '../lib/routes'
 
-type Draft = { data: string; inspected: boolean; name?: string; assumedSpeed?: boolean };
+type Draft = { data: string; inspected: boolean; name?: string; assumedSpeed?: boolean }
 
-export function saveDraft(tool: Tool, draft: Draft) {
+export function saveDraft (tool: Tool, draft: Draft) {
   try {
-    sessionStorage.setItem(`poe2_draft_${tool}`, JSON.stringify(draft));
-    return true;
+    sessionStorage.setItem(`poe2_draft_${tool}`, JSON.stringify(draft))
+    return true
   } catch {
-    return false;
+    return false
   }
 }
 
-export function readDraft(tool: Tool): Draft | undefined {
+export function readDraft (tool: Tool): Draft | undefined {
   try {
-    const draft = JSON.parse(sessionStorage.getItem(`poe2_draft_${tool}`) ?? 'null');
-    if (typeof draft?.data !== 'string') return;
+    const draft = JSON.parse(sessionStorage.getItem(`poe2_draft_${tool}`) ?? 'null')
+    if (typeof draft?.data !== 'string') return
     return {
       data: draft.data,
       inspected: draft.inspected === true,
       name: typeof draft.name === 'string' ? draft.name : undefined,
-      assumedSpeed: draft.assumedSpeed === true,
-    };
+      assumedSpeed: draft.assumedSpeed === true
+    }
   } catch {
     // The form can still be used without session storage.
   }
 }
 
 interface FormOptions<T extends { data: string }> {
-  tool: Tool;
-  parse: (data: string, ui: Messages, draft?: Draft) => T;
-  display: (result: T) => void;
-  reset: () => void;
-  languageChanged?: (language: Language, ui: Messages, current?: T) => void;
-  draftDetails?: (result: T) => Pick<Draft, 'name' | 'assumedSpeed'>;
+  tool: Tool
+  parse: (data: string, ui: Messages, draft?: Draft) => T
+  display: (result: T) => void
+  reset: () => void
+  languageChanged?: (language: Language, ui: Messages, current?: T) => void
+  draftDetails?: (result: T) => Pick<Draft, 'name' | 'assumedSpeed'>
 }
 
-export function bindItemForm<T extends { data: string }>(options: FormOptions<T>) {
-  const form = document.querySelector<HTMLFormElement>('#calculator')!;
-  const input = document.querySelector<HTMLTextAreaElement>('#weapon')!;
-  const error = document.querySelector('#error')!;
-  const paste = document.querySelector<HTMLButtonElement>('#paste')!;
-  let ui = messages.en;
-  let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined;
-  let current: T | undefined;
-  let revision = 0;
-  let pendingDraft: number | undefined;
+export function bindItemForm<T extends { data: string }> (options: FormOptions<T>) {
+  const form = document.querySelector<HTMLFormElement>('#calculator')!
+  const input = document.querySelector<HTMLTextAreaElement>('#weapon')!
+  const error = document.querySelector('#error')!
+  const paste = document.querySelector<HTMLButtonElement>('#paste')!
+  let ui = messages.en
+  let clipboardError: 'clipboardEmpty' | 'clipboardDenied' | undefined
+  let current: T | undefined
+  let revision = 0
+  let pendingDraft: number | undefined
 
-  function persist(draft: Draft) {
-    clearTimeout(pendingDraft);
-    pendingDraft = undefined;
-    saveDraft(options.tool, draft);
+  function persist (draft: Draft) {
+    clearTimeout(pendingDraft)
+    pendingDraft = undefined
+    saveDraft(options.tool, draft)
   }
 
-  function flushDraft() {
-    if (pendingDraft !== undefined) persist({ data: input.value, inspected: false });
+  function flushDraft () {
+    if (pendingDraft !== undefined) persist({ data: input.value, inspected: false })
   }
 
-  window.addEventListener('pagehide', flushDraft);
+  window.addEventListener('pagehide', flushDraft)
 
-  function reset() {
-    revision++;
-    if (current) options.reset();
-    current = undefined;
-    clipboardError = undefined;
-    if (error.textContent) error.textContent = '';
-    if (input.hasAttribute('aria-invalid')) input.removeAttribute('aria-invalid');
+  function reset () {
+    revision++
+    if (current) options.reset()
+    current = undefined
+    clipboardError = undefined
+    if (error.textContent) error.textContent = ''
+    if (input.hasAttribute('aria-invalid')) input.removeAttribute('aria-invalid')
   }
 
-  function edit() {
-    reset();
-    clearTimeout(pendingDraft);
-    pendingDraft = window.setTimeout(flushDraft, 200);
+  function edit () {
+    reset()
+    clearTimeout(pendingDraft)
+    pendingDraft = window.setTimeout(flushDraft, 200)
   }
 
-  function fill(data: string) {
-    input.value = data;
-    input.setSelectionRange(0, 0);
-    input.scrollTop = 0;
+  function fill (data: string) {
+    input.value = data
+    input.setSelectionRange(0, 0)
+    input.scrollTop = 0
   }
 
-  function show(result: T, restored = false) {
-    current = result;
-    options.display(result);
-    if (!restored) persist({ data: result.data, inspected: true, ...options.draftDetails?.(result) });
+  function show (result: T, restored = false) {
+    current = result
+    options.display(result)
+    if (!restored) persist({ data: result.data, inspected: true, ...options.draftDetails?.(result) })
   }
 
-  function inspect(draft?: Draft) {
+  function inspect (draft?: Draft) {
     try {
-      const result = options.parse(input.value, ui, draft);
-      show(result, !!draft);
+      const result = options.parse(input.value, ui, draft)
+      show(result, !!draft)
     } catch (reason) {
-      error.textContent = reason instanceof Error ? reason.message : options.tool === 'dps' ? ui.invalidWeapon : ui.invalidItem;
-      input.setAttribute('aria-invalid', 'true');
+      error.textContent = reason instanceof Error ? reason.message : options.tool === 'dps' ? ui.invalidWeapon : ui.invalidItem
+      input.setAttribute('aria-invalid', 'true')
       if (!draft) {
-        persist({ data: input.value, inspected: false });
-        input.focus();
+        persist({ data: input.value, inspected: false })
+        input.focus()
       }
     }
   }
 
   form.addEventListener('submit', event => {
-    event.preventDefault();
-    reset();
-    inspect();
+    event.preventDefault()
+    reset()
+    inspect()
     if (current && matchMedia('(max-width: 767px)').matches) {
-      document.querySelector('#result')!.scrollIntoView({ block: 'nearest' });
+      document.querySelector('#result')!.scrollIntoView({ block: 'nearest' })
     }
-  });
+  })
   form.addEventListener('reset', () => {
-    reset();
-    persist({ data: '', inspected: false });
-    input.focus();
-  });
-  input.addEventListener('input', edit);
+    reset()
+    persist({ data: '', inspected: false })
+    input.focus()
+  })
+  input.addEventListener('input', edit)
   input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
-      event.preventDefault();
-      form.requestSubmit();
+      event.preventDefault()
+      form.requestSubmit()
     }
-  });
+  })
   paste.addEventListener('click', async () => {
-    const requestedAt = revision;
-    paste.disabled = true;
+    const requestedAt = revision
+    paste.disabled = true
     try {
-      const data = await navigator.clipboard.readText();
-      if (revision !== requestedAt) return;
+      const data = await navigator.clipboard.readText()
+      if (revision !== requestedAt) return
       if (data.trim()) {
-        fill(data);
-        edit();
+        fill(data)
+        edit()
       } else {
-        clipboardError = 'clipboardEmpty';
-        error.textContent = ui[clipboardError];
+        clipboardError = 'clipboardEmpty'
+        error.textContent = ui[clipboardError]
       }
     } catch {
-      if (revision !== requestedAt) return;
-      clipboardError = 'clipboardDenied';
-      error.textContent = ui[clipboardError];
+      if (revision !== requestedAt) return
+      clipboardError = 'clipboardDenied'
+      error.textContent = ui[clipboardError]
     } finally {
-      paste.disabled = false;
+      paste.disabled = false
     }
-    input.focus();
-  });
+    input.focus()
+  })
   document.querySelector('#example')!.addEventListener('click', () => {
-    const data = options.tool === 'items' ? ui.itemSample : ui.sample;
-    fill(data);
-    edit();
-    input.focus();
-  });
+    const data = options.tool === 'items' ? ui.itemSample : ui.sample
+    fill(data)
+    edit()
+    input.focus()
+  })
 
   initializeLanguage(language => {
-    ui = translate(language);
-    options.languageChanged?.(language, ui, current);
-    if (clipboardError) error.textContent = ui[clipboardError];
-    else if (input.hasAttribute('aria-invalid')) inspect({ data: input.value, inspected: false });
-  });
+    ui = translate(language)
+    options.languageChanged?.(language, ui, current)
+    if (clipboardError) error.textContent = ui[clipboardError]
+    else if (input.hasAttribute('aria-invalid')) inspect({ data: input.value, inspected: false })
+  })
 
-  function restore() {
-    const draft = readDraft(options.tool);
-    if (!draft) return;
-    fill(draft.data);
-    reset();
-    if (draft.inspected) inspect(draft);
+  function restore () {
+    const draft = readDraft(options.tool)
+    if (!draft) return
+    fill(draft.data)
+    reset()
+    if (draft.inspected) inspect(draft)
   }
-  restore();
+  restore()
   window.addEventListener('pageshow', event => {
-    if (event.persisted) restore();
-  });
+    if (event.persisted) restore()
+  })
 
   return {
-    get current() {
-      return current;
+    get current () {
+      return current
     },
-    load(data: string, result: T) {
-      fill(data);
-      reset();
-      show(result);
-      input.focus({ preventScroll: true });
-      form.scrollIntoView({ block: 'start' });
-    },
-  };
+    load (data: string, result: T) {
+      fill(data)
+      reset()
+      show(result)
+      input.focus({ preventScroll: true })
+      form.scrollIntoView({ block: 'start' })
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import type { en } from './en';
+import type { en } from './en'
 
 export const es: typeof en = {
   language: 'Español',
@@ -86,7 +86,7 @@ Nivel de objeto: 68
   unnamed: 'Arma sin nombre',
   magic: 'Objeto mágico',
   damage: {
-    physical: 'Físico', fire: 'Fuego', cold: 'Hielo', lightning: 'Rayo', chaos: 'Caos', elemental: 'Elemental',
+    physical: 'Físico', fire: 'Fuego', cold: 'Hielo', lightning: 'Rayo', chaos: 'Caos', elemental: 'Elemental'
   },
   history: 'Historial',
   clearHistory: 'Borrar historial',
@@ -122,5 +122,5 @@ Daño elemental: 12-24 (fuego), 6-40 (rayo)
 Ataques por segundo: 1,35
 --------
 Agrega de 12 a 24 de daño de fuego
-Agrega de 6 a 40 de daño de rayo`,
-};
+Agrega de 6 a 40 de daño de rayo`
+}

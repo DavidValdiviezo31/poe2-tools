@@ -26,7 +26,9 @@ jobs:
           build-cmd: |
             pnpm test &
             tests=$!
-            pnpm check && wait "$tests" && pnpm build
+            pnpm lint &
+            lint=$!
+            pnpm check && wait "$tests" && wait "$lint" && pnpm build
 
   deploy:
     needs: build

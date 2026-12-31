@@ -84,7 +84,7 @@ Item Level: 68
   unnamed: 'Unnamed Item',
   magic: 'Magic Item',
   damage: {
-    physical: 'Physical', fire: 'Fire', cold: 'Cold', lightning: 'Lightning', chaos: 'Chaos', elemental: 'Elemental',
+    physical: 'Physical', fire: 'Fire', cold: 'Cold', lightning: 'Lightning', chaos: 'Chaos', elemental: 'Elemental'
   },
   history: 'History',
   clearHistory: 'Clear history',
@@ -120,5 +120,5 @@ Elemental Damage: 12-24, 6-40 (augmented)
 Attacks per Second: 1.35
 --------
 Adds 12 to 24 Fire Damage
-Adds 6 to 40 Lightning Damage`,
-};
+Adds 6 to 40 Lightning Damage`
+}

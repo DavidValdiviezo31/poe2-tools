@@ -39,6 +39,8 @@ The server starts in the background. Open the [local site](http://localhost:4321
 | `pnpm astro dev logs` | Read the logs |
 | `pnpm astro dev stop` | Stop the server |
 | `pnpm check` | Check Astro and TypeScript files |
+| `pnpm lint` | Check JavaScript, TypeScript and Astro with ESLint and Neostandard |
+| `pnpm lint:fix` | Apply automatic ESLint fixes |
 | `pnpm test` | Run the item reader and DPS tests |
 | `pnpm build` | Generate the static site in `dist/` |
 | `pnpm preview` | Preview the build locally |
@@ -95,6 +97,6 @@ The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance 
 
 `astro.config.mjs` targets `https://davidvaldiviezo31.github.io` with the base path `/poe2-tools`. Prefix internal links and assets from `public/` with `import.meta.env.BASE_URL`.
 
-The [deployment workflow](.github/workflows/pages.yml) checks the project, runs tests, builds and publishes on every push to `main` or when triggered manually from **Actions**. To enable it, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**.
+The [deployment workflow](.github/workflows/pages.yml) runs lint, type checks and tests in parallel. All three must pass before the site is built and published. It runs on every push to `main` or when triggered manually from **Actions**. To enable it, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**.
 
 If you move the project to another repository, set `site` to the GitHub Pages domain and `base` to the repository name prefixed with `/` before publishing.

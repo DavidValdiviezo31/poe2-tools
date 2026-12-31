@@ -39,6 +39,8 @@ El servidor se inicia en segundo plano. Abre [la página local](http://localhost
 | `pnpm astro dev logs` | Leer los registros |
 | `pnpm astro dev stop` | Detener el servidor |
 | `pnpm check` | Comprobar los archivos Astro y TypeScript |
+| `pnpm lint` | Revisar JavaScript, TypeScript y Astro con ESLint y Neostandard |
+| `pnpm lint:fix` | Aplicar las correcciones automáticas de ESLint |
 | `pnpm test` | Ejecutar las pruebas de lectura de objetos y cálculo de DPS |
 | `pnpm build` | Generar el sitio estático en `dist/` |
 | `pnpm preview` | Revisar la compilación localmente |
@@ -95,6 +97,6 @@ El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de acep
 
 `astro.config.mjs` apunta a `https://davidvaldiviezo31.github.io` con la ruta base `/poe2-tools`. Para enlaces internos y recursos de `public/`, usa `import.meta.env.BASE_URL` como prefijo.
 
-El [flujo de publicación](.github/workflows/pages.yml) comprueba el proyecto, ejecuta las pruebas, compila y publica en cada envío a `main` o al ejecutarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
+El [flujo de publicación](.github/workflows/pages.yml) ejecuta ESLint, la comprobación de tipos y las pruebas en paralelo. Las tres validaciones deben pasar antes de compilar y publicar. Se ejecuta en cada envío a `main` o al iniciarlo manualmente desde **Actions**. Para habilitarlo, selecciona **GitHub Actions** en **Settings → Pages → Build and deployment → Source**.
 
 Si cambias de repositorio, ajusta `site` al dominio de GitHub Pages y `base` al nombre del repositorio precedido por `/` antes de publicar.
