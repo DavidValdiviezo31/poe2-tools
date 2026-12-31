@@ -8,6 +8,12 @@ PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz
 
 ## Changelog
 
+### 0.2.1 · 2026-12-31 · Fichas de objetos y filtros de comparación
+
+- Se añadieron imágenes de las bases, colores de rareza y fichas compactas. Pulsa **Editar** para volver al texto.
+- Se añadieron filtros por mejoras, pérdidas y otros cambios, con colores por tipo de daño y resistencia.
+- Los rangos elementales inferidos se comparan con sus equivalentes etiquetados. Los modificadores globales quedan fuera de la identificación del daño elemental.
+
 ### 0.2.0 · 2026-12-31 · Comparación de objetos
 
 - Compara los objetos A y B en ambos idiomas, fija A, intercambia los objetos y filtra solo los cambios.
@@ -47,6 +53,7 @@ El servidor se inicia en segundo plano. Abre [la página local](http://localhost
 | `pnpm check` | Comprobar los archivos Astro y TypeScript |
 | `pnpm lint` | Revisar JavaScript, TypeScript y Astro con ESLint y Neostandard |
 | `pnpm lint:fix` | Aplicar las correcciones automáticas de ESLint |
+| `pnpm update:bases` | Actualizar el catálogo bilingüe de bases desde PoE2DB |
 | `pnpm test` | Ejecutar las pruebas de lectura, comparación de objetos y cálculo de DPS |
 | `pnpm build` | Generar el sitio estático en `dist/` |
 | `pnpm preview` | Revisar la compilación localmente |
@@ -76,6 +83,8 @@ Si B mejora el DPS total o una resistencia comparable, abre **Coste de la mejora
 Cada ficha conserva su texto y estado de análisis en `sessionStorage` durante la sesión del navegador. Al recuperar un cálculo, la aplicación vuelve a calcular el DPS sin añadir una entrada al historial.
 
 El lector `src/lib/item.ts` detecta el idioma mediante `Item Class` o `Clase de objeto`. Conserva las líneas originales y asigna identificadores comunes a los campos reconocidos. Las clases desconocidas se pueden inspeccionar. Las propiedades ausentes se distinguen de las que valen cero.
+
+El [catálogo de objetos de PoE2DB](https://poe2db.tw/es/Items) proporciona los nombres e imágenes de las bases. La aplicación busca el nombre localmente en `src/data/item-bases.json` y solicita solo la imagen correspondiente al CDN de PoE2DB. Las bases desconocidas y las imágenes que no se pueden cargar muestran un icono de categoría. El catálogo se carga bajo demanda y se puede actualizar por separado de la compilación.
 
 El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluidos requisitos en una línea y modificadores con intervalos de tirada. Los campos desconocidos conservan su texto para que se puedan mostrar y comparar.
 

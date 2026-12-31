@@ -8,6 +8,12 @@ PoE2 Tools includes a weapon DPS calculator and an item comparator for Path of E
 
 ## Changelog
 
+### 0.2.1 · 2026-12-31 · Item previews and comparison filters
+
+- Added base artwork, rarity colors and compact item previews. Select **Edit** to reopen the text.
+- Added filters for gains, losses and other changes, with matching colors for damage and resistance stats.
+- Matched inferred elemental ranges to their labelled equivalents and excluded global modifiers from elemental damage inference.
+
 ### 0.2.0 · 2026-12-31 · Item comparison
 
 - Compare items A and B across languages, pin A, swap the two items and filter for changes.
@@ -47,6 +53,7 @@ The server starts in the background. Open the [local site](http://localhost:4321
 | `pnpm check` | Check Astro and TypeScript files |
 | `pnpm lint` | Check JavaScript, TypeScript and Astro with ESLint and Neostandard |
 | `pnpm lint:fix` | Apply automatic ESLint fixes |
+| `pnpm update:bases` | Refresh the bilingual base image catalog from PoE2DB |
 | `pnpm test` | Run the item reader, comparison and DPS tests |
 | `pnpm build` | Generate the static site in `dist/` |
 | `pnpm preview` | Preview the build locally |
@@ -76,6 +83,8 @@ When B improves total DPS or a comparable resistance, expand **Upgrade cost** an
 Each slot keeps its text and inspection state in `sessionStorage` for the browser session. Restoring a calculation recomputes DPS without adding a history entry.
 
 The reader in `src/lib/item.ts` detects the language from `Item Class` or `Clase de objeto`. It preserves the original lines and assigns shared identifiers to recognized fields. You can inspect unknown item classes. Missing properties and zero values are distinct.
+
+The [PoE2DB item catalog](https://poe2db.tw/us/Items) supplies base names and artwork. The app matches names locally against `src/data/item-bases.json` and requests only the matching image from the PoE2DB CDN. Unknown bases and failed image requests use a category icon. The catalog is loaded on demand and can be refreshed independently of the build.
 
 The module `src/lib/item-text/fields.ts` parses individual fields, including inline requirements and modifiers with roll ranges. Unrecognized fields retain their text for display and comparison.
 

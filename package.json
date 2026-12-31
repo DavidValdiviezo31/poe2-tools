@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "packageManager": "pnpm@12.31.0",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "engines": {
     "node": ">=22.23.4"
   },
@@ -11,6 +11,7 @@
     "dev": "astro dev --background",
     "lint": "eslint . --max-warnings 0",
     "lint:fix": "pnpm lint --fix",
+    "update:bases": "node scripts/update-item-bases.mjs",
     "check": "astro check",
     "test": "node --test tests/*.test.mjs",
     "build": "astro build",
