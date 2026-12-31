@@ -1,103 +1,283 @@
 ---
-import { Image } from 'astro:assets';
-import { ChartNoAxesColumn, Clock, Trash, ChevronRight, X, ArrowRight } from '@lucide/astro';
-import { en } from '../i18n/en';
-import { tools } from '../lib/routes';
-import ItemInput from './ItemInput.astro';
-import emblem from '../assets/emblem.webp';
+import { Image } from 'astro:assets'
+import { ChartNoAxesColumn, Clock, Trash, ChevronRight, X, ArrowRight } from '@lucide/astro'
+import { en } from '../i18n/en'
+import { tools } from '../lib/routes'
+import ItemInput from './ItemInput.astro'
+import emblem from '../assets/emblem.webp'
 ---
 
-<div class="wrap relative pb-16">
-  <div class="grid gap-5 md:grid-cols-2 sm:gap-6">
-    <ItemInput tool="dps" />
-    <section class="panel flex flex-col" aria-labelledby="result-heading" id="result">
-      <div class="panel-title">
-        <h2 id="result-heading"><ChartNoAxesColumn /> <span data-i18n="results">{en.results}</span></h2>
-        <span id="speed" class="text-sm text-ash"></span>
+<div class='wrap relative pb-16'>
+  <div class='grid gap-5 md:grid-cols-2 sm:gap-6'>
+    <ItemInput tool='dps' />
+    <section
+      class='panel flex flex-col'
+      aria-labelledby='result-heading'
+      id='result'
+    >
+      <div class='panel-title'>
+        <h2 id='result-heading'>
+          <ChartNoAxesColumn /> <span data-i18n='results'>{en.results}</span>
+        </h2>
+        <span
+          id='speed'
+          class='text-sm text-ash'
+        ></span>
       </div>
-      <div id="empty-result" class="empty-state flex-1">
-        <Image class="emblem" src={emblem} width={148} height={148} densities={[1, 2]} alt="" />
-        <p class="mt-4 font-serif text-xl text-parchment" data-i18n="noResults">{en.noResults}</p>
-        <p class="mt-1 text-sm text-ash" data-i18n="resultsHint">{en.resultsHint}</p>
+      <div
+        id='empty-result'
+        class='empty-state flex-1'
+      >
+        <Image
+          class='emblem'
+          src={emblem}
+          width={148}
+          height={148}
+          densities={[1, 2]}
+          alt=''
+        />
+        <p
+          class='mt-4 font-serif text-xl text-parchment'
+          data-i18n='noResults'
+        >
+          {en.noResults}
+        </p>
+        <p
+          class='mt-1 text-sm text-ash'
+          data-i18n='resultsHint'
+        >
+          {en.resultsHint}
+        </p>
       </div>
-      <div id="breakdown" hidden>
-        <div class="flex items-center justify-between gap-4">
-          <div class="min-w-0">
-            <h3 class="wrap-anywhere font-serif text-xl text-gold" id="weapon-name"></h3>
-            <p id="weapon-type" class="wrap-anywhere text-sm text-ash"></p>
+      <div
+        id='breakdown'
+        hidden
+      >
+        <div class='flex items-center justify-between gap-4'>
+          <div class='min-w-0'>
+            <h3
+              class='wrap-anywhere font-serif text-xl text-gold'
+              id='weapon-name'
+            ></h3>
+            <p
+              id='weapon-type'
+              class='wrap-anywhere text-sm text-ash'
+            ></p>
           </div>
-          <div class="shrink-0 text-right">
-            <p class="text-xs tracking-wider text-ash uppercase" data-i18n="totalDps">{en.totalDps}</p>
-            <p class="font-serif text-3xl font-semibold text-gold tabular-nums" id="total"></p>
+          <div class='shrink-0 text-right'>
+            <p
+              class='text-xs tracking-wider text-ash uppercase'
+              data-i18n='totalDps'
+            >
+              {en.totalDps}
+            </p>
+            <p
+              class='font-serif text-3xl font-semibold text-gold tabular-nums'
+              id='total'
+            ></p>
           </div>
         </div>
-        <div id="damage" class="mt-5 space-y-3"></div>
-        <p class="mt-4 flex justify-between border-t border-gold/20 pt-3 text-sm text-ash">
-          <span data-i18n="elementalDps">{en.elementalDps}</span> <strong class="font-medium text-parchment tabular-nums" id="elemental"></strong>
+        <div
+          id='damage'
+          class='mt-5 space-y-3'
+        ></div>
+        <p class='mt-4 flex justify-between border-t border-gold/20 pt-3 text-sm text-ash'>
+          <span data-i18n='elementalDps'>{en.elementalDps}</span>{' '}
+          <strong
+            class='font-medium text-parchment tabular-nums'
+            id='elemental'
+          ></strong>
         </p>
-        <button id="send-item" type="button" data-destination={tools.items.href} class="quiet mt-3 w-fit">
-          <span data-i18n="sendItem">{en.sendItem}</span><ArrowRight size={16} />
+        <button
+          id='send-item'
+          type='button'
+          data-destination={tools.items.href}
+          class='quiet mt-3 w-fit'
+        >
+          <span data-i18n='sendItem'>{en.sendItem}</span>
+          <ArrowRight size={16} />
         </button>
-        <p id="transfer-error" role="alert" class="text-sm text-red-300 empty:hidden"></p>
-        <p id="duplicate-notice" class="mt-3 text-sm text-gold empty:hidden"></p>
+        <p
+          id='transfer-error'
+          role='alert'
+          class='text-sm text-red-300 empty:hidden'
+        ></p>
+        <p
+          id='duplicate-notice'
+          class='mt-3 text-sm text-gold empty:hidden'
+        ></p>
       </div>
-      <p class="sr-only" role="status" id="result-status"></p>
+      <p
+        class='sr-only'
+        role='status'
+        id='result-status'
+      ></p>
     </section>
   </div>
-  <section class="panel mt-5 sm:mt-6" aria-labelledby="history-heading">
-    <div class="panel-title">
-      <h2 id="history-heading"><Clock /> <span data-i18n="history">{en.history}</span> <span id="history-count" class="font-sans text-xs font-medium text-ash"></span></h2>
-      <button id="clear-history" class="quiet" disabled><Trash size={16} /> <span data-i18n="clearHistory">{en.clearHistory}</span></button>
+  <section
+    class='panel mt-5 sm:mt-6'
+    aria-labelledby='history-heading'
+  >
+    <div class='panel-title'>
+      <h2 id='history-heading'>
+        <Clock /> <span data-i18n='history'>{en.history}</span>{' '}
+        <span
+          id='history-count'
+          class='font-sans text-xs font-medium text-ash'
+        ></span>
+      </h2>
+      <button
+        id='clear-history'
+        class='quiet'
+        disabled
+      >
+        <Trash size={16} /> <span data-i18n='clearHistory'>{en.clearHistory}</span>
+      </button>
     </div>
-    <p id="storage-notice" role="status" class="text-sm text-gold empty:hidden"></p>
-    <div id="undo-row" class="mb-3 flex items-center justify-between gap-3 text-sm text-ash" hidden>
-      <span role="status" data-i18n="removed">{en.removed}</span>
-      <button class="quiet" id="undo" data-i18n="undo">{en.undo}</button>
+    <p
+      id='storage-notice'
+      role='status'
+      class='text-sm text-gold empty:hidden'
+    ></p>
+    <div
+      id='undo-row'
+      class='mb-3 flex items-center justify-between gap-3 text-sm text-ash'
+      hidden
+    >
+      <span
+        role='status'
+        data-i18n='removed'
+      >
+        {en.removed}
+      </span>
+      <button
+        class='quiet'
+        id='undo'
+        data-i18n='undo'
+      >
+        {en.undo}
+      </button>
     </div>
-    <p id="empty-history" class="py-4 text-center text-sm text-ash" data-i18n="emptyHistory">{en.emptyHistory}</p>
-    <ul id="entries" class="divide-y divide-gold/15"></ul>
+    <p
+      id='empty-history'
+      class='py-4 text-center text-sm text-ash'
+      data-i18n='emptyHistory'
+    >
+      {en.emptyHistory}
+    </p>
+    <ul
+      id='entries'
+      class='divide-y divide-gold/15'
+    ></ul>
   </section>
 </div>
 
-<template id="damage-row">
-  <div class="damage-row">
-    <div class="flex items-baseline gap-2 text-sm">
-      <span class="damage-label"></span>
-      <span class="range text-xs text-ash"></span>
-      <span class="ml-auto tabular-nums"></span>
+<template id='damage-row'>
+  <div class='damage-row'>
+    <div class='flex items-baseline gap-2 text-sm'>
+      <span class='damage-label'></span>
+      <span class='range text-xs text-ash'></span>
+      <span class='ml-auto tabular-nums'></span>
     </div>
-    <div class="track"><div class="bar"></div></div>
+    <div class='track'>
+      <div class='bar'></div>
+    </div>
   </div>
 </template>
-<template id="history-row">
-  <li class="flex items-center gap-2 sm:gap-4">
-    <button class="entry">
-      <span class="min-w-0 flex-1">
-        <span class="block wrap-anywhere font-serif text-lg"></span>
-        <span class="block wrap-anywhere text-xs text-ash"></span>
+<template id='history-row'>
+  <li class='flex items-center gap-2 sm:gap-4'>
+    <button class='entry'>
+      <span class='min-w-0 flex-1'>
+        <span class='block wrap-anywhere font-serif text-lg'></span>
+        <span class='block wrap-anywhere text-xs text-ash'></span>
       </span>
-      <span class="summary text-xs text-ash"></span>
-      <span class="total whitespace-nowrap text-gold tabular-nums"></span>
-      <ChevronRight class="shrink-0 text-ash" size={17} />
+      <span class='summary text-xs text-ash'></span>
+      <span class='total whitespace-nowrap text-gold tabular-nums'></span>
+      <ChevronRight
+        class='shrink-0 text-ash'
+        size={17}
+      />
     </button>
-    <button class="remove-entry quiet shrink-0" title={en.remove} data-i18n-title="remove"><X size={17} /></button>
+    <button
+      class='remove-entry quiet shrink-0'
+      title={en.remove}
+      data-i18n-title='remove'
+    >
+      <X size={17} />
+    </button>
   </li>
 </template>
-<dialog id="confirm-transfer" aria-labelledby="transfer-title">
-  <h2 id="transfer-title" data-i18n="replaceItem">{en.replaceItem}</h2>
-  <p class="my-5 text-sm text-ash" data-i18n="replaceWarning">{en.replaceWarning}</p>
-  <form method="dialog" class="flex flex-wrap justify-end gap-3">
-    <button class="secondary" value="cancel" data-i18n="cancel">{en.cancel}</button>
-    <button class="primary" value="replace" data-i18n="replace">{en.replace}</button>
+<dialog
+  id='confirm-transfer'
+  aria-labelledby='transfer-title'
+>
+  <h2
+    id='transfer-title'
+    data-i18n='replaceItem'
+  >
+    {en.replaceItem}
+  </h2>
+  <p
+    class='my-5 text-sm text-ash'
+    data-i18n='replaceWarning'
+  >
+    {en.replaceWarning}
+  </p>
+  <form
+    method='dialog'
+    class='flex flex-wrap justify-end gap-3'
+  >
+    <button
+      class='secondary'
+      value='cancel'
+      data-i18n='cancel'
+    >
+      {en.cancel}
+    </button>
+    <button
+      class='primary'
+      value='replace'
+      data-i18n='replace'
+    >
+      {en.replace}
+    </button>
   </form>
 </dialog>
-<dialog id="confirm-clear" aria-labelledby="clear-title">
-  <h2 id="clear-title" data-i18n="confirmClear">{en.confirmClear}</h2>
-  <p class="my-5 text-sm text-ash" data-i18n="clearWarning">{en.clearWarning}</p>
-  <form method="dialog" class="flex justify-end gap-3">
-    <button class="secondary" value="cancel" data-i18n="cancel">{en.cancel}</button>
-    <button class="primary" value="clear" data-i18n="clearHistory">{en.clearHistory}</button>
+<dialog
+  id='confirm-clear'
+  aria-labelledby='clear-title'
+>
+  <h2
+    id='clear-title'
+    data-i18n='confirmClear'
+  >
+    {en.confirmClear}
+  </h2>
+  <p
+    class='my-5 text-sm text-ash'
+    data-i18n='clearWarning'
+  >
+    {en.clearWarning}
+  </p>
+  <form
+    method='dialog'
+    class='flex justify-end gap-3'
+  >
+    <button
+      class='secondary'
+      value='cancel'
+      data-i18n='cancel'
+    >
+      {en.cancel}
+    </button>
+    <button
+      class='primary'
+      value='clear'
+      data-i18n='clearHistory'
+    >
+      {en.clearHistory}
+    </button>
   </form>
 </dialog>
 
-<script src="../scripts/calculator.ts"></script>
+<script src='../scripts/calculator.ts'></script>

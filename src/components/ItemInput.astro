@@ -1,31 +1,77 @@
 ---
-import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search } from '@lucide/astro';
-import { en } from '../i18n/en';
-import type { Tool } from '../lib/routes';
+import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search } from '@lucide/astro'
+import { en } from '../i18n/en'
+import type { Tool } from '../lib/routes'
 
 interface Props {
-  tool: Tool;
+  tool: Tool
 }
 
-const items = Astro.props.tool === 'items';
+const items = Astro.props.tool === 'items'
 ---
 
-<form id="calculator" class="panel flex flex-col">
-  <div class="panel-title">
-    <h2><ClipboardPaste /> <label for="weapon" data-i18n={items ? 'itemStats' : 'weaponStats'}>{items ? en.itemStats : en.weaponStats}</label></h2>
-    <div class="flex items-center gap-3 sm:gap-4">
-      <button type="button" class="quiet" id="paste"><ClipboardPaste size={16} /> <span data-i18n="paste">{en.paste}</span></button>
-      <button type="button" class="quiet" id="example"><FlaskConical size={16} /> <span data-i18n="example">{en.example}</span></button>
+<form
+  id='calculator'
+  class='panel flex flex-col'
+>
+  <div class='panel-title'>
+    <h2>
+      <ClipboardPaste />{' '}
+      <label
+        for='weapon'
+        data-i18n={items ? 'itemStats' : 'weaponStats'}
+      >
+        {items ? en.itemStats : en.weaponStats}
+      </label>
+    </h2>
+    <div class='flex items-center gap-3 sm:gap-4'>
+      <button
+        type='button'
+        class='quiet'
+        id='paste'
+      >
+        <ClipboardPaste size={16} /> <span data-i18n='paste'>{en.paste}</span>
+      </button>
+      <button
+        type='button'
+        class='quiet'
+        id='example'
+      >
+        <FlaskConical size={16} /> <span data-i18n='example'>{en.example}</span>
+      </button>
     </div>
   </div>
-  <textarea id="weapon" autocomplete="off" spellcheck="false" aria-describedby="error" autocapitalize="off"
-    placeholder={items ? en.itemPlaceholder : en.placeholder} data-i18n-placeholder={items ? 'itemPlaceholder' : 'placeholder'} rows="7"></textarea>
-  <p id="error" role="alert" class="text-sm text-red-300 empty:hidden"></p>
-  <div class="mt-5 flex gap-3">
-    <button class="primary flex-1" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter" title={items ? en.inspectTitle : en.calculateTitle} data-i18n-title={items ? 'inspectTitle' : 'calculateTitle'}>
+  <textarea
+    id='weapon'
+    autocomplete='off'
+    spellcheck='false'
+    aria-describedby='error'
+    autocapitalize='off'
+    placeholder={items ? en.itemPlaceholder : en.placeholder}
+    data-i18n-placeholder={items ? 'itemPlaceholder' : 'placeholder'}
+    rows='7'
+  ></textarea>
+  <p
+    id='error'
+    role='alert'
+    class='text-sm text-red-300 empty:hidden'
+  ></p>
+  <div class='mt-5 flex gap-3'>
+    <button
+      class='primary flex-1'
+      type='submit'
+      aria-keyshortcuts='Control+Enter Meta+Enter'
+      title={items ? en.inspectTitle : en.calculateTitle}
+      data-i18n-title={items ? 'inspectTitle' : 'calculateTitle'}
+    >
       {items ? <Search size={19} /> : <Swords size={19} />}
       <span data-i18n={items ? 'inspect' : 'calculate'}>{items ? en.inspect : en.calculate}</span>
     </button>
-    <button class="secondary" type="reset"><RotateCcw size={17} /> <span data-i18n="clear">{en.clear}</span></button>
+    <button
+      class='secondary'
+      type='reset'
+    >
+      <RotateCcw size={17} /> <span data-i18n='clear'>{en.clear}</span>
+    </button>
   </div>
 </form>
