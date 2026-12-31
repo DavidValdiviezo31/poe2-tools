@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import Calculator from '../components/Calculator.astro';
-import { BookOpen, CodeXml, Swords, X, Globe, ChevronDown } from '@lucide/astro';
+import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown } from '@lucide/astro';
 import { messages } from '../i18n';
 import valley from '../assets/valley.webp';
 const { en } = messages;
@@ -18,15 +18,22 @@ const { en } = messages;
         <button class="quiet" id="guide-button" aria-label={en.guide} data-i18n-label="guide">
           <BookOpen size={17} /><span data-i18n="guide">{en.guide}</span>
         </button>
-        <label class="language-picker">
-          <Globe size={17} />
-          <select id="language" aria-label={en.languageLabel} data-i18n-label="languageLabel">
+        <div class="language-picker">
+          <button id="language" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="language-menu">
+            <Globe size={17} />
+            <span class="sr-only" data-i18n="languageLabel">{en.languageLabel}</span>
+            <span data-i18n="language">{en.language}</span>
+            <ChevronDown size={14} />
+          </button>
+          <div id="language-menu" role="menu" aria-label={en.languageLabel} data-i18n-label="languageLabel" hidden>
             {Object.entries(messages).map(([code, locale]) => (
-              <option value={code} lang={code}>{locale.language}</option>
+              <button type="button" role="menuitemradio" aria-checked={code === 'en'} tabindex="-1" lang={code}>
+                {locale.language}
+                <Check size={16} />
+              </button>
             ))}
-          </select>
-          <ChevronDown size={14} />
-        </label>
+          </div>
+        </div>
         <span class="h-4 w-px bg-gold/25"></span>
         <a class="quiet" href="https://github.com/DavidValdiviezo31/poe2_dps-calc" aria-label="GitHub">
           <CodeXml size={19} /><span class="hidden sm:inline">GitHub</span>
