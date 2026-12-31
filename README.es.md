@@ -8,6 +8,10 @@ PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz
 
 ## Changelog
 
+### 0.2.3 · 2026-12-31 · Comparación por clase
+
+- Se comparan objetos de la misma clase en ambos idiomas. Si las clases difieren, se conservan las dos fichas.
+
 ### 0.2.2 · 2026-12-31 · Fichas estables y resultados de DPS
 
 - Las fichas y los resultados de DPS reservan espacio para la imagen y muestran un esqueleto de carga hasta que está lista. Si falla o tarda más de cuatro segundos, se usa un icono de categoría.
@@ -79,7 +83,7 @@ Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya es
 ## Comparación de objetos
 
 1. En [Objetos](http://localhost:4321/poe2-tools/items/), pega el objeto de referencia en A y pulsa **Analizar A**. También puedes enviar un arma desde DPS con **Abrir en Objetos**. La aplicación pide confirmación para sustituir A y conserva B.
-2. Pega otro objeto en B y pulsa **Analizar B**. Puedes combinar inglés y español o usar Ctrl+Enter (⌘+Enter en Mac) en cualquiera de los campos.
+2. Pega un objeto de la misma clase en B y pulsa **Analizar B**. Puedes combinar inglés y español o usar Ctrl+Enter (⌘+Enter en Mac) en cualquiera de los campos.
 3. Pulsa **Fijar A** para probar otros candidatos. Suelta A para intercambiar los objetos. Desmarca **Solo cambios** para ver todas las estadísticas.
 
 El módulo `src/lib/comparison.ts` calcula B menos A. Muestra puntos porcentuales para los porcentajes y omite el cambio relativo si A vale cero. Un valor ausente aparece como **Sin dato**. Para dos armas, usa `calculateItem` para comparar el DPS. Si falta daño o velocidad de ataque, las demás estadísticas siguen disponibles.

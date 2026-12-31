@@ -5,6 +5,7 @@ import { messages, type Language } from '../i18n'
 
 const table = document.querySelector<HTMLTableElement>('#comparison')!
 const hint = document.querySelector<HTMLElement>('#item-hint')!
+const mismatch = document.querySelector<HTMLElement>('#class-mismatch')!
 const noChanges = document.querySelector<HTMLElement>('#no-changes')!
 const noMatches = document.querySelector<HTMLElement>('#no-matches')!
 const filters = document.querySelector<HTMLElement>('.stat-filters')!
@@ -139,8 +140,10 @@ function rowLabel (row: ComparisonRow, language: Language) {
 
 export function renderComparison (a: Item | undefined, b: Item | undefined, language: Language) {
   const ui = messages[language]
-  const comparing = !!a && !!b
-  const { rows, errors: problems } = compareItems(a, b, ui)
+  const { rows, errors: problems, incompatible } = compareItems(a, b, ui)
+  const comparing = !!a && !!b && !incompatible
+  mismatch.hidden = !incompatible
+  mismatch.textContent = incompatible && a && b ? ui.classMismatch(a.className, b.className) : ''
   locale = language
   if (candidate?.data !== b?.data) price.value = ''
   candidate = b

@@ -38,7 +38,7 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 | Amuletos, anillos, cinturones y charms | Atributos, vida, maná, espíritu, resistencias, cargas, ranuras y efectos de activación cuando correspondan. |
 | Gemas, joyas, frascos, mapas, monedas y otros objetos | Propiedades disponibles y texto de los efectos. Para clases desconocidas, mostrar las líneas en paralelo y señalar diferencias. |
 
-El objetivo es poder **abrir cualquier objeto** desde el inicio. La comparación numérica se ampliará por familia según se validen sus estadísticas. En objetos de clases distintas se mostrarán los campos comparables y los efectos exclusivos de cada lado.
+Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la comparación requiere la misma clase en A y B, aunque el texto esté en idiomas distintos. Si las clases difieren, se conservan ambas fichas y se muestra un aviso. Para clases desconocidas, se compara el nombre de clase normalizado.
 
 - Mostrar `B − A` y el cambio porcentual cuando A sea distinto de cero. Si A es cero, indicar el valor nuevo. Si falta un dato, mostrar «Sin dato».
 - Alinear propiedades por significado aunque cambien el orden o el idioma. Distinguir modificadores locales, globales y condicionales. El daño que ya figura en el rango del arma se cuenta una sola vez.

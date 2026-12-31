@@ -38,8 +38,8 @@ test('aligns reordered stats and requirements, compares percentage points and pr
   assert.ok(!rows.some(row => row.group === 'dps'))
 })
 
-test('zero, missing values and unknown text stay distinct across different item classes', () => {
-  const { rows } = compare('Item Class: Helmets\nArmour: 0\nEvasion Rating: 7', 'Item Class: Boots\nArmour: 35\nNew property: 25')
+test('zero, missing values and unknown text stay distinct within the same class', () => {
+  const { rows } = compare('Item Class: Helmets\nArmour: 0\nEvasion Rating: 7', 'Item Class: Helmets\nArmour: 35\nNew property: 25')
   const armour = rows.find(row => row.id === 'armour')
   assert.equal(armour.change, 35)
   assert.equal(armour.relative, undefined)
@@ -47,6 +47,26 @@ test('zero, missing values and unknown text stay distinct across different item 
   assert.equal(evasion.b, undefined)
   assert.equal(evasion.change, undefined)
   assert.ok(rows.some(row => row.b?.raw === 'New property: 25'))
+})
+
+test('different classes block comparisons only when both items are present', () => {
+  const dagger = readItem('Item Class: Daggers\nPhysical Damage: 10-20\nAttacks per Second: 2')
+  const boots = readItem('Clase de objeto: Botas\nArmadura: 50')
+  for (const [a, b] of [[dagger, boots], [boots, dagger], [dagger, readItem(bow('Physical Damage: 10-20'))]]) {
+    const result = compareItems(a, b)
+    assert.equal(result.incompatible, true)
+    assert.deepEqual(result.rows, [])
+    assert.deepEqual(result.errors, {})
+  }
+  assert.equal(compareItems(dagger).rows.find(row => row.id === 'totalDps').a.value, 30)
+  assert.equal(compareItems(undefined, boots).rows.find(row => row.id === 'armour').b.value, 50)
+})
+
+test('translated classes and aliases match, while unknown classes require the same normalized name', () => {
+  assert.equal(compare('Item Class: Helmets\nArmour: 30', 'Clase de objeto: Cascos\nArmadura: 50').incompatible, false)
+  assert.equal(compare('Item Class: Focus\nEnergy Shield: 30', 'Item Class: Foci\nEnergy Shield: 50').incompatible, false)
+  assert.equal(compare('Item Class: New Class\nValue: 10', 'Item Class: NEW   CLASS\nValue: 20').incompatible, false)
+  assert.equal(compare('Item Class: New Class\nValue: 10', 'Item Class: Other Class\nValue: 20').incompatible, true)
 })
 
 test('repeated rolls are matched by value first and modifiers with different scopes stay separate', () => {

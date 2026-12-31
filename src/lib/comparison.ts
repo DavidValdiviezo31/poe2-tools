@@ -132,13 +132,13 @@ function compareRow (group: Group, a?: Stat, b?: Stat): ComparisonRow {
 export function compareItems (a?: ComparedItem, b?: ComparedItem, ui: Messages = messages.en) {
   const rows: ComparisonRow[] = []
   const errors: { A?: string; B?: string } = {}
+  if (a && b && a.classKey !== b.classKey) return { rows, errors, incompatible: true }
+
   const weaponA = weaponStats(a, ui)
   const weaponB = weaponStats(b, ui)
-  const showDps = !a || !b || (a.isWeapon && b.isWeapon)
-  if (showDps && weaponA.error) errors.A = weaponA.error
-  if (showDps && weaponB.error) errors.B = weaponB.error
+  if (weaponA.error) errors.A = weaponA.error
+  if (weaponB.error) errors.B = weaponB.error
   for (const group of groups) {
-    if (group === 'dps' && !showDps) continue
     const left = fieldsFor(a, group, weaponA)
     const remaining = fieldsFor(b, group, weaponB)
     const matches = left.map(field => {
@@ -157,5 +157,5 @@ export function compareItems (a?: ComparedItem, b?: ComparedItem, ui: Messages =
     }
     for (const field of remaining) rows.push(compareRow(group, undefined, field))
   }
-  return { rows, errors }
+  return { rows, errors, incompatible: false }
 }

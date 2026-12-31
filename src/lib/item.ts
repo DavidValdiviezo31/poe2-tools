@@ -67,6 +67,7 @@ export function readItem (data: string, ui: Messages = messages.en, context: 'it
     data,
     className,
     classId,
+    classKey: classId ?? normalized,
     isWeapon,
     rarity,
     rarityId,

@@ -8,6 +8,10 @@ PoE2 Tools includes a weapon DPS calculator and an item comparator for Path of E
 
 ## Changelog
 
+### 0.2.3 · 2026-12-31 · Same-class comparisons
+
+- Compare items of the same class across languages. Both previews stay available when the classes differ.
+
 ### 0.2.2 · 2026-12-31 · Stable item previews and DPS results
 
 - Item cards and DPS results now reserve space for artwork and show a loading placeholder until the image is decoded. Missing or slow images fall back to a category icon after at most four seconds.
@@ -79,7 +83,7 @@ If you calculate the same weapon again, the calculator displays the result and t
 ## Comparing items
 
 1. In [Items](http://localhost:4321/poe2-tools/items/), paste a reference item into A and select **Inspect A**. You can also send a weapon from DPS with **Open in Items**. Replacing A requires confirmation and preserves B.
-2. Paste another item into B and select **Inspect B**. You can mix English and Spanish or use Ctrl+Enter (⌘+Enter on Mac) in either field.
+2. Paste an item of the same class into B and select **Inspect B**. You can mix English and Spanish or use Ctrl+Enter (⌘+Enter on Mac) in either field.
 3. Select **Pin A** to try other candidates. Unpin A to swap the items. Clear **Only changes** to see all stats.
 
 The comparison in `src/lib/comparison.ts` calculates B minus A. It displays percentage points for percentage stats and skips relative changes when A is zero. An absent value appears as **No data**. For two weapons, it uses `calculateItem` to compare DPS. If a weapon lacks attack speed or damage, its other stats remain available.
