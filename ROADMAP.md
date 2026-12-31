@@ -1,6 +1,6 @@
 # Roadmap de PoE2 Tools
 
-La calculadora de DPS bilingüe y su historial sirven de punto de partida. La primera entrega incorpora las pestañas y el lector de objetos. La segunda permitirá comparar la referencia A con una alternativa B.
+La calculadora de DPS bilingüe y su historial sirven de punto de partida. La primera entrega incorpora las pestañas y el lector de objetos. La segunda permite comparar la referencia A con una alternativa B.
 
 ## Orden de entrega
 
@@ -29,9 +29,9 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 
 ## 2. Comparador de objetos
 
-**Flujo** · A es el objeto de referencia y B el candidato. Se podrán pegar ambos, intercambiar sus posiciones o fijar A para probar más candidatos cambiando solo B.
+**Versión 0.2.0** · A es el objeto de referencia y B el candidato. Se pueden pegar ambos, intercambiar sus posiciones o fijar A para probar más candidatos cambiando solo B. El precio manual de B permite calcular el coste por 10 DPS o por punto de resistencia ganado.
 
-| Tipo | Comparación propuesta |
+| Tipo | Comparación |
 | --- | --- |
 | Armas | DPS total, físico, elemental, fuego, hielo, rayo y caos. Mostrar también ataques por segundo, crítico y rangos de daño. |
 | Armaduras y escudos | Armadura, evasión, escudo de energía, bloqueo, vida, resistencias, requisitos y modificadores. |
@@ -104,7 +104,7 @@ Consultar [leagues.json](https://poe2economy.com/data/v1/leagues.json) para cono
 | --- | --- | --- |
 | Alta | Enviar a otra herramienta | Pasar un arma de DPS a Objetos, una pieza de Objetos a Sets o un candidato a Precios con un clic. Incorporarlo con cada entrega. |
 | Alta | Exportar e importar sets | Guardar una copia en JSON y restaurarla en otro navegador. Validar el formato y la versión antes de importar. Incorporarlo con Sets. |
-| Alta | Coste de la mejora | Introducir un precio manual y calcular el coste por 10 DPS ganados o por punto de resistencia recuperado. Puede empezar en Objetos. |
+| Alta | Coste de la mejora | Disponible en Objetos con precio manual desde la versión 0.2.0. |
 | Media | Biblioteca personal | Fijar objetos y etiquetarlos por liga, personaje o proyecto. Mantenerla separada del historial de 25 cálculos. |
 | Media | Simulador de cambios | Probar una runa, un modificador o un cambio de calidad sobre una copia. Explicar los supuestos y evitar volver a aplicar efectos ya incluidos en los valores del juego. |
 | Media | Compartir una comparación | Generar un enlace o archivo con los objetos elegidos y una vista previa de los datos que se compartirán. |

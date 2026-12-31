@@ -2,11 +2,17 @@
 
 [English](README.md) · **Español**
 
-PoE2 Tools incluye la calculadora de DPS y un lector de objetos. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
+PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.2.0 · 2026-12-31 · Comparación de objetos
+
+- Compara los objetos A y B en ambos idiomas, fija A, intercambia los objetos y filtra solo los cambios.
+- Compara el DPS total y por tipo de daño de las armas, junto con sus rangos de daño, velocidad de ataque y probabilidad de crítico.
+- Introduce un precio para B y calcula el coste por cada 10 DPS o por cada punto de resistencia ganado.
 
 ### 0.1.0 · 2026-12-31 · Navegación y lectura de objetos
 
@@ -41,11 +47,11 @@ El servidor se inicia en segundo plano. Abre [la página local](http://localhost
 | `pnpm check` | Comprobar los archivos Astro y TypeScript |
 | `pnpm lint` | Revisar JavaScript, TypeScript y Astro con ESLint y Neostandard |
 | `pnpm lint:fix` | Aplicar las correcciones automáticas de ESLint |
-| `pnpm test` | Ejecutar las pruebas de lectura de objetos y cálculo de DPS |
+| `pnpm test` | Ejecutar las pruebas de lectura, comparación de objetos y cálculo de DPS |
 | `pnpm build` | Generar el sitio estático en `dist/` |
 | `pnpm preview` | Revisar la compilación localmente |
 
-El índice de herramientas vive en `src/pages/index.astro`, la calculadora en `src/pages/dps-calc/index.astro` y el lector en `src/pages/items/index.astro`. Las rutas se definen en `src/lib/routes.ts`. La cabecera, la navegación y la ayuda de cada herramienta se comparten en `src/layouts/Layout.astro`. La paleta y la tipografía se definen en `src/styles/global.css`.
+El índice de herramientas vive en `src/pages/index.astro`, la calculadora en `src/pages/dps-calc/index.astro` y el comparador en `src/pages/items/index.astro`. Las rutas se definen en `src/lib/routes.ts`. La cabecera, la navegación y la ayuda de cada herramienta se comparten en `src/layouts/Layout.astro`. La paleta y la tipografía se definen en `src/styles/global.css`.
 
 ## Uso de DPS
 
@@ -57,11 +63,17 @@ El índice de herramientas vive en `src/pages/index.astro`, la calculadora en `s
 
 Si vuelves a calcular la misma arma, verás el resultado y un aviso de que ya está en el historial. La comparación usa el texto completo del objeto e ignora las diferencias de mayúsculas, espacios y líneas vacías. Dos armas con el mismo nombre y estadísticas distintas se guardan por separado.
 
-## Lectura de objetos
+## Comparación de objetos
 
-En [Objetos](http://localhost:4321/poe2-tools/items/) puedes pegar un objeto completo y pulsar **Analizar objeto**. La ficha de referencia A muestra la clase, la rareza, el nombre, la base y los grupos de propiedades, requisitos, modificadores y otros detalles disponibles. Desde DPS, **Abrir en Objetos** carga el arma calculada. Si hay otro objeto en la ficha, la aplicación pide confirmación antes de sustituirlo.
+1. En [Objetos](http://localhost:4321/poe2-tools/items/), pega el objeto de referencia en A y pulsa **Analizar A**. También puedes enviar un arma desde DPS con **Abrir en Objetos**. La aplicación pide confirmación para sustituir A y conserva B.
+2. Pega otro objeto en B y pulsa **Analizar B**. Puedes combinar inglés y español o usar Ctrl+Enter (⌘+Enter en Mac) en cualquiera de los campos.
+3. Pulsa **Fijar A** para probar otros candidatos. Suelta A para intercambiar los objetos. Desmarca **Solo cambios** para ver todas las estadísticas.
 
-Cada pestaña conserva su propio texto y resultado en `sessionStorage` durante la sesión del navegador. Al recuperar un cálculo, la aplicación vuelve a calcular el DPS sin añadir una entrada al historial.
+El módulo `src/lib/comparison.ts` calcula B menos A. Muestra puntos porcentuales para los porcentajes y omite el cambio relativo si A vale cero. Un valor ausente aparece como **Sin dato**. Para dos armas, usa `calculateItem` para comparar el DPS. Si falta daño o velocidad de ataque, las demás estadísticas siguen disponibles.
+
+Si B mejora el DPS total o una resistencia comparable, abre **Coste de la mejora** e introduce el precio y la moneda. La estimación usa el precio de B y la ganancia respecto a A. El precio se borra al cambiar B.
+
+Cada ficha conserva su texto y estado de análisis en `sessionStorage` durante la sesión del navegador. Al recuperar un cálculo, la aplicación vuelve a calcular el DPS sin añadir una entrada al historial.
 
 El lector `src/lib/item.ts` detecta el idioma mediante `Item Class` o `Clase de objeto`. Conserva las líneas originales y asigna identificadores comunes a los campos reconocidos. Las clases desconocidas se pueden inspeccionar. Las propiedades ausentes se distinguen de las que valen cero.
 
@@ -91,7 +103,7 @@ El componente `src/components/Calculator.astro` contiene los resultados y el his
 
 ## Roadmap
 
-El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen comparadores de objetos y sets, conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal.
+El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen el comparador de sets, la conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal.
 
 ## GitHub Pages
 

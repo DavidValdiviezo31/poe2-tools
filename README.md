@@ -2,11 +2,17 @@
 
 **English** · [Español](README.es.md)
 
-PoE2 Tools includes a weapon DPS calculator and an item reader for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
+PoE2 Tools includes a weapon DPS calculator and an item comparator for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Items](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Original calculator](https://marantle.github.io/poe2-item-dps/) · [Original source](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.2.0 · 2026-12-31 · Item comparison
+
+- Compare items A and B across languages, pin A, swap the two items and filter for changes.
+- Compare total and per-type DPS for weapons, including damage ranges, attack speed and critical chance.
+- Enter a price for B to calculate the cost per 10 DPS gained or per resistance point gained.
 
 ### 0.1.0 · 2026-12-31 · Navigation and item reading
 
@@ -41,11 +47,11 @@ The server starts in the background. Open the [local site](http://localhost:4321
 | `pnpm check` | Check Astro and TypeScript files |
 | `pnpm lint` | Check JavaScript, TypeScript and Astro with ESLint and Neostandard |
 | `pnpm lint:fix` | Apply automatic ESLint fixes |
-| `pnpm test` | Run the item reader and DPS tests |
+| `pnpm test` | Run the item reader, comparison and DPS tests |
 | `pnpm build` | Generate the static site in `dist/` |
 | `pnpm preview` | Preview the build locally |
 
-The home page is in `src/pages/index.astro`, the calculator in `src/pages/dps-calc/index.astro` and the reader in `src/pages/items/index.astro`. Routes are defined in `src/lib/routes.ts`. The tools share the header, navigation and help layout in `src/layouts/Layout.astro`. The color palette and typography are defined in `src/styles/global.css`.
+The home page is in `src/pages/index.astro`, the calculator in `src/pages/dps-calc/index.astro` and the comparator in `src/pages/items/index.astro`. Routes are defined in `src/lib/routes.ts`. The tools share the header, navigation and help layout in `src/layouts/Layout.astro`. The color palette and typography are defined in `src/styles/global.css`.
 
 ## Using DPS
 
@@ -57,11 +63,17 @@ The home page is in `src/pages/index.astro`, the calculator in `src/pages/dps-ca
 
 If you calculate the same weapon again, the calculator displays the result and tells you the weapon is already in your history. It compares the full item text while ignoring differences in capitalization, spacing and blank lines. Weapons with the same name and different stats are saved separately.
 
-## Reading items
+## Comparing items
 
-In [Items](http://localhost:4321/poe2-tools/items/), paste the full item text and select **Inspect item**. Reference slot A shows the class, rarity, name, base type, properties, requirements, modifiers and other available details. Select **Open in Items** in DPS to send the calculated weapon to the reader. If the slot already contains a different item, the app asks for confirmation before replacing it.
+1. In [Items](http://localhost:4321/poe2-tools/items/), paste a reference item into A and select **Inspect A**. You can also send a weapon from DPS with **Open in Items**. Replacing A requires confirmation and preserves B.
+2. Paste another item into B and select **Inspect B**. You can mix English and Spanish or use Ctrl+Enter (⌘+Enter on Mac) in either field.
+3. Select **Pin A** to try other candidates. Unpin A to swap the items. Clear **Only changes** to see all stats.
 
-Each tool keeps its text and result in `sessionStorage` for the browser session. Restoring a calculation recomputes DPS without adding a history entry.
+The comparison in `src/lib/comparison.ts` calculates B minus A. It displays percentage points for percentage stats and skips relative changes when A is zero. An absent value appears as **No data**. For two weapons, it uses `calculateItem` to compare DPS. If a weapon lacks attack speed or damage, its other stats remain available.
+
+When B improves total DPS or a comparable resistance, expand **Upgrade cost** and enter its price and currency. The estimate uses the price of B and the gain over A. It resets when you change B.
+
+Each slot keeps its text and inspection state in `sessionStorage` for the browser session. Restoring a calculation recomputes DPS without adding a history entry.
 
 The reader in `src/lib/item.ts` detects the language from `Item Class` or `Clase de objeto`. It preserves the original lines and assigns shared identifiers to recognized fields. You can inspect unknown item classes. Missing properties and zero values are distinct.
 
@@ -91,7 +103,7 @@ The component `src/components/Calculator.astro` contains the results and history
 
 ## Roadmap
 
-The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include item and equipment set comparisons, currency conversion and an item price checker using POE 2 Economy as its primary source.
+The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include equipment set comparisons, currency conversion and an item price checker using POE 2 Economy as its primary source.
 
 ## GitHub Pages
 
