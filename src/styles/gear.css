@@ -1,0 +1,254 @@
+.gear-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(310px, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 64px;
+}
+
+.gear-page .panel {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+}
+
+.gear-board {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(22, minmax(0, 1fr));
+  grid-template-rows: repeat(16, minmax(0, 1fr));
+  gap: clamp(3px, 0.55vw, 6px);
+  aspect-ratio: 1.34;
+  padding: clamp(6px, 1vw, 12px);
+  border: 1px solid #54442f;
+  border-radius: 10px;
+  background:
+    radial-gradient(ellipse at center, #ad7b3436, transparent 68%),
+    linear-gradient(145deg, #292722, #141414 65%, #29231d);
+  box-shadow: inset 0 0 24px #0008;
+}
+
+.gear-slot {
+  --accent: #b5996c;
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 4px;
+  border-radius: 5px;
+  border: 1px solid #655338;
+  background: linear-gradient(145deg, #191817, #0c0c0d);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 2px #0005, 0 2px 5px #0006;
+}
+
+.gear-slot:hover,
+.gear-slot:focus-visible {
+  border-color: var(--color-gold);
+  background: radial-gradient(ellipse, #a5783a33, #16130e);
+  box-shadow: 0 0 10px #dba65920;
+}
+
+.gear-slot[data-filled] {
+  border-color: color-mix(in srgb, var(--accent) 65%, #29231c);
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 16%, #101011), #0a0a0b);
+}
+
+.gear-slot[data-rarity='normal'] { --accent: #e4e3de; }
+.gear-slot[data-rarity='magic'] { --accent: #9ba9ff; }
+.gear-slot[data-rarity='rare'] { --accent: #e8ce84; }
+.gear-slot[data-rarity='unique'] { --accent: #ed9258; }
+.gear-slot[data-slot='lifeFlask'] { --accent: #f48a89; }
+.gear-slot[data-slot='manaFlask'] { --accent: #8caaff; }
+.gear-slot[data-inactive] { opacity: 0.66; }
+.gear-slot[data-unavailable] { border-style: dashed; }
+.gear-slot[data-conflict] { border-color: #ec866c; opacity: 1; }
+
+.slot-icon {
+  width: min(6cqw, 34px);
+  height: auto;
+  opacity: 0.72;
+  stroke-width: 1.35;
+}
+
+.slot-caption {
+  position: absolute;
+  bottom: 8%;
+  font-size: clamp(0.62rem, 1.85cqw, 0.8rem);
+  color: #c8b99f;
+}
+
+.gear-slot[data-filled] .slot-caption,
+.gear-slot:has(img:not([hidden])) .slot-icon {
+  display: none;
+}
+
+.gear-slot img {
+  position: absolute;
+  width: 88%;
+  height: 88%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px #0008);
+}
+
+.slot-alert {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  color: #ffad93;
+  background: #331b15;
+  padding: 3px;
+  border-radius: 4px;
+}
+
+.weapon-set {
+  grid-row: 1;
+  border: 1px solid #655338;
+  border-radius: 4px;
+  font: 600 1rem/1 var(--font-serif);
+  color: var(--color-ash);
+  background: #111;
+}
+
+.weapon-set[aria-pressed='true'] {
+  color: #261d0f;
+  background: var(--color-gold);
+  border-color: var(--color-gold);
+}
+
+[data-set='1'] { grid-column: 1 / 8; }
+[data-set='2'] { grid-column: 16 / 23; }
+[data-slot='main1'] { grid-area: 2 / 4 / 9 / 8; }
+[data-slot='off1'] { grid-area: 2 / 1 / 7 / 4; }
+[data-slot='main2'] { grid-area: 2 / 16 / 9 / 20; }
+[data-slot='off2'] { grid-area: 2 / 20 / 7 / 23; }
+[data-slot='helmet'] { grid-area: 1 / 10 / 5 / 14; }
+[data-slot='body'] { grid-area: 5 / 10 / 11 / 14; }
+[data-slot='amulet'] { grid-area: 3 / 14 / 6 / 16; }
+[data-slot='ring1'] { grid-area: 6 / 8 / 9 / 10; }
+[data-slot='ring2'] { grid-area: 6 / 14 / 9 / 16; }
+[data-slot='gloves'] { grid-area: 9 / 6 / 13 / 10; }
+[data-slot='boots'] { grid-area: 9 / 14 / 13 / 18; }
+[data-slot='belt'] { grid-area: 11 / 10 / 13 / 14; }
+[data-slot='lifeFlask'] { grid-area: 13 / 6 / 17 / 8; }
+[data-slot='manaFlask'] { grid-area: 13 / 16 / 17 / 18; }
+[data-slot='charm1'] { grid-area: 14 / 9 / 17 / 11; }
+[data-slot='charm2'] { grid-area: 14 / 11 / 17 / 13; }
+[data-slot='charm3'] { grid-area: 14 / 13 / 17 / 15; }
+
+.gear-slot:is([data-slot^='ring'], [data-slot^='charm'], [data-slot$='Flask'], [data-slot='amulet'], [data-slot='belt'], [data-pair]) .slot-caption {
+  display: none;
+}
+
+.gear-footer,
+.gear-line,
+#saved-sets li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gear-footer {
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.capacity,
+.pair-label {
+  font-size: 0.82rem;
+  color: var(--color-ash);
+}
+
+.capacity strong,
+.pair-label {
+  color: var(--color-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.pair-label {
+  padding: 2px 9px;
+  border: 1px solid #715939;
+  border-radius: 5px;
+}
+
+#conflicts,
+.gear-stats,
+#saved-sets {
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+#conflicts li,
+.gear-error {
+  color: #f5a38c;
+  margin-top: 8px;
+}
+
+.gear-stats h3 {
+  margin-block: 15px 8px;
+  color: var(--color-gold);
+  font: 600 1.12rem/1.35 var(--font-serif);
+}
+
+.gear-stats details,
+#saved-sets li {
+  border-top: 1px solid #dfb77320;
+  padding-block: 8px;
+}
+
+.gear-stats summary {
+  cursor: pointer;
+  color: var(--color-parchment);
+}
+
+.gear-stats summary:hover { color: var(--color-gold); }
+.gear-stats .gear-line { display: inline-flex; width: calc(100% - 18px); vertical-align: top; }
+.gear-line strong { font-variant-numeric: tabular-nums; text-align: right; }
+.gear-line small { display: block; font-weight: 400; margin-top: 2px; }
+.gear-met { color: var(--elemental); }
+.gear-stats details ul { margin: 6px 0 0 12px; color: var(--color-ash); font-size: 0.8rem; }
+.gear-stats details li { padding-block: 3px; }
+.gear-profile { margin-top: 16px; }
+.gear-profile legend { color: var(--color-gold); margin-block: 10px; }
+.gear-profile label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
+.gear-profile input { width: 86px; }
+.gear-profile input,
+#set-name,
+#slot-choice {
+  min-width: 0;
+  padding: 8px 10px;
+  background: #101011;
+  border: 1px solid #554733;
+  border-radius: 6px;
+  font-size: 0.84rem;
+}
+
+#set-name { flex: 1; }
+#saved-sets { margin-top: 16px; }
+#saved-sets li > span { flex: 1; }
+#slot-editor { width: min(92%, 530px); }
+#slot-text { display: block; width: 100%; max-height: 50vh; }
+#slot-choice { width: 100%; margin-block: 7px; }
+
+@media (max-width: 950px) {
+  .gear-page { grid-template-columns: minmax(0, 1fr); max-width: 740px; }
+}
+
+@media (min-width: 951px) and (min-height: 810px) {
+  .gear-panel { position: sticky; top: 16px; }
+}
+
+@media (max-width: 530px) {
+  .gear-page { width: 96%; }
+  .gear-page .panel { padding: 10px; }
+  .gear-board { aspect-ratio: 1.06; padding: 5px; gap: 3px; }
+  .gear-board .slot-caption { display: none; }
+  .weapon-set { font-size: 0.8rem; }
+  .gear-slot { padding: 2px; }
+  .slot-alert { top: 0; right: 0; padding: 1px; }
+  .slot-alert svg { width: 12px; height: 12px; }
+  .gear-page h2 { font-size: 1.15rem; gap: 6px; }
+  .gear-page .panel-title { margin-bottom: 10px; }
+}

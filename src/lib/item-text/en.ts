@@ -59,6 +59,7 @@ export const english: ItemText = {
     'weapon range': 'weaponRange',
     sockets: 'sockets',
     'charm slots': 'charmSlots',
+    'charm slot': 'charmSlots',
     charges: 'charges',
     'charges per use': 'chargesPerUse',
     duration: 'duration',
@@ -78,6 +79,9 @@ export const english: ItemText = {
     intelligence: 'intelligence'
   },
   modifiers: {
+    'to all attributes': 'allAttributes',
+    'to armour': 'armour',
+    'to evasion rating': 'evasion',
     'to maximum life': 'life',
     'to maximum mana': 'mana',
     'to maximum energy shield': 'energyShield',
@@ -99,6 +103,8 @@ export const english: ItemText = {
   recoveryResources: { life: 'lifeRecovered', mana: 'manaRecovered' },
   currentCharges: /^Currently has (\d+) Charges?$/i,
   chargeUse: /^Consumes (\d+) of (\d+) Charges? on use$/i,
+  charmSlots: /^Has (\d+) Charm Slots?$/i,
+  extraCharmSlots: /^\+(\d+) to Charm Slots?$/i,
   reducedStats: {
     recoveryRate: /^([\d.]+)% reduced recovery rate$/i,
     chargesPerUse: /^([\d.]+)% reduced charges per use$/i

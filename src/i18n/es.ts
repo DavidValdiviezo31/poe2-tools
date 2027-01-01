@@ -1,6 +1,8 @@
 import type { en } from './en'
+import { gearEs } from './gear.ts'
 
 export const es: typeof en = {
+  ...gearEs,
   language: 'Español',
   languageLabel: 'Idioma',
   tools: 'Herramientas',

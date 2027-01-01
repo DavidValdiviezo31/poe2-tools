@@ -21,6 +21,8 @@ export interface ItemText {
   recoveryResources: Record<string, string>
   currentCharges: RegExp
   chargeUse: RegExp
+  charmSlots: RegExp
+  extraCharmSlots: RegExp
   reducedStats: Record<string, RegExp>
   increasedStats: Record<string, RegExp>
   augmented: RegExp

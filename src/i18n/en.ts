@@ -1,4 +1,7 @@
+import { gearEn } from './gear.ts'
+
 export const en = {
+  ...gearEn,
   language: 'English',
   languageLabel: 'Language',
   tools: 'Tools',

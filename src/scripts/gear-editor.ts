@@ -1,0 +1,110 @@
+import { accepts, maxItemLength, slots, type Slot, type Gear } from '../lib/gear'
+import { readItem, type Item } from '../lib/item'
+import type { Messages } from '../i18n'
+
+const dialog = document.querySelector<HTMLDialogElement>('#slot-editor')!
+const heading = document.querySelector('#slot-heading')!
+const select = document.querySelector<HTMLSelectElement>('#slot-choice')!
+const choice = document.querySelector<HTMLElement>('#choose-slot')!
+const current = document.querySelector('#slot-current')!
+const input = document.querySelector<HTMLTextAreaElement>('#slot-text')!
+const error = document.querySelector('#slot-error')!
+const paste = document.querySelector<HTMLButtonElement>('#slot-paste')!
+const remove = document.querySelector<HTMLButtonElement>('#unequip')!
+const label = document.querySelector<HTMLElement>('#equip-label')!
+
+export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) => void, translations: () => Messages) {
+  let slot: Slot
+  let revision = 0
+  let transfer = false
+
+  function refresh () {
+    const ui = translations()
+    const existing = gear().items[slot]
+    heading.textContent = transfer ? ui.gearEquip : ui.gearSlots[slot]
+    current.textContent = existing ? existing.name || existing.className : ''
+    remove.hidden = !existing || transfer
+    label.dataset.i18n = existing ? 'gearReplace' : 'gearEquip'
+    label.textContent = existing ? ui.gearReplace : ui.gearEquip
+    error.textContent = ''
+  }
+
+  function open (target: Slot, incoming?: Item) {
+    transfer = !!incoming
+    slot = target
+    choice.hidden = !transfer
+    select.replaceChildren()
+    if (incoming) {
+      for (const key of slots.filter(key => accepts(key, incoming))) {
+        select.add(new Option(translations().gearSlots[key], key))
+      }
+      select.value = target
+    }
+    input.value = incoming?.data ?? gear().items[slot]?.data ?? ''
+    refresh()
+    dialog.showModal()
+    if (transfer) select.focus()
+    else {
+      input.focus()
+      input.select()
+    }
+  }
+
+  select.addEventListener('change', () => {
+    slot = select.value as Slot
+    refresh()
+  })
+  dialog.addEventListener('close', () => { revision++ })
+  input.addEventListener('input', () => {
+    revision++
+    error.textContent = ''
+  })
+  paste.addEventListener('click', async () => {
+    const requested = revision
+    paste.disabled = true
+    try {
+      const data = await navigator.clipboard.readText()
+      if (revision !== requested || !dialog.open) return
+      if (!data.trim()) error.textContent = translations().clipboardEmpty
+      else {
+        input.value = data
+        error.textContent = ''
+        input.focus()
+      }
+    } catch {
+      if (revision === requested && dialog.open) error.textContent = translations().clipboardDenied
+    } finally {
+      paste.disabled = false
+    }
+  })
+  input.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey) && !event.isComposing) {
+      event.preventDefault()
+      input.form!.requestSubmit()
+    }
+  })
+  input.form!.addEventListener('submit', event => {
+    event.preventDefault()
+    const ui = translations()
+    try {
+      if (input.value.length > maxItemLength) {
+        error.textContent = ui.invalidItem
+        return
+      }
+      const item = readItem(input.value, ui)
+      if (!accepts(slot, item)) {
+        error.textContent = ui.gearWrongSlot
+        return
+      }
+      update(slot, item)
+      dialog.close()
+    } catch (reason) {
+      error.textContent = reason instanceof Error ? reason.message : ui.invalidItem
+    }
+  })
+  remove.addEventListener('click', () => {
+    update(slot)
+    dialog.close()
+  })
+  return open
+}

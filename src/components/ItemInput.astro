@@ -1,9 +1,9 @@
 ---
-import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search, Pencil } from '@lucide/astro'
+import { ClipboardPaste, RotateCcw, Swords, FlaskConical, Search, Pencil, ArrowRight } from '@lucide/astro'
 import ItemIdentity from './ItemIdentity.astro'
 import ResultSkeleton from './ResultSkeleton.astro'
 import { en } from '../i18n/en'
-import type { Tool } from '../lib/routes'
+import { tools, type Tool } from '../lib/routes'
 
 interface Props {
   tool: Tool
@@ -96,6 +96,10 @@ const error = items ? `error-${side}` : 'error'
   {items && (
     <div class='item-preview' hidden>
       <ItemIdentity />
+      <button type='button' class='quiet gear-transfer' data-send-gear={tools.sets.href} hidden>
+        <span data-i18n='gearSend'>{en.gearSend}</span><ArrowRight size={15} />
+      </button>
+      <p role='alert' class='text-sm text-red-300 empty:hidden'></p>
       <ResultSkeleton />
     </div>
   )}

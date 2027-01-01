@@ -80,6 +80,8 @@ export function readProperty (raw: string, text: ItemText): ItemField | undefine
   const line = raw.replace(text.augmented, '').trim()
   const recovery = readRecovery(raw, normalizeNumberText(line, text), text)
   if (recovery) return recovery
+  const slots = statText(raw, text).replace(/\s*\((?:implicit|implícit[oa])\)$/iu, '').match(text.charmSlots)
+  if (slots) return { raw, id: 'charmSlots', value: Number(slots[1]) }
   const speed = line.match(text.speed)
   if (speed) {
     const value = normalizeNumberText(speed[1], text)
@@ -111,6 +113,8 @@ export function readModifier (raw: string, text: ItemText): ItemField {
   const line = statText(raw, text)
     .replace(/\s*\((?:implicit|implícit[oa]|global|local)\)$/iu, '').trim().toLowerCase()
   const added = line.match(text.addedDamage)
+  const extra = line.match(text.extraCharmSlots)
+  if (extra) return { ...field, id: 'extraCharmSlots', value: Number(extra[1]) }
   if (added) {
     const type = text.elementNames[added[3].toLowerCase()]
     const min = Number(added[1])

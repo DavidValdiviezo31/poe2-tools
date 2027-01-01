@@ -1,0 +1,130 @@
+---
+import { Swords, Shield, Crown, Shirt, Hand, Footprints, Gem, Circle, Grip, FlaskConical, Sparkles, FolderOpen, X, ClipboardPaste, Trash, Plus, TriangleAlert } from '@lucide/astro'
+import Layout from '../../layouts/Layout.astro'
+import { en } from '../../i18n/en'
+import { statLabels } from '../../i18n/stats'
+import { slots, profileKeys, weaponSet } from '../../lib/gear'
+import '../../styles/gear.css'
+
+const icons = {
+  main1: Swords,
+  off1: Shield,
+  main2: Swords,
+  off2: Shield,
+  helmet: Crown,
+  body: Shirt,
+  gloves: Hand,
+  boots: Footprints,
+  amulet: Gem,
+  ring1: Circle,
+  ring2: Circle,
+  belt: Grip,
+  lifeFlask: FlaskConical,
+  manaFlask: FlaskConical,
+  charm1: Sparkles,
+  charm2: Sparkles,
+  charm3: Sparkles
+}
+---
+
+<Layout tool='sets'>
+  <div class='wrap gear-page'>
+    <section class='panel gear-panel' aria-labelledby='gear-title'>
+      <div class='panel-title'>
+        <h2 id='gear-title'><Shield /> <span data-i18n='gearBoard'>{en.gearBoard}</span></h2>
+        <button id='library-button' class='quiet'><FolderOpen size={17} /><span data-i18n='gearSaved'>{en.gearSaved}</span></button>
+      </div>
+      <div class='gear-board'>
+        {([1, 2] as const).map(set => (
+          <button class='weapon-set' data-set={set} aria-pressed={set === 1}>
+            <span class='sr-only' data-i18n='gearWeapons'>{en.gearWeapons}</span>
+            {set === 1 ? 'I' : 'II'}
+          </button>
+        ))}
+        {slots.map(slot => {
+          const Icon = icons[slot]
+          return (
+            <button class='gear-slot' data-slot={slot} data-pair={weaponSet(slot)} aria-label={en.gearSlots[slot]}>
+              <Icon class='slot-icon' aria-hidden='true' />
+              <img alt='' referrerpolicy='no-referrer' hidden />
+              <span class='slot-caption'>{en.gearSlots[slot]}</span>
+              <span class='slot-alert' hidden><TriangleAlert size={16} /></span>
+            </button>
+          )
+        })}
+      </div>
+      <div class='gear-footer'>
+        <span class='capacity'><span data-i18n='charmCapacity'>{en.charmCapacity}</span> <strong id='capacity'>0/3</strong></span>
+        <button id='example-set' class='quiet'><Sparkles size={16} /><span data-i18n='gearExample'>{en.gearExample}</span></button>
+        <button id='clear-set' class='quiet' hidden><Trash size={16} /><span data-i18n='gearReset'>{en.gearReset}</span></button>
+      </div>
+      <p id='gear-notice' role='status' class='text-sm text-gold empty:hidden'></p>
+      <ul id='conflicts' aria-live='polite'></ul>
+    </section>
+    <section class='panel gear-stats' aria-labelledby='stats-title'>
+      <div class='panel-title'>
+        <h2 id='stats-title'><Sparkles /><span data-i18n='gearTotals'>{en.gearTotals}</span></h2>
+        <span id='active-pair' class='pair-label'>I</span>
+      </div>
+      <p id='gear-empty' class='text-sm text-ash' data-i18n='gearEmpty'>{en.gearEmpty}</p>
+      <div id='gear-report' aria-live='polite'></div>
+      <details class='gear-profile'>
+        <summary data-i18n='gearProfile'>{en.gearProfile}</summary>
+        {(['gearBase', 'gearTargets'] as const).map((key, index) => (
+          <fieldset>
+            <legend data-i18n={key}>{en[key]}</legend>
+            {profileKeys.slice(index * 4, index * 4 + 4).map(id => (
+              <label>
+                <span data-stat-label={id}>{statLabels.en[id]}</span>
+                <input type='number' min='0' max='99999' step='1' placeholder='—' data-profile={id} />
+              </label>
+            ))}
+          </fieldset>
+        ))}
+        <p role='alert' id='profile-error' class='text-sm text-red-300' hidden data-i18n='gearProfileError'>{en.gearProfileError}</p>
+      </details>
+    </section>
+  </div>
+  <dialog id='slot-editor' aria-labelledby='slot-heading'>
+    <form id='equip-form'>
+      <div class='panel-title'>
+        <h2 id='slot-heading'></h2>
+        <button type='button' class='quiet' data-close data-i18n-label='close' aria-label={en.close}><X size={19} /></button>
+      </div>
+      <label id='choose-slot' hidden>
+        <span data-i18n='gearSlot'>{en.gearSlot}</span>
+        <select id='slot-choice'></select>
+      </label>
+      <p id='slot-current' class='text-sm text-gold wrap-anywhere'></p>
+      <div class='flex items-center justify-between gap-3 my-3'>
+        <label for='slot-text' class='text-sm text-ash' data-i18n='itemStats'>{en.itemStats}</label>
+        <button type='button' class='quiet' id='slot-paste'><ClipboardPaste size={16} /><span data-i18n='paste'>{en.paste}</span></button>
+      </div>
+      <textarea id='slot-text' rows='8' spellcheck='false' autocomplete='off' data-i18n-placeholder='itemPlaceholder' placeholder={en.itemPlaceholder}></textarea>
+      <p role='alert' id='slot-error' class='text-sm text-red-300 mt-2 empty:hidden'></p>
+      <div class='flex flex-wrap gap-3 mt-4'>
+        <button type='submit' class='primary flex-1'><Plus size={17} /><span id='equip-label' data-i18n='gearEquip'>{en.gearEquip}</span></button>
+        <button type='button' id='unequip' class='secondary'><Trash size={16} /><span data-i18n='gearRemove'>{en.gearRemove}</span></button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id='library' aria-labelledby='library-title'>
+    <div class='panel-title'>
+      <h2 id='library-title' data-i18n='gearSaved'>{en.gearSaved}</h2>
+      <button type='button' class='quiet' data-close data-i18n-label='close' aria-label={en.close}><X size={19} /></button>
+    </div>
+    <form id='save-set' class='flex gap-2'>
+      <input id='set-name' required maxlength='48' data-i18n-placeholder='gearName' placeholder={en.gearName} aria-label={en.gearName} data-i18n-label='gearName' />
+      <button class='primary' data-i18n='gearSave'>{en.gearSave}</button>
+    </form>
+    <ul id='saved-sets'></ul>
+    <div class='flex gap-3 mt-5'>
+      <button id='export-set' class='secondary flex-1' data-i18n='gearExport'>{en.gearExport}</button>
+      <button id='import-set' class='secondary flex-1' data-i18n='gearImport'>{en.gearImport}</button>
+      <input type='file' id='set-file' accept='.json,application/json' hidden />
+    </div>
+    <p id='library-notice' role='status' class='text-sm text-gold mt-3 empty:hidden'></p>
+  </dialog>
+</Layout>
+
+<script src='../../scripts/gear.ts'></script>

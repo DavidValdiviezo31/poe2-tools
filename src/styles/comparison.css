@@ -41,6 +41,13 @@
 
 .item-preview:not([hidden]) {
   display: flex;
+  flex-direction: column;
+}
+
+.gear-transfer {
+  align-self: flex-end;
+  margin-top: 7px;
+  color: var(--color-gold);
 }
 
 .comparison-tools,

@@ -71,6 +71,7 @@ export const spanish: ItemText = {
     'alcance de arma': 'weaponRange',
     engarces: 'sockets',
     'ranuras de viales': 'charmSlots',
+    'espacios para viales': 'charmSlots',
     cargas: 'charges',
     'cargas por uso': 'chargesPerUse',
     duración: 'duration',
@@ -90,6 +91,9 @@ export const spanish: ItemText = {
     inteligencia: 'intelligence'
   },
   modifiers: {
+    'a todos los atributos': 'allAttributes',
+    'a la armadura': 'armour',
+    'a la evasión': 'evasion',
     'a la vida máxima': 'life',
     'al maná máximo': 'mana',
     'al escudo de energía máximo': 'energyShield',
@@ -111,6 +115,8 @@ export const spanish: ItemText = {
   recoveryResources: { vida: 'lifeRecovered', maná: 'manaRecovered', mana: 'manaRecovered' },
   currentCharges: /^Actualmente tiene (\d+) cargas?$/i,
   chargeUse: /^Consume (\d+) de (\d+) cargas? (?:cuando lo usas|al usarlo)$/i,
+  charmSlots: /^Tiene (\d+) (?:espacios?|ranuras?) (?:para|de) viales?$/i,
+  extraCharmSlots: /^\+(\d+) a (?:los espacios|las ranuras) (?:para|de) viales?$/i,
   reducedStats: {
     recoveryRate: /^velocidad de recuperación reducida un ([\d.]+)%$/i,
     chargesPerUse: /^cargas reducidas un ([\d.]+)% por cada uso$/i
