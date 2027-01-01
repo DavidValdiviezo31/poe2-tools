@@ -51,7 +51,8 @@ function compareSources (first: GearValue, second: GearValue, maximum: boolean) 
   return slots.filter(slot => left.has(slot) || right.has(slot)).map(slot => {
     const a = left.get(slot)
     const b = right.get(slot)
-    return { slot, a, b, different: a !== b }
+    const different = a === undefined || b === undefined || Number((b - a).toFixed(6)) !== 0
+    return { slot, a, b, different }
   })
 }
 
@@ -72,6 +73,7 @@ export function compareGear (a: Gear, b: Gear, ui: Messages = messages.en, resul
       : undefined
     const sources = compareSources(first, second, group === 'requirements')
     const different = (delta !== 0 && first.value !== second.value) || first.error !== second.error ||
+      (first.weaponSlot !== undefined) !== (second.weaponSlot !== undefined) ||
       first.check?.available !== second.check?.available || first.check?.target !== second.check?.target ||
       sources.some(source => source.different)
     rows.push({ group, id, a: first, b: second, delta, different, sources })
@@ -123,5 +125,6 @@ export function compareGear (a: Gear, b: Gear, ui: Messages = messages.en, resul
     const different = fields.some(field => field.different)
     return [{ slot, hand, fields, different, triggered: isTriggered(slot) } as const]
   })
-  return { rows, pieces, effects, conflicts: { A: left.conflicts, B: right.conflicts } }
+  const incomplete = rows.some(row => row.a.error || row.b.error)
+  return { rows, pieces, effects, incomplete, conflicts: { A: left.conflicts, B: right.conflicts } }
 }

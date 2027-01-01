@@ -36,6 +36,10 @@ const artwork = new WeakMap<HTMLImageElement, Item>()
 
 function showArt (img: HTMLImageElement, item?: Item) {
   if (artwork.get(img) === item) return
+  if (item && artwork.get(img)?.data === item.data && !img.hidden) {
+    artwork.set(img, item)
+    return
+  }
   img.hidden = true
   img.removeAttribute('src')
   if (!item) {
@@ -182,11 +186,14 @@ document.querySelector('#gear-differences')!.addEventListener('click', event => 
   const button = (event.target as Element).closest<HTMLButtonElement>('[data-edit-side]')
   if (!button) return
   const target = button.dataset.editSide as GearSide
+  const previous = side
   if (target !== side) selectSide(target)
   const slot = button.dataset.editSlot as Slot
+  const original = gear.items[slot]
   const dialog = document.querySelector<HTMLDialogElement>('#slot-editor')!
   const top = button.getBoundingClientRect().top
   dialog.addEventListener('close', () => {
+    if (previous !== target && gear.items[slot] === original) selectSide(previous)
     const edited = document.querySelector<HTMLElement>(`[data-edit-side="${target}"][data-edit-slot="${slot}"]`)
     if (edited?.offsetParent) {
       edited.focus({ preventScroll: true })

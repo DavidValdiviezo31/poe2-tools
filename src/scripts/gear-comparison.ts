@@ -21,7 +21,7 @@ function text (value: string, className = '') {
 
 function applyFilter () {
   for (const row of report.querySelectorAll<HTMLElement>('[data-different]')) {
-    row.hidden = filter.checked && row.dataset.different === 'false'
+    row.hidden = filter.checked && row.dataset.different === 'false' && !row.hasAttribute('data-incomplete')
   }
   for (const source of report.querySelectorAll<HTMLElement>('[data-source]')) {
     source.hidden = filter.checked && source.dataset.source === 'false'
@@ -47,13 +47,13 @@ export function renderGearComparison (sets: Record<GearSide, Gear>, language: La
   const ui = messages[language]
   const labels = statLabels[language]
   const hands = { main: ui.gearMain, off: ui.gearOff }
-  const { rows, pieces, effects, conflicts } = compareGear(sets.A, sets.B, ui, results)
+  const { rows, pieces, effects, conflicts, incomplete } = compareGear(sets.A, sets.B, ui, results)
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 6 })
   const signed = new Intl.NumberFormat(language, { signDisplay: 'exceptZero', maximumFractionDigits: 6 })
   const expanded = new Set([...report.querySelectorAll<HTMLDetailsElement>('details[open]')].map(row => row.dataset.key))
   const content = document.createDocumentFragment()
   const changed = [...rows, ...pieces, ...effects].some(row => row.different)
-  status.textContent = changed ? ui.gearDelta : ui.noChanges
+  status.textContent = incomplete ? ui.gearIncomplete : changed ? ui.gearDelta : ui.noChanges
   const headings = document.createElement('div')
   headings.className = 'gear-columns gear-headings'
   headings.append(text(ui.stat))
@@ -185,6 +185,7 @@ export function renderGearComparison (sets: Record<GearSide, Gear>, language: La
     const detail = document.createElement(expandable ? 'details' : 'div')
     detail.dataset.key = `${group}-${id}`
     detail.dataset.different = String(different)
+    detail.toggleAttribute('data-incomplete', !!(a.error || b.error))
     if (!(detail instanceof HTMLDetailsElement)) {
       detail.append(line)
       return detail

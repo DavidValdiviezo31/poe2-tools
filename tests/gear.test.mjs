@@ -234,6 +234,21 @@ test('charm capacity reports its sources even when the cap hides the difference'
   assert.equal(slots.sources.find(source => source.slot === 'body').b, 2)
 })
 
+test('missing weapon data stays distinct from a missing hand and never implies equal DPS', () => {
+  const a = emptyGear()
+  a.items.main1 = item('Daggers', 'Physical Damage: 10-20')
+  const b = structuredClone(a)
+  const same = compareGear(a, b)
+  assert.equal(same.incomplete, true)
+  assert.equal(same.rows[0].delta, undefined)
+  assert.equal(same.rows[0].different, false)
+  delete b.items.main1
+  b.items.ring1 = item('Rings', '+20 to maximum Life')
+  const missing = compareGear(a, b)
+  assert.equal(missing.rows[0].different, true)
+  assert.equal(missing.rows[0].delta, undefined)
+})
+
 test('versioned exports reconstruct both pairs, inputs and raw text and reject invalid files', () => {
   const gear = exampleGear()
   gear.name = 'Build A'

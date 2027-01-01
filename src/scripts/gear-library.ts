@@ -57,6 +57,14 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
     }
   }
 
+  function stillSaved (title: string, data: string) {
+    if (!read()) return false
+    if (saved.get(title) === data) return true
+    notice.textContent = translations().gearChanged
+    render()
+    return false
+  }
+
   function render () {
     const ui = translations()
     list.replaceChildren()
@@ -73,6 +81,7 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
         load.textContent = `${ui.gearLoad} ${side}`
         load.setAttribute('aria-label', `${load.textContent} · ${title}`)
         load.addEventListener('click', () => {
+          if (!stillSaved(title, data)) return
           try {
             const gear = decodeGear(data)
             gear.name = title
@@ -87,12 +96,7 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
       remove.className = 'quiet'
       remove.textContent = ui.gearDelete
       remove.addEventListener('click', () => {
-        if (!confirm(ui.gearDeleteConfirm) || !read()) return
-        if (saved.get(title) !== data) {
-          notice.textContent = ui.gearChanged
-          render()
-          return
-        }
+        if (!confirm(ui.gearDeleteConfirm) || !stillSaved(title, data)) return
         const next = new Map(saved)
         next.delete(title)
         if (write(next)) {
