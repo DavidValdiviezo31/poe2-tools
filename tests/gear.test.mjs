@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { accepts, checkProfile, emptyGear, simulateGear, slots } from '../src/lib/gear.ts'
 import { decodeGear, encodeGear } from '../src/lib/gear-file.ts'
 import { exampleGear } from '../src/lib/gear-example.ts'
+import { compareGear } from '../src/lib/gear-comparison.ts'
 import { readItem } from '../src/lib/item.ts'
 
 const item = (category, stats) => readItem(`Item Class: ${category}\n--------\n${stats}`)
@@ -133,8 +134,60 @@ test('weapon restrictions and spirit apply independently to each pair', () => {
   assert.equal(simulateGear(gear).weapons.length, 1)
 })
 
+test('cloned sets start equal and changes in B leave the original equipment and profile intact', () => {
+  const a = exampleGear()
+  a.profile = { level: 45, fireResistance: 75 }
+  const b = structuredClone(a)
+  const same = compareGear(a, b)
+  assert.ok(same.rows.every(row => !row.different && row.delta === 0))
+  assert.ok([...same.effects, ...same.pieces].every(row => !row.different))
+  b.items.ring1 = item('Rings', '+90 to maximum Life')
+  b.items.boots = readItem('Clase de objeto: Botas\n+25 a la vida máxima')
+  b.profile.fireResistance = 80
+  const result = compareGear(a, b)
+  const life = result.rows.find(row => row.id === 'life')
+  assert.equal(life.delta, 15)
+  assert.deepEqual(life.a.parts.filter(part => part.slot === 'ring1' || part.slot === 'boots').map(part => part.value), [40, 60])
+  assert.deepEqual(life.b.parts.filter(part => part.slot === 'ring1' || part.slot === 'boots').map(part => part.value), [25, 90])
+  assert.equal(a.profile.fireResistance, 75)
+  assert.deepEqual(result.pieces.filter(piece => piece.different).map(piece => piece.slot), ['boots', 'ring1'])
+  const fire = result.rows.find(row => row.id === 'fireResistance')
+  assert.equal(fire.delta, -28)
+  assert.equal(fire.a.check.target, 75)
+  assert.equal(fire.b.check.target, 80)
+})
+
+test('set comparison matches active hands across pairs and excludes conflicting gear', () => {
+  const a = exampleGear()
+  const b = structuredClone(a)
+  b.active = 2
+  b.items.off2 = weapon('One Hand Maces')
+  b.items.belt = item('Belts', 'Has 1 Charm Slot')
+  b.items.charm2 = item('Charms', '+20% to Cold Resistance')
+  const result = compareGear(a, b)
+  const main = result.rows.find(row => row.id === 'main')
+  assert.equal(main.a.weaponSlot, 'main1')
+  assert.equal(main.b.weaponSlot, 'main2')
+  assert.equal(main.delta, 86.9)
+  const off = result.rows.find(row => row.id === 'off')
+  assert.equal(off.a.value, undefined)
+  assert.equal(off.b.value, 30)
+  assert.equal(off.delta, undefined)
+  assert.equal(result.rows.find(row => row.id === 'charmSlots').delta, -1)
+  assert.equal(result.rows.find(row => row.id === 'coldResistance').delta, 0)
+  assert.equal(result.conflicts.B.charm2, 'noCharmSlot')
+  assert.equal(result.rows.find(row => row.id === 'level').b.value, undefined)
+  b.items.main2 = item('Bows', 'Physical Damage: 15-30')
+  const invalid = compareGear(a, b)
+  assert.equal(invalid.conflicts.B.off2, 'twoHands')
+  assert.equal(invalid.rows.find(row => row.id === 'main').delta, undefined)
+  assert.ok(invalid.rows.find(row => row.id === 'main').b.error)
+  assert.equal(invalid.rows.some(row => row.id === 'off'), false)
+})
+
 test('versioned exports reconstruct both pairs, inputs and raw text and reject invalid files', () => {
   const gear = exampleGear()
+  gear.name = 'Build A'
   gear.profile = { level: 50, fireResistance: 75 }
   gear.active = 2
   const json = encodeGear(gear)

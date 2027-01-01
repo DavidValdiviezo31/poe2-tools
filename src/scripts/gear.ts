@@ -1,4 +1,4 @@
-import { accepts, emptyGear, slots, simulateGear, transferKey, weaponSet, type Gear, type Slot, type WeaponSet } from '../lib/gear'
+import { accepts, emptyGear, gearSides, hasContent, hasItems, slots, simulateGear, transferKey, weaponSet, type Gear, type GearSide, type Slot, type WeaponSet } from '../lib/gear'
 import { readItem, type Item } from '../lib/item'
 import { exampleGear } from '../lib/gear-example'
 import { messages, type Language } from '../i18n'
@@ -8,9 +8,12 @@ import { bindEditor } from './gear-editor'
 import { bindLibrary, persistGear, restoreGear } from './gear-library'
 import { renderReport } from './gear-report'
 import { bindGearTooltip } from './gear-tooltip'
+import { renderGearComparison } from './gear-comparison'
 
-let gear = restoreGear() ?? emptyGear()
-let result: ReturnType<typeof simulateGear>
+const sets = { A: restoreGear('A') ?? emptyGear(), B: restoreGear('B') ?? emptyGear() }
+let side: GearSide = 'A'
+let gear = sets.A
+let results: Record<GearSide, ReturnType<typeof simulateGear>>
 let language: Language = 'en'
 const ui = () => messages[language]
 const notice = document.querySelector('#gear-notice')!
@@ -20,6 +23,8 @@ const profileError = document.querySelector<HTMLElement>('#profile-error')!
 const inputs = document.querySelectorAll<HTMLInputElement>('[data-profile]')
 const pairs = document.querySelectorAll<HTMLButtonElement>('[data-set]')
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-slot]')
+const sideButtons = document.querySelectorAll<HTMLButtonElement>('[data-gear-side]')
+const copy = document.querySelector<HTMLButtonElement>('#copy-gear')!
 const hideTooltip = bindGearTooltip(buttons, () => gear, () => language)
 const artwork = new WeakMap<HTMLImageElement, Item>()
 
@@ -44,14 +49,24 @@ function showArt (img: HTMLImageElement, item?: Item) {
 }
 
 function refreshReport () {
-  reset.hidden = !Object.keys(gear.items).length && !Object.keys(gear.profile).length
-  renderReport(gear, result, language, open)
+  reset.hidden = !hasContent(gear)
+  renderReport(gear, results[side], language, open)
+  renderGearComparison(sets, language, results)
 }
 
 function render () {
-  result = simulateGear(gear, ui())
+  const result = results[side]
   refreshReport()
   hideTooltip()
+  copy.disabled = !hasItems(sets.A)
+  for (const button of sideButtons) {
+    const key = button.dataset.gearSide as GearSide
+    const current = sets[key]
+    button.setAttribute('aria-pressed', String(key === side))
+    const label = current.name || (hasItems(current) ? `${Object.keys(current.items).length} / ${slots.length}` : ui().gearEmptySlot)
+    button.querySelector('.gear-side-name')!.textContent = label
+  }
+  for (const id of ['editing-side', 'clear-side', 'back-side']) document.getElementById(id)!.textContent = side
   for (const button of pairs) {
     const pressed = String(Number(button.dataset.set) === gear.active)
     if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed)
@@ -79,11 +94,11 @@ function render () {
     if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
     showArt(button.querySelector('img')!, item)
   }
-  example.hidden = !!Object.keys(gear.items).length
+  example.hidden = hasItems(gear)
 }
 
 function save () {
-  notice.textContent = persistGear(gear) ? '' : ui().gearStorage
+  notice.textContent = persistGear(side, gear) ? '' : ui().gearStorage
 }
 
 function syncProfile () {
@@ -95,22 +110,53 @@ function syncProfile () {
   profileError.hidden = true
 }
 
-function replace (next: Gear) {
-  if ((Object.keys(gear.items).length || Object.keys(gear.profile).length) && !confirm(ui().gearConfirm)) return false
-  gear = next
+function selectSide (target: GearSide) {
+  side = target
+  gear = sets[side]
   syncProfile()
-  save()
   render()
+}
+
+function replace (next: Gear, target: GearSide = side, prompt = ui().gearConfirm) {
+  if (hasContent(sets[target]) && !confirm(`${ui().gearSet} ${target} · ${prompt}`)) return false
+  sets[target] = next
+  results[target] = simulateGear(next, ui())
+  selectSide(target)
+  save()
   return true
 }
 
 const open = bindEditor(() => gear, (slot, item) => {
   if (item) gear.items[slot] = item
   else delete gear.items[slot]
+  results[side] = simulateGear(gear, ui())
   save()
   render()
 }, ui)
-bindLibrary(() => gear, replace, ui)
+bindLibrary(() => gear, () => side, replace, ui)
+
+for (const button of sideButtons) {
+  button.addEventListener('click', () => {
+    const target = button.dataset.gearSide as GearSide
+    if (side !== target) selectSide(target)
+  })
+}
+copy.addEventListener('click', () => {
+  if (!hasItems(sets.A)) return
+  const next = structuredClone(sets.A)
+  delete next.name
+  replace(next, 'B', ui().gearCopyConfirm)
+})
+document.querySelector('#compare-gear')!.addEventListener('click', () => {
+  const target = document.querySelector<HTMLElement>('#gear-comparison')!
+  target.focus({ preventScroll: true })
+  target.scrollIntoView({ block: 'start' })
+})
+document.querySelector('#back-to-gear')!.addEventListener('click', () => {
+  const target = document.querySelector<HTMLButtonElement>(`[data-gear-side="${side}"]`)!
+  target.focus({ preventScroll: true })
+  target.scrollIntoView({ block: 'start' })
+})
 
 for (const button of buttons) {
   const slot = button.dataset.slot as Slot
@@ -127,6 +173,7 @@ for (const button of pairs) {
     const next = Number(button.dataset.set) as WeaponSet
     if (next === gear.active) return
     gear.active = next
+    results[side] = simulateGear(gear, ui())
     save()
     render()
   })
@@ -158,6 +205,7 @@ initializeLanguage(next => {
   for (const label of document.querySelectorAll<HTMLElement>('[data-stat-label]')) {
     label.textContent = statLabels[language][label.dataset.statLabel!]
   }
+  results = { A: simulateGear(sets.A, ui()), B: simulateGear(sets.B, ui()) }
   render()
 })
 syncProfile()
@@ -187,8 +235,10 @@ function receiveItem () {
 receiveItem()
 window.addEventListener('pageshow', event => {
   if (!event.persisted) return
-  gear = restoreGear() ?? gear
-  syncProfile()
-  render()
+  for (const key of gearSides) {
+    sets[key] = restoreGear(key) ?? sets[key]
+    results[key] = simulateGear(sets[key], ui())
+  }
+  selectSide(side)
   receiveItem()
 })

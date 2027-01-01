@@ -2,11 +2,16 @@
 
 [English](README.md) · **Español**
 
-PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulador de equipo. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
+PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulador de equipo con comparación de sets. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.4.0 · 2027-01-01 · Comparación de sets
+
+- Copia A en B o carga dos sets guardados. Cada set conserva sus armas, la pareja activa y los datos del personaje.
+- Compara aportes, DPS por mano, requisitos, capacidad de viales, efectos y equipo por ranura. Despliega una estadística para ver sus fuentes.
 
 ### 0.3.4 · 2027-01-01 · Revisión del simulador de equipo
 
@@ -130,7 +135,7 @@ El [catálogo de objetos de PoE2DB](https://poe2db.tw/es/Items) proporciona los 
 
 El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluidos requisitos en una línea y modificadores con intervalos de tirada. Los campos desconocidos conservan su texto para que se puedan mostrar y comparar.
 
-## Simulador de equipo
+## Simulador de equipo y comparación de sets
 
 Abre [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) y selecciona una ranura. Pega un objeto y pulsa **Equipar** o Ctrl+Enter. También puedes pegar sobre una ranura enfocada para abrir el editor o usar **Abrir en Sets** desde Objetos y elegir el destino. **Set de ejemplo** rellena un tablero vacío.
 
@@ -138,7 +143,9 @@ Pulsa I o II sobre cualquiera de las manos para cambiar de pareja. Las ranuras g
 
 **Datos del personaje** comprueba el nivel y los atributos base frente a los requisitos más altos del equipo. Los objetivos de resistencia se calculan sobre los aportes del equipo. Los modificadores locales y los efectos de activación aparecen por separado. El simulador calcula el DPS de cada mano.
 
-El equipo actual se guarda en el navegador. **Sets guardados** permite crear copias con nombre, cargarlas, eliminarlas e importar o exportar archivos JSON. El formato de `src/lib/gear-file.ts` conserva el texto de cada objeto, la pareja activa y los datos del personaje. El simulador de `src/lib/gear.ts` recalcula los resultados a partir del texto original. El [roadmap](ROADMAP.md) documenta opciones para una futura importación de personajes.
+Elige **Set A** o **Set B** para editar un equipo. **Copiar A en B** duplica el equipo y el perfil y selecciona B. En **Sets guardados**, pulsa **Cargar A** o **Cargar B** junto al nombre de cada copia. El navegador conserva los dos borradores de forma independiente. Las acciones de importar, exportar y vaciar se aplican al set seleccionado.
+
+**Comparar sets** muestra B menos A. Las diferencias de resistencias se expresan en puntos porcentuales. Si faltan datos de DPS de un arma, la diferencia aparece con un guion. Despliega una estadística para ver los aportes individuales y usa **Solo cambios** para ocultar las filas coincidentes. El comparador de `src/lib/gear-comparison.ts` utiliza los resultados del simulador de `src/lib/gear.ts`.
 
 ## Cálculo e historial
 
@@ -164,7 +171,7 @@ El componente `src/components/Calculator.astro` contiene los resultados y el his
 
 ## Roadmap
 
-El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen el comparador de sets, la conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal.
+El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen la conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal. La importación de personajes queda pendiente del registro con GGG.
 
 ## GitHub Pages
 

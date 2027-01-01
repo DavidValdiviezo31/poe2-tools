@@ -20,7 +20,7 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 
 **Pestañas** · DPS · Objetos · Sets · Precios · Monedas. En inglés, DPS · Items · Sets · Price Check · Currency. Se mostrarán las herramientas a medida que estén disponibles.
 
-- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/` e `items/`. Se añadirán `sets/`, `prices/` y `currency/` en sus entregas. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, la fila de pestañas se puede desplazar horizontalmente.
+- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/`, `items/` y `sets/`. Se añadirán `prices/` y `currency/` en sus entregas. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, la fila de pestañas se puede desplazar horizontalmente.
 - Compartir la cabecera, el selector de idioma y el diseño. Conservar el borrador de cada herramienta durante la sesión para que cambiar de pestaña no borre el trabajo.
 - Separar el lector general de la validación de armas de `src/lib/dps.ts`. Extraer clase, rareza, nombre, base, propiedades, requisitos y modificadores. Conservar el texto original de cada campo y asignar un identificador común a las propiedades equivalentes en inglés y español.
 - Conservar líneas desconocidas y distinguir un dato ausente de un valor cero. El cálculo de DPS seguirá exigiendo una clase de arma válida, daño y velocidad de ataque.
@@ -51,11 +51,9 @@ Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la compa
 
 **Avance 3.1 · Simulador de equipo (0.3.0)**. Crea un set con dos parejas de armas I y II, equipo compartido, frascos y viales. Cada ranura acepta texto pegado o una pieza enviada desde Objetos. El simulador guarda el equipo actual, permite guardar copias con nombre e importar y exportar JSON.
 
-**Importación de personajes · Investigación**. La opción compatible con GitHub Pages es leer localmente el código de Path of Building 2. En Path of Building, seleccionar el personaje, importar con **Items and Skills** y generar el código de la build. El código contiene XML comprimido. Para incorporarlo a Sets, leer el conjunto de objetos seleccionado, resolver las referencias de cada ranura y mostrar una vista previa de ambos pares de armas y las piezas compartidas. Indicar las piezas que no se puedan interpretar, incluidas las ranuras adicionales. Validar el tamaño, los identificadores y los datos antes de sustituir el set. Conservar el JSON de PoE2 Tools para guardar y recuperar el equipo.
+**Avance 3.2 · Comparación de sets (0.4.0)**. En la pestaña Sets, elige A o B para editar cada equipo. Copia A en B o carga dos sets guardados y consulta la diferencia B − A. Cada set conserva su perfil, sus dos parejas de armas y la pareja activa. Despliega una estadística para ver las aportaciones de cada pieza y usa Solo cambios para filtrar la comparación.
 
-La alternativa directa usa el permiso `account:characters` y los endpoints `GET /character/poe2` y `GET /character/poe2/<nombre>`. El segundo devuelve `character.equipment`. Para una web se requiere registrar la aplicación y gestionar OAuth en un servidor que proteja las credenciales. GGG indica que actualmente no procesa solicitudes nuevas. [API de personajes](https://www.pathofexile.com/developer/docs/reference) · [Registro de aplicaciones](https://www.pathofexile.com/developer/docs) · [OAuth](https://www.pathofexile.com/developer/docs/authorization) · [Importación y exportación de Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ImportTab.lua)
-
-**Avance 3.2 · Comparación de sets**. Duplicar A en B, sustituir piezas o cargar dos sets independientes. Mostrar los cambios por estadística y la contribución de cada pieza.
+**Importación de personajes con OAuth de GGG · Pendiente**. PoE2 Tools todavía no tiene una aplicación registrada y GGG indica que ha suspendido las nuevas solicitudes. Cuando reabra el registro, solicitar el permiso `account:characters` y configurar un servidor HTTPS para la autorización. Mantener la interfaz en GitHub Pages. Consultar `GET /character/poe2` para elegir un personaje y `GET /character/poe2/<nombre>` para leer `character.equipment`. Mostrar una vista previa antes de sustituir A o B. [Registro de aplicaciones](https://www.pathofexile.com/developer/docs) · [OAuth](https://www.pathofexile.com/developer/docs/authorization) · [API de personajes](https://www.pathofexile.com/developer/docs/reference)
 
 | Zona | Ranuras |
 | --- | --- |
@@ -64,7 +62,7 @@ La alternativa directa usa el permiso `account:characters` y los endpoints `GET 
 | Accesorios | Amuleto, anillo izquierdo, anillo derecho y cinturón. |
 | Charms | Ranuras según la capacidad disponible. Mostrar los efectos de activación por separado. |
 
-El simulador muestra **aportes del equipo** y las piezas que contribuyen a cada total. La comparación A/B añadirá la diferencia entre los dos equipos.
+El simulador muestra **aportes del equipo** y las piezas que contribuyen a cada total. La comparación A/B calcula la diferencia entre los dos equipos.
 
 - Validar la compatibilidad de ambas manos, el carcaj con arco y la capacidad de charms. Si una sustitución deja una pieza incompatible, marcarla y excluirla del cálculo hasta resolver el conflicto.
 - Sumar valores compatibles, como vida plana o resistencia al mismo elemento. Mostrar por separado porcentajes, efectos condicionales y propiedades locales. Identificar los valores que requieren información del personaje.

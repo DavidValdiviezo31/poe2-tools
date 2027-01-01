@@ -36,7 +36,7 @@ export const tools = {
     description: 'gearDescription',
     subtitle: 'gearSubtitle',
     heading: ['gearBefore', 'gearHeading', 'gearAfter'],
-    guide: ['gearGuideSlots', 'gearGuideWeapons', 'gearGuideStats', 'gearGuideSave'],
+    guide: ['gearGuideSlots', 'gearGuideWeapons', 'gearGuideStats', 'gearGuideCompare', 'gearGuideSave'],
     details: 'gearGuideDetails'
   }
 } as const

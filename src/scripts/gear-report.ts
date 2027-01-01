@@ -1,5 +1,5 @@
 import type { Gear, Slot, Total, simulateGear } from '../lib/gear'
-import { attributes, checkProfile, isTriggered, resistances } from '../lib/gear'
+import { checkProfile, gearStats, isTriggered, resistances } from '../lib/gear'
 import { messages, type Language } from '../i18n'
 import { statLabels } from '../i18n/stats'
 
@@ -8,7 +8,7 @@ const empty = document.querySelector<HTMLElement>('#gear-empty')!
 const conflicts = document.querySelector('#conflicts')!
 const capacity = document.querySelector('#capacity')!
 const activePair = document.querySelector('#active-pair')!
-const issueKeys = {
+export const issueKeys = {
   needsBow: 'gearNeedsBow',
   twoHands: 'gearTwoHands',
   noDual: 'gearNoDual',
@@ -96,7 +96,7 @@ export function renderReport (gear: Gear, result: ReturnType<typeof simulateGear
     detail(`${requirement ? 'req' : 'stat'}-${id}`, labels[id], format(value, percent), lines, color, status)
   }
 
-  for (const id of ['life', 'mana', 'spirit', 'armour', 'evasion', 'energyShield', ...attributes, ...resistances]) {
+  for (const id of gearStats) {
     const total = totals.get(id)
     if (total) showTotal(total)
     else if (resistances.some(key => key === id) && checks.has(id)) showTotal({ id, value: 0, parts: [] })

@@ -1,8 +1,8 @@
 import { encodeGear, decodeGear } from '../lib/gear-file'
-import type { Gear } from '../lib/gear'
+import { gearSides, type Gear, type GearSide } from '../lib/gear'
 import type { Messages } from '../i18n'
 
-const draftKey = 'poe2_gear'
+const draftKeys = { A: 'poe2_gear', B: 'poe2_gear_b' }
 const libraryKey = 'poe2_saved_sets'
 const library = document.querySelector<HTMLDialogElement>('#library')!
 const list = document.querySelector('#saved-sets')!
@@ -10,25 +10,25 @@ const name = document.querySelector<HTMLInputElement>('#set-name')!
 const notice = document.querySelector('#library-notice')!
 const file = document.querySelector<HTMLInputElement>('#set-file')!
 
-export function restoreGear () {
+export function restoreGear (side: GearSide) {
   try {
-    const value = localStorage.getItem(draftKey)
+    const value = localStorage.getItem(draftKeys[side])
     if (value) return decodeGear(value)
   } catch {
     // The editor can still start with an empty set.
   }
 }
 
-export function persistGear (gear: Gear) {
+export function persistGear (side: GearSide, gear: Gear) {
   try {
-    localStorage.setItem(draftKey, encodeGear(gear))
+    localStorage.setItem(draftKeys[side], encodeGear(gear))
     return true
   } catch {
     return false
   }
 }
 
-export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boolean, translations: () => Messages) {
+export function bindLibrary (current: () => Gear, selected: () => GearSide, replace: (gear: Gear, side: GearSide) => boolean, translations: () => Messages) {
   let saved = new Map<string, string>()
   let revision = 0
 
@@ -65,16 +65,24 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
       const row = document.createElement('li')
       const label = document.createElement('span')
       label.textContent = title
-      const load = document.createElement('button')
-      load.className = 'quiet'
-      load.textContent = ui.gearLoad
-      load.addEventListener('click', () => {
-        try {
-          if (replace(decodeGear(data))) library.close()
-        } catch {
-          notice.textContent = ui.gearInvalid
-        }
-      })
+      row.append(label)
+      for (const side of gearSides) {
+        const load = document.createElement('button')
+        load.className = 'quiet'
+        load.dataset.load = side
+        load.textContent = `${ui.gearLoad} ${side}`
+        load.setAttribute('aria-label', `${load.textContent} · ${title}`)
+        load.addEventListener('click', () => {
+          try {
+            const gear = decodeGear(data)
+            gear.name = title
+            if (replace(gear, side)) library.close()
+          } catch {
+            notice.textContent = ui.gearInvalid
+          }
+        })
+        row.append(load)
+      }
       const remove = document.createElement('button')
       remove.className = 'quiet'
       remove.textContent = ui.gearDelete
@@ -92,13 +100,15 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
           render()
         }
       })
-      row.append(label, load, remove)
+      row.append(remove)
       list.append(row)
     }
   }
 
   document.querySelector('#library-button')!.addEventListener('click', () => {
     revision++
+    document.querySelector('#library-side')!.textContent = selected()
+    name.value = current().name ?? ''
     notice.textContent = ''
     read()
     render()
@@ -113,8 +123,8 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
       return
     }
     if (!read()) return
-    if (saved.has(title) && !confirm(translations().gearSaveConfirm)) return
-    const next = new Map(saved).set(title, encodeGear(current()))
+    if (saved.has(title) && !confirm(`${title} · ${translations().gearSaveConfirm}`)) return
+    const next = new Map(saved).set(title, encodeGear({ ...current(), name: title }))
     if (!write(next)) return
     name.value = ''
     notice.textContent = translations().gearSavedNotice
@@ -136,7 +146,7 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
     try {
       if (source.size > 4000000) throw new Error()
       const gear = decodeGear(await source.text())
-      if (request === revision && library.open && replace(gear)) library.close()
+      if (request === revision && library.open && replace(gear, selected())) library.close()
     } catch {
       if (request === revision && library.open) notice.textContent = translations().gearInvalid
     }

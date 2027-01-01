@@ -2,11 +2,16 @@
 
 **English** · [Español](README.es.md)
 
-PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simulator for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
+PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simulator with set comparison for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Items](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Original calculator](https://marantle.github.io/poe2-item-dps/) · [Original source](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.4.0 · 2027-01-01 · Set comparison
+
+- Copy A to B or load two saved sets. Each set keeps its own weapons, active pair and character settings.
+- Compare gear bonuses, DPS by hand, requirements, charm capacity, effects and equipment by slot. Expand a stat to see its sources.
 
 ### 0.3.4 · 2027-01-01 · Gear simulator review
 
@@ -130,7 +135,7 @@ The [PoE2DB item catalog](https://poe2db.tw/us/Items) supplies base names and ar
 
 The module `src/lib/item-text/fields.ts` parses individual fields, including inline requirements and modifiers with roll ranges. Unrecognized fields retain their text for display and comparison.
 
-## Gear simulator
+## Gear simulator and set comparison
 
 Open [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) and select an equipment slot. Paste an item and choose **Equip** or press Ctrl+Enter. You can also paste on a focused slot to open the editor or use **Open in Sets** in Items and choose a destination. **Example set** fills an empty board.
 
@@ -138,7 +143,9 @@ Select I or II above either hand to switch weapon pairs. The large inner slots s
 
 **Character settings** checks level and base attributes against the highest equipped requirements. Resistance targets are measured against gear contributions. Local modifiers and triggered effects appear separately. The simulator calculates weapon DPS per hand.
 
-The current equipment is stored locally. **Saved sets** supports named copies, loading, deletion and JSON import/export. The versioned format in `src/lib/gear-file.ts` stores the item text, active pair and profile. The simulator in `src/lib/gear.ts` recalculates the results from the original text. The [roadmap](ROADMAP.md) documents options for future character imports.
+Choose **Set A** or **Set B** to edit a loadout. **Copy A to B** duplicates the equipment and profile and selects B. In **Saved sets**, choose **Load A** or **Load B** next to each saved name. The browser keeps both drafts independently. Import, export and clear apply to the selected set.
+
+**Compare sets** shows B minus A. Resistance differences use percentage points. If a weapon lacks DPS data, the comparison displays a dash for the difference. Expand any stat for the individual contributions and use **Only changes** to hide matching rows. The comparison in `src/lib/gear-comparison.ts` uses the results of the simulator in `src/lib/gear.ts`.
 
 ## Calculation and history
 
@@ -164,7 +171,7 @@ The component `src/components/Calculator.astro` contains the results and history
 
 ## Roadmap
 
-The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include equipment set comparisons, currency conversion and an item price checker using POE 2 Economy as its primary source.
+The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include currency conversion and an item price checker using POE 2 Economy as its primary source. Character import is pending registration with GGG.
 
 ## GitHub Pages
 

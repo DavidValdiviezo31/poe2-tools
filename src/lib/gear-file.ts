@@ -3,7 +3,7 @@ import { readItem } from './item.ts'
 
 export function encodeGear (gear: Gear) {
   const items = Object.fromEntries(slots.filter(slot => gear.items[slot]).map(slot => [slot, gear.items[slot]!.data]))
-  return JSON.stringify({ version: 1, active: gear.active, items, profile: gear.profile })
+  return JSON.stringify({ version: 1, active: gear.active, items, profile: gear.profile, name: gear.name })
 }
 
 function isObject (value: unknown): value is Record<string, unknown> {
@@ -16,6 +16,7 @@ export function decodeGear (json: string) {
     !isObject(data.items) || !isObject(data.profile)) throw new Error('Invalid gear file')
   const gear = emptyGear()
   gear.active = data.active
+  if (typeof data.name === 'string' && data.name.trim() && data.name.length <= 48) gear.name = data.name
   for (const [key, raw] of Object.entries(data.items)) {
     const slot = key as Slot
     if (!slots.includes(slot) || typeof raw !== 'string' || raw.length > maxItemLength) throw new Error('Invalid slot')

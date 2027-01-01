@@ -1,9 +1,9 @@
 ---
-import { Swords, Shield, Crown, Shirt, Hand, Footprints, Gem, Circle, Grip, FlaskConical, Sparkles, FolderOpen, X, ClipboardPaste, Trash, Plus, TriangleAlert } from '@lucide/astro'
+import { Swords, Shield, Crown, Shirt, Hand, Footprints, Gem, Circle, Grip, FlaskConical, Sparkles, FolderOpen, X, ClipboardPaste, Trash, Plus, TriangleAlert, Copy, ArrowDown, ArrowUp, Columns2 } from '@lucide/astro'
 import Layout from '../../layouts/Layout.astro'
 import { en } from '../../i18n/en'
 import { statLabels } from '../../i18n/stats'
-import { slots, profileKeys, weaponSet } from '../../lib/gear'
+import { gearSides, slots, profileKeys, weaponSet } from '../../lib/gear'
 import '../../styles/gear.css'
 
 const icons = {
@@ -29,64 +29,96 @@ const icons = {
 
 <Layout tool='sets'>
   <div class='wrap gear-page'>
-    <section class='panel gear-panel' aria-labelledby='gear-title'>
-      <div class='panel-title'>
-        <h2 id='gear-title'><Shield /> <span data-i18n='gearBoard'>{en.gearBoard}</span></h2>
-        <button id='library-button' class='quiet'><FolderOpen size={17} /><span data-i18n='gearSaved'>{en.gearSaved}</span></button>
+    <div class='gear-workspace'>
+      <div class='gear-toolbar' id='gear-toolbar'>
+        <div class='gear-sides' role='group' aria-label={en.sets} data-i18n-label='sets'>
+          {gearSides.map(side => (
+            <button data-gear-side={side} aria-pressed={side === 'A'}>
+              <strong><span data-i18n='gearSet'>{en.gearSet}</span> {side}</strong>
+              <span class='gear-side-name'></span>
+            </button>
+          ))}
+        </div>
+        <button id='copy-gear' class='secondary' disabled>
+          <Copy size={16} /><span data-i18n='gearCopy'>{en.gearCopy}</span>
+        </button>
+        <button id='compare-gear' class='primary' aria-controls='gear-comparison'>
+          <span data-i18n='gearCompare'>{en.gearCompare}</span><ArrowDown size={16} />
+        </button>
       </div>
-      <div class='gear-board'>
-        {slots.map(slot => {
-          const Icon = icons[slot]
-          const pair = weaponSet(slot)
-          const hand = pair ? (slot.startsWith('main') ? 'main' : 'off') : undefined
-          return (
-            <>
-              {pair && (
-                <button class='weapon-set' data-set={pair} data-hand={hand} aria-pressed={pair === 1}>
-                  <span class='sr-only' data-i18n='gearSelectPair'>{en.gearSelectPair}</span>
-                  {pair === 1 ? 'I' : 'II'}
+      <section class='panel gear-panel' aria-labelledby='gear-title'>
+        <div class='panel-title'>
+          <h2 id='gear-title'><Shield /> <span data-i18n='gearBoard'>{en.gearBoard}</span><span id='editing-side' class='pair-label'>A</span></h2>
+          <button id='library-button' class='quiet'><FolderOpen size={17} /><span data-i18n='gearSaved'>{en.gearSaved}</span></button>
+        </div>
+        <div class='gear-board'>
+          {slots.map(slot => {
+            const Icon = icons[slot]
+            const pair = weaponSet(slot)
+            const hand = pair ? (slot.startsWith('main') ? 'main' : 'off') : undefined
+            return (
+              <>
+                {pair && (
+                  <button class='weapon-set' data-set={pair} data-hand={hand} aria-pressed={pair === 1}>
+                    <span class='sr-only' data-i18n='gearSelectPair'>{en.gearSelectPair}</span>
+                    {pair === 1 ? 'I' : 'II'}
+                  </button>
+                )}
+                <button class='gear-slot' data-slot={slot} data-hand={hand} data-inactive={pair === 2} aria-label={en.gearSlots[slot]}>
+                  <Icon class='slot-icon' aria-hidden='true' />
+                  <img alt='' referrerpolicy='no-referrer' hidden />
+                  <span class='slot-caption'>{en.gearSlots[slot]}</span>
+                  <span class='slot-alert' hidden><TriangleAlert size={16} /></span>
                 </button>
-              )}
-              <button class='gear-slot' data-slot={slot} data-hand={hand} data-inactive={pair === 2} aria-label={en.gearSlots[slot]}>
-                <Icon class='slot-icon' aria-hidden='true' />
-                <img alt='' referrerpolicy='no-referrer' hidden />
-                <span class='slot-caption'>{en.gearSlots[slot]}</span>
-                <span class='slot-alert' hidden><TriangleAlert size={16} /></span>
-              </button>
-            </>
-          )
-        })}
-      </div>
-      <div class='gear-footer'>
-        <span class='capacity'><span data-i18n='charmCapacity'>{en.charmCapacity}</span> <strong id='capacity'>0/3</strong></span>
-        <button id='example-set' class='quiet'><Sparkles size={16} /><span data-i18n='gearExample'>{en.gearExample}</span></button>
-        <button id='clear-set' class='quiet' hidden><Trash size={16} /><span data-i18n='gearReset'>{en.gearReset}</span></button>
-      </div>
-      <p id='gear-notice' role='status' class='text-sm text-gold empty:hidden'></p>
-      <ul id='conflicts' aria-live='polite'></ul>
-    </section>
-    <section class='panel gear-stats' aria-labelledby='stats-title'>
+              </>
+            )
+          })}
+        </div>
+        <div class='gear-footer'>
+          <span class='capacity'><span data-i18n='charmCapacity'>{en.charmCapacity}</span> <strong id='capacity'>0/3</strong></span>
+          <button id='example-set' class='quiet'><Sparkles size={16} /><span data-i18n='gearExample'>{en.gearExample}</span></button>
+          <button id='clear-set' class='quiet' hidden><Trash size={16} /><span data-i18n='gearReset'>{en.gearReset}</span><span id='clear-side'>A</span></button>
+        </div>
+        <p id='gear-notice' role='status' class='text-sm text-gold empty:hidden'></p>
+        <ul id='conflicts' aria-live='polite'></ul>
+      </section>
+      <section class='panel gear-stats' aria-labelledby='stats-title'>
+        <div class='panel-title'>
+          <h2 id='stats-title'><Sparkles /><span data-i18n='gearTotals'>{en.gearTotals}</span></h2>
+          <span id='active-pair' class='pair-label'>I</span>
+        </div>
+        <p id='gear-empty' class='text-sm text-ash' data-i18n='gearEmpty'>{en.gearEmpty}</p>
+        <div id='gear-report' aria-live='polite'></div>
+        <details class='gear-profile'>
+          <summary data-i18n='gearProfile'>{en.gearProfile}</summary>
+          {(['gearBase', 'gearTargets'] as const).map((key, index) => (
+            <fieldset>
+              <legend data-i18n={key}>{en[key]}</legend>
+              {profileKeys.slice(index * 4, index * 4 + 4).map(id => (
+                <label>
+                  <span data-stat-label={id}>{statLabels.en[id]}</span>
+                  <input type='number' min='0' max='99999' step='1' placeholder='—' data-profile={id} aria-describedby='profile-error' />
+                </label>
+              ))}
+            </fieldset>
+          ))}
+          <p role='alert' id='profile-error' class='text-sm text-red-300' hidden data-i18n='gearProfileError'>{en.gearProfileError}</p>
+        </details>
+      </section>
+    </div>
+    <section class='panel' id='gear-comparison' aria-labelledby='comparison-title' tabindex='-1'>
       <div class='panel-title'>
-        <h2 id='stats-title'><Sparkles /><span data-i18n='gearTotals'>{en.gearTotals}</span></h2>
-        <span id='active-pair' class='pair-label'>I</span>
+        <h2 id='comparison-title'><Columns2 /><span data-i18n='gearComparison'>{en.gearComparison}</span></h2>
+        <button class='quiet' id='back-to-gear'><ArrowUp size={16} /><span data-i18n='gearEdit'>{en.gearEdit}</span><span id='back-side'>A</span></button>
       </div>
-      <p id='gear-empty' class='text-sm text-ash' data-i18n='gearEmpty'>{en.gearEmpty}</p>
-      <div id='gear-report' aria-live='polite'></div>
-      <details class='gear-profile'>
-        <summary data-i18n='gearProfile'>{en.gearProfile}</summary>
-        {(['gearBase', 'gearTargets'] as const).map((key, index) => (
-          <fieldset>
-            <legend data-i18n={key}>{en[key]}</legend>
-            {profileKeys.slice(index * 4, index * 4 + 4).map(id => (
-              <label>
-                <span data-stat-label={id}>{statLabels.en[id]}</span>
-                <input type='number' min='0' max='99999' step='1' placeholder='—' data-profile={id} aria-describedby='profile-error' />
-              </label>
-            ))}
-          </fieldset>
-        ))}
-        <p role='alert' id='profile-error' class='text-sm text-red-300' hidden data-i18n='gearProfileError'>{en.gearProfileError}</p>
-      </details>
+      <p id='gear-compare-hint' class='text-ash text-sm' data-i18n='gearCompareHint'>{en.gearCompareHint}</p>
+      <div id='gear-comparison-content' hidden>
+        <div class='comparison-options'>
+          <p id='gear-compare-status' role='status'></p>
+          <label><input type='checkbox' id='gear-changes' /><span data-i18n='changes'>{en.changes}</span></label>
+        </div>
+        <div id='gear-differences'></div>
+      </div>
     </section>
   </div>
   <aside id='gear-tooltip' class='gear-tooltip' popover='manual' role='tooltip'></aside>
@@ -120,7 +152,7 @@ const icons = {
     </div>
     <form id='save-set' class='flex gap-2'>
       <input id='set-name' required maxlength='48' data-i18n-placeholder='gearName' placeholder={en.gearName} aria-label={en.gearName} data-i18n-label='gearName' />
-      <button class='primary' data-i18n='gearSave'>{en.gearSave}</button>
+      <button class='primary'><span data-i18n='gearSave'>{en.gearSave}</span><span id='library-side'>A</span></button>
     </form>
     <ul id='saved-sets'></ul>
     <div class='flex gap-3 mt-5'>

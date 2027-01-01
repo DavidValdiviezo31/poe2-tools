@@ -19,9 +19,14 @@ export interface Gear {
   active: WeaponSet
   items: Partial<Record<Slot, Item>>
   profile: Profile
+  name?: string
 }
 
 export const emptyGear = (): Gear => ({ active: 1, items: {}, profile: {} })
+export type GearSide = 'A' | 'B'
+export const gearSides = ['A', 'B'] as const
+export const hasItems = (gear: Gear) => Object.keys(gear.items).length > 0
+export const hasContent = (gear: Gear) => hasItems(gear) || Object.keys(gear.profile).length > 0
 const classes: Partial<Record<Slot, string>> = {
   helmet: 'helmets',
   body: 'bodyArmours',
@@ -84,6 +89,7 @@ function charmCapacity (items: Gear['items'], activeSlots: Slot[]) {
 }
 
 const flat = ['life', 'mana', 'spirit', 'armour', 'evasion', 'energyShield', ...attributes]
+export const gearStats = [...flat, ...resistances]
 const defenses = ['armour', 'evasion', 'energyShield', 'spirit']
 export type Contribution = { slot: Slot; value: number }
 export interface Total {
