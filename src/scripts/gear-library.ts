@@ -28,7 +28,7 @@ export function persistGear (side: GearSide, gear: Gear) {
   }
 }
 
-export function bindLibrary (current: () => Gear, selected: () => GearSide, replace: (gear: Gear, side: GearSide) => boolean, translations: () => Messages) {
+export function bindLibrary (current: () => Gear, selected: () => GearSide, replace: (gear: Gear, side: GearSide) => boolean, translations: () => Messages, onSaved: (title: string) => void) {
   let saved = new Map<string, string>()
   let revision = 0
 
@@ -107,8 +107,8 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
 
   document.querySelector('#library-button')!.addEventListener('click', () => {
     revision++
-    document.querySelector('#library-side')!.textContent = selected()
-    name.value = current().name ?? ''
+    for (const label of library.querySelectorAll('[data-library-side]')) label.textContent = selected()
+    name.value = ''
     notice.textContent = ''
     read()
     render()
@@ -126,6 +126,7 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
     if (saved.has(title) && !confirm(`${title} · ${translations().gearSaveConfirm}`)) return
     const next = new Map(saved).set(title, encodeGear({ ...current(), name: title }))
     if (!write(next)) return
+    onSaved(title)
     name.value = ''
     notice.textContent = translations().gearSavedNotice
     render()
@@ -133,7 +134,7 @@ export function bindLibrary (current: () => Gear, selected: () => GearSide, repl
   document.querySelector('#export-set')!.addEventListener('click', () => {
     const link = document.createElement('a')
     link.href = URL.createObjectURL(new Blob([encodeGear(current())], { type: 'application/json' }))
-    link.download = 'poe2-gear.json'
+    link.download = `poe2-gear-${selected()}.json`
     link.click()
     setTimeout(() => URL.revokeObjectURL(link.href), 1000)
   })

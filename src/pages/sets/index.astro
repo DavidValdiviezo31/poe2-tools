@@ -152,12 +152,12 @@ const icons = {
     </div>
     <form id='save-set' class='flex gap-2'>
       <input id='set-name' required maxlength='48' data-i18n-placeholder='gearName' placeholder={en.gearName} aria-label={en.gearName} data-i18n-label='gearName' />
-      <button class='primary'><span data-i18n='gearSave'>{en.gearSave}</span><span id='library-side'>A</span></button>
+      <button class='primary'><span data-i18n='gearSave'>{en.gearSave}</span><span data-library-side>A</span></button>
     </form>
     <ul id='saved-sets'></ul>
     <div class='flex gap-3 mt-5'>
-      <button id='export-set' class='secondary flex-1' data-i18n='gearExport'>{en.gearExport}</button>
-      <button id='import-set' class='secondary flex-1' data-i18n='gearImport'>{en.gearImport}</button>
+      <button id='export-set' class='secondary flex-1'><span data-i18n='gearExport'>{en.gearExport}</span><span data-library-side>A</span></button>
+      <button id='import-set' class='secondary flex-1'><span data-i18n='gearImport'>{en.gearImport}</span><span data-library-side>A</span></button>
       <input type='file' id='set-file' accept='.json,application/json' hidden />
     </div>
     <p id='library-notice' role='status' class='text-sm text-gold mt-3 empty:hidden'></p>

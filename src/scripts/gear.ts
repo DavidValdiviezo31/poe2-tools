@@ -11,8 +11,14 @@ import { bindGearTooltip } from './gear-tooltip'
 import { renderGearComparison } from './gear-comparison'
 
 const sets = { A: restoreGear('A') ?? emptyGear(), B: restoreGear('B') ?? emptyGear() }
+const sideKey = 'poe2_gear_side'
 let side: GearSide = 'A'
-let gear = sets.A
+try {
+  if (sessionStorage.getItem(sideKey) === 'B') side = 'B'
+} catch {
+  // The default editor is available without session storage.
+}
+let gear = sets[side]
 let results: Record<GearSide, ReturnType<typeof simulateGear>>
 let language: Language = 'en'
 const ui = () => messages[language]
@@ -48,15 +54,15 @@ function showArt (img: HTMLImageElement, item?: Item) {
   })
 }
 
-function refreshReport () {
+function refreshReport (compare = true) {
   reset.hidden = !hasContent(gear)
   renderReport(gear, results[side], language, open)
-  renderGearComparison(sets, language, results)
+  if (compare) renderGearComparison(sets, language, results)
 }
 
-function render () {
+function render (compare = true) {
   const result = results[side]
-  refreshReport()
+  refreshReport(compare)
   hideTooltip()
   copy.disabled = !hasItems(sets.A)
   for (const button of sideButtons) {
@@ -110,30 +116,44 @@ function syncProfile () {
   profileError.hidden = true
 }
 
-function selectSide (target: GearSide) {
+function selectSide (target: GearSide, compare = false) {
   side = target
+  try {
+    sessionStorage.setItem(sideKey, side)
+  } catch {
+    // Keep the selection in memory for this visit.
+  }
   gear = sets[side]
   syncProfile()
-  render()
+  render(compare)
 }
 
 function replace (next: Gear, target: GearSide = side, prompt = ui().gearConfirm) {
   if (hasContent(sets[target]) && !confirm(`${ui().gearSet} ${target} · ${prompt}`)) return false
   sets[target] = next
   results[target] = simulateGear(next, ui())
-  selectSide(target)
+  selectSide(target, true)
   save()
   return true
+}
+
+function updateDraft () {
+  delete gear.name
+  save()
+  render()
 }
 
 const open = bindEditor(() => gear, (slot, item) => {
   if (item) gear.items[slot] = item
   else delete gear.items[slot]
   results[side] = simulateGear(gear, ui())
+  updateDraft()
+}, ui, () => side)
+bindLibrary(() => gear, () => side, replace, ui, title => {
+  gear.name = title
   save()
   render()
-}, ui)
-bindLibrary(() => gear, () => side, replace, ui)
+})
 
 for (const button of sideButtons) {
   button.addEventListener('click', () => {
@@ -158,6 +178,30 @@ document.querySelector('#back-to-gear')!.addEventListener('click', () => {
   target.scrollIntoView({ block: 'start' })
 })
 
+document.querySelector('#gear-differences')!.addEventListener('click', event => {
+  const button = (event.target as Element).closest<HTMLButtonElement>('[data-edit-side]')
+  if (!button) return
+  const target = button.dataset.editSide as GearSide
+  if (target !== side) selectSide(target)
+  const slot = button.dataset.editSlot as Slot
+  const dialog = document.querySelector<HTMLDialogElement>('#slot-editor')!
+  const top = button.getBoundingClientRect().top
+  dialog.addEventListener('close', () => {
+    const edited = document.querySelector<HTMLElement>(`[data-edit-side="${target}"][data-edit-slot="${slot}"]`)
+    if (edited?.offsetParent) {
+      edited.focus({ preventScroll: true })
+      const { top: next, height } = edited.getBoundingClientRect()
+      const header = document.querySelector<HTMLElement>('.gear-headings')!
+      const visibleTop = Math.max(header.offsetHeight + 12, Math.min(top, window.innerHeight - height - 12))
+      window.scrollBy({ top: next - visibleTop, behavior: 'instant' })
+    } else {
+      const fallback = hasItems(sets.A) && hasItems(sets.B) ? '#gear-changes' : '#gear-comparison'
+      document.querySelector<HTMLElement>(fallback)!.focus()
+    }
+  }, { once: true })
+  open(slot)
+})
+
 for (const button of buttons) {
   const slot = button.dataset.slot as Slot
   button.addEventListener('click', () => open(slot))
@@ -174,8 +218,7 @@ for (const button of pairs) {
     if (next === gear.active) return
     gear.active = next
     results[side] = simulateGear(gear, ui())
-    save()
-    render()
+    updateDraft()
   })
 }
 for (const input of inputs) {
@@ -189,8 +232,11 @@ for (const input of inputs) {
     if (next === gear.profile[id]) return
     if (next !== undefined) gear.profile[id] = next
     else delete gear.profile[id]
-    save()
-    refreshReport()
+    if (gear.name) updateDraft()
+    else {
+      save()
+      refreshReport()
+    }
   })
 }
 for (const button of document.querySelectorAll('[data-close]')) {
@@ -239,6 +285,6 @@ window.addEventListener('pageshow', event => {
     sets[key] = restoreGear(key) ?? sets[key]
     results[key] = simulateGear(sets[key], ui())
   }
-  selectSide(side)
+  selectSide(side, true)
   receiveItem()
 })

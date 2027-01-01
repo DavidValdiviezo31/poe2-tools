@@ -8,6 +8,11 @@ PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simul
 
 ## Changelog
 
+### 0.4.1 · 2027-01-01 · Set comparison review
+
+- Expand a stat to compare contributions by slot, including changes that cancel each other out. **Only changes** filters individual effects and sources.
+- Compare active weapon effects and flask rolls across languages. Edit a piece directly from the comparison and keep the selected set on reload.
+
 ### 0.4.0 · 2027-01-01 · Set comparison
 
 - Copy A to B or load two saved sets. Each set keeps its own weapons, active pair and character settings.
@@ -145,7 +150,7 @@ Select I or II above either hand to switch weapon pairs. The large inner slots s
 
 Choose **Set A** or **Set B** to edit a loadout. **Copy A to B** duplicates the equipment and profile and selects B. In **Saved sets**, choose **Load A** or **Load B** next to each saved name. The browser keeps both drafts independently. Import, export and clear apply to the selected set.
 
-**Compare sets** shows B minus A. Resistance differences use percentage points. If a weapon lacks DPS data, the comparison displays a dash for the difference. Expand any stat for the individual contributions and use **Only changes** to hide matching rows. The comparison in `src/lib/gear-comparison.ts` uses the results of the simulator in `src/lib/gear.ts`.
+**Compare sets** shows B minus A. Resistance differences use percentage points. If a weapon lacks DPS data, the comparison displays a dash for the difference. Expand a stat to see each slot's contribution and use **Only changes** to hide matching rows. Select a piece under **Equipment by slot** to edit it in A or B. The comparison in `src/lib/gear-comparison.ts` uses the results of the simulator in `src/lib/gear.ts`.
 
 ## Calculation and history
 

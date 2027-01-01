@@ -185,6 +185,55 @@ test('set comparison matches active hands across pairs and excludes conflicting 
   assert.equal(invalid.rows.some(row => row.id === 'off'), false)
 })
 
+test('equal totals retain per-slot changes and repeated rolls are summed only within their slot', () => {
+  const a = emptyGear()
+  a.items.ring1 = item('Rings', '+10 to maximum Life\n+40 to maximum Life\nRequires: Level 40, 20 Str')
+  a.items.boots = item('Boots', '+30 to maximum Life\nRequires: Level 40, 15 Str')
+  const b = structuredClone(a)
+  b.items.ring1 = item('Rings', '+70 to maximum Life\nRequires: Level 40, 20 Str')
+  b.items.boots = item('Boots', '+10 to maximum Life\nRequires: Level 35, 15 Str')
+  b.profile.intelligence = 20
+  const result = compareGear(a, b)
+  const life = result.rows.find(row => row.id === 'life')
+  assert.equal(life.delta, 0)
+  assert.equal(life.different, true)
+  assert.deepEqual(life.sources.map(({ slot, a, b }) => [slot, a, b]), [['boots', 30, 10], ['ring1', 50, 70]])
+  const level = result.rows.find(row => row.id === 'level' && row.group === 'requirements')
+  assert.equal(level.delta, 0)
+  assert.equal(level.different, true)
+  assert.equal(result.rows.find(row => row.id === 'intelligence').b.value, 20)
+})
+
+test('effects align by active hand, roll and language, keeping conditional values separate', () => {
+  const a = emptyGear()
+  a.items.lifeFlask = item('Life Flasks', 'Recovers 300 Life over 3 Seconds\nCurrently has 4 Charges\n+20% to Fire Resistance')
+  a.items.main1 = item('Daggers', 'Physical Damage: 10-20\nAttacks per Second: 2\nCritical Hit Chance: 8%')
+  const b = emptyGear()
+  b.active = 2
+  b.items.main2 = item('Daggers', 'Physical Damage: 10-20\nAttacks per Second: 2\nCritical Hit Chance: 9%')
+  b.items.lifeFlask = readItem('Clase de objeto: Frascos de vida\n+20% a la resistencia al fuego\nActualmente tiene 4 cargas\nRecupera 350 de vida en 3 segundos')
+  const result = compareGear(a, b)
+  const flask = result.effects.find(row => row.slot === 'lifeFlask')
+  assert.deepEqual(flask.fields.filter(field => field.different).map(field => [field.id, field.change]), [['lifeRecovered', 50]])
+  assert.equal(result.effects.find(row => row.hand === 'main').fields[0].change, 1)
+  assert.equal(result.rows.some(row => row.id === 'fireResistance'), false)
+  assert.equal(result.rows.find(row => row.id === 'main').delta, 0)
+  b.items.lifeFlask = item('Life Flasks', 'Currently has 4 Charges\n+20% to Fire Resistance\nRecovers 300 Life over 3 Seconds')
+  assert.equal(compareGear(a, b).effects.find(row => row.slot === 'lifeFlask').different, false)
+})
+
+test('charm capacity reports its sources even when the cap hides the difference', () => {
+  const a = emptyGear()
+  a.items.belt = item('Belts', 'Has 2 Charm Slots\nHas +1 Charm Slot')
+  const b = structuredClone(a)
+  b.items.body = item('Body Armours', '+2 Charm Slots')
+  const slots = compareGear(a, b).rows.find(row => row.id === 'charmSlots')
+  assert.equal(slots.delta, 0)
+  assert.equal(slots.different, true)
+  assert.equal(slots.sources.find(source => source.slot === 'belt').a, 3)
+  assert.equal(slots.sources.find(source => source.slot === 'body').b, 2)
+})
+
 test('versioned exports reconstruct both pairs, inputs and raw text and reject invalid files', () => {
   const gear = exampleGear()
   gear.name = 'Build A'

@@ -8,6 +8,11 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.4.1 · 2027-01-01 · Revisión del comparador de sets
+
+- Despliega una estadística para comparar los aportes por ranura, incluso cuando se compensan entre sí. **Solo cambios** filtra los efectos y aportes individuales.
+- Compara efectos de las armas activas y valores de frascos en ambos idiomas. Edita piezas desde la comparación y conserva el set seleccionado al recargar.
+
 ### 0.4.0 · 2027-01-01 · Comparación de sets
 
 - Copia A en B o carga dos sets guardados. Cada set conserva sus armas, la pareja activa y los datos del personaje.
@@ -145,7 +150,7 @@ Pulsa I o II sobre cualquiera de las manos para cambiar de pareja. Las ranuras g
 
 Elige **Set A** o **Set B** para editar un equipo. **Copiar A en B** duplica el equipo y el perfil y selecciona B. En **Sets guardados**, pulsa **Cargar A** o **Cargar B** junto al nombre de cada copia. El navegador conserva los dos borradores de forma independiente. Las acciones de importar, exportar y vaciar se aplican al set seleccionado.
 
-**Comparar sets** muestra B menos A. Las diferencias de resistencias se expresan en puntos porcentuales. Si faltan datos de DPS de un arma, la diferencia aparece con un guion. Despliega una estadística para ver los aportes individuales y usa **Solo cambios** para ocultar las filas coincidentes. El comparador de `src/lib/gear-comparison.ts` utiliza los resultados del simulador de `src/lib/gear.ts`.
+**Comparar sets** muestra B menos A. Las diferencias de resistencias se expresan en puntos porcentuales. Si faltan datos de DPS de un arma, la diferencia aparece con un guion. Despliega una estadística para ver los aportes individuales y usa **Solo cambios** para ocultar las filas coincidentes. En **Equipo por ranura**, selecciona una pieza para editarla en A o B. El comparador de `src/lib/gear-comparison.ts` utiliza los resultados del simulador de `src/lib/gear.ts`.
 
 ## Cálculo e historial
 

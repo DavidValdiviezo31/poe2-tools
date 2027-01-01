@@ -1,4 +1,4 @@
-import { accepts, maxItemLength, type Slot, type Gear } from '../lib/gear'
+import { accepts, maxItemLength, type Slot, type Gear, type GearSide } from '../lib/gear'
 import { readItem, type Item } from '../lib/item'
 import type { Messages } from '../i18n'
 
@@ -13,7 +13,7 @@ const paste = document.querySelector<HTMLButtonElement>('#slot-paste')!
 const remove = document.querySelector<HTMLButtonElement>('#unequip')!
 const label = document.querySelector<HTMLElement>('#equip-label')!
 
-export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) => void, translations: () => Messages) {
+export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) => void, translations: () => Messages, selected: () => GearSide) {
   let slot: Slot
   let revision = 0
   let transfer = false
@@ -21,7 +21,7 @@ export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) 
   function refresh () {
     const ui = translations()
     const existing = gear().items[slot]
-    heading.textContent = transfer ? ui.gearEquip : ui.gearSlots[slot]
+    heading.textContent = `${ui.gearSet} ${selected()} · ${transfer ? ui.gearEquip : ui.gearSlots[slot]}`
     current.textContent = existing ? existing.name || existing.className : ''
     remove.hidden = !existing || transfer
     label.dataset.i18n = existing ? 'gearReplace' : 'gearEquip'

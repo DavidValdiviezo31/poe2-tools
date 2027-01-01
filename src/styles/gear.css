@@ -93,8 +93,11 @@
   border-top: 1px solid #dfb77320;
 }
 
-.gear-columns > span:not(:first-child) { text-align: right; }
+.gear-columns > :not(:first-child) { text-align: right; }
 .gear-headings {
+  position: sticky;
+  top: 0;
+  z-index: 1;
   margin-top: 14px;
   background: #101011;
   color: var(--color-gold);
@@ -102,10 +105,17 @@
   font-weight: 600;
 }
 
+#gear-differences :is(summary, button) { scroll-margin-top: 110px; }
+.gear-headings .gear-caption {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .gear-headings .gear-caption,
 .gear-columns span .gear-met,
-.gear-columns span .gear-error,
-.gear-columns span .gear-caption {
+.gear-columns :is(button, span) .gear-error,
+.gear-columns :is(button, span) .gear-caption {
   display: block;
   font-weight: 400;
   margin-top: 3px;
@@ -114,6 +124,14 @@
 
 .gear-caption { color: var(--color-ash); }
 .gear-columns > [data-rarity] { color: var(--rarity, var(--color-parchment)); }
+.gear-columns button {
+  text-decoration: underline;
+  text-decoration-color: #dfb77365;
+  text-underline-offset: 4px;
+  min-width: 0;
+}
+
+.gear-columns button:hover { text-decoration-color: currentColor; }
 #gear-differences h3 {
   color: var(--color-gold);
   font: 600 1.1rem/1.4 var(--font-serif);
@@ -135,19 +153,25 @@
 
 #gear-differences details[open] summary .gear-columns > span:first-child::before { content: '−'; }
 .gear-sources {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  padding: 4px 14px 14px;
+  padding-bottom: 10px;
+  background: #10101170;
   font-size: 0.82rem;
   color: var(--color-ash);
   overflow-wrap: anywhere;
 }
 
-.gear-sources span { display: block; margin-top: 4px; }
-.gear-effects { white-space: pre-line; }
-.gear-effects > span:last-child { grid-column: 3 / -1; }
-.gear-effects > span:not(:first-child) { text-align: left; }
+.gear-checks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 10px 14px;
+}
+
+.gear-checks span { display: block; margin-top: 4px; }
+.gear-source { font-size: 0.82rem; padding-block: 8px; }
+.gear-source[data-source='true'] { color: var(--color-parchment); }
+.gear-sources > .gear-caption { display: block; padding-inline: 14px; }
+.gear-effects > span:last-child { font-size: 0.8rem; }
 
 .gear-board {
   container-type: inline-size;
@@ -437,26 +461,31 @@
   .gear-sides { grid-column: 1 / -1; max-width: none; }
   .gear-toolbar > button { padding-inline: 6px; gap: 6px; font-size: 0.8rem; }
   .gear-columns { font-size: 0.8rem; gap: 8px; padding-inline: 6px; }
-  .gear-sources { padding-inline: 6px; font-size: 0.75rem; gap: 8px; }
+  .gear-checks { padding-inline: 6px; font-size: 0.75rem; gap: 8px; }
   .gear-columns .gear-met,
   .gear-columns .gear-error,
   .gear-headings .gear-caption,
-  .gear-columns span .gear-caption { font-size: 0.7rem; }
-  .gear-effects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gear-columns :is(button, span) .gear-caption { font-size: 0.7rem; }
+  .gear-effects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gear-effects > span:first-child { grid-column: 1 / -1; color: var(--color-gold); }
-  .gear-effects > span:last-child { grid-column: auto; }
+  .gear-effects > span:nth-child(2) { text-align: left; }
+  .gear-effects > span:nth-child(3) { text-align: center; }
 }
 
 @media (min-width: 951px) and (min-height: 810px) {
   .gear-panel { position: sticky; top: 16px; }
 }
 
+@media (max-height: 460px) {
+  .gear-headings { position: static; }
+}
+
 @media (max-width: 530px) {
   .gear-columns:not(.gear-effects) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .gear-columns:not(.gear-effects) > span:first-child { grid-column: 1 / -1; }
   .gear-headings > span:first-child { display: none; }
-  .gear-columns:not(.gear-effects) > span:nth-child(2) { text-align: left; }
-  .gear-columns:not(.gear-effects) > span:nth-child(3) { text-align: center; }
+  .gear-columns:not(.gear-effects) > :nth-child(2) { text-align: left; }
+  .gear-columns:not(.gear-effects) > :nth-child(3) { text-align: center; }
   .comparison-options { font-size: 0.77rem; }
   .comparison-options label { font-size: 0.77rem; gap: 5px; }
   #gear-comparison .panel-title { flex-wrap: wrap; }

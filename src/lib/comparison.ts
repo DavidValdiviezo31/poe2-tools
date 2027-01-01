@@ -79,8 +79,14 @@ function fieldsFor (item: ComparedItem | undefined, group: Group, weapon: Weapon
       fields.push({ raw: source?.raw ?? '', id: `damage.${range.type}`, ranges: [range], damageType: range.type })
     }
   }
-  for (const field of item[group]) {
-    if (field.damageType && weapon.damage) continue
+  fields.push(...statFields(item[group], group, weapon.damage))
+  return fields
+}
+
+function statFields (input: ItemField[], group: Group, damage?: DamageRange[]) {
+  const fields: Stat[] = []
+  for (const field of input) {
+    if (field.damageType && damage) continue
     if (field.values) {
       for (const [id, value] of Object.entries(field.values)) {
         const stat: Stat = { id, value, raw: field.raw }
@@ -148,6 +154,30 @@ function compareRow (group: Group, a?: Stat, b?: Stat): ComparisonRow {
   return row
 }
 
+function matchFields (group: Group, left: Stat[], remaining: Stat[]) {
+  const rows: ComparisonRow[] = []
+  const matches = left.map(field => {
+    const index = remaining.findIndex(other => matchKey(other) === matchKey(field) && equalValues(field, other))
+    return index < 0 ? undefined : remaining.splice(index, 1)[0]
+  })
+  for (const [position, field] of left.entries()) {
+    if (matches[position]) {
+      rows.push(compareRow(group, field, matches[position]))
+      continue
+    }
+    const key = matchKey(field)
+    const index = remaining.findIndex(other => matchKey(other) === key)
+    const match = index < 0 ? undefined : remaining.splice(index, 1)[0]
+    rows.push(compareRow(group, field, match))
+  }
+  for (const field of remaining) rows.push(compareRow(group, undefined, field))
+  return rows
+}
+
+export function compareEffects (a: ItemField[], b: ItemField[]) {
+  return matchFields('modifiers', statFields(a, 'modifiers'), statFields(b, 'modifiers'))
+}
+
 export function compareItems (a?: ComparedItem, b?: ComparedItem, ui: Messages = messages.en) {
   const rows: ComparisonRow[] = []
   const errors: { A?: string; B?: string } = {}
@@ -160,21 +190,7 @@ export function compareItems (a?: ComparedItem, b?: ComparedItem, ui: Messages =
   for (const group of groups) {
     const left = fieldsFor(a, group, weaponA)
     const remaining = fieldsFor(b, group, weaponB)
-    const matches = left.map(field => {
-      const index = remaining.findIndex(other => matchKey(other) === matchKey(field) && equalValues(field, other))
-      return index < 0 ? undefined : remaining.splice(index, 1)[0]
-    })
-    for (const [position, field] of left.entries()) {
-      if (matches[position]) {
-        rows.push(compareRow(group, field, matches[position]))
-        continue
-      }
-      const key = matchKey(field)
-      const index = remaining.findIndex(other => matchKey(other) === key)
-      const match = index < 0 ? undefined : remaining.splice(index, 1)[0]
-      rows.push(compareRow(group, field, match))
-    }
-    for (const field of remaining) rows.push(compareRow(group, undefined, field))
+    rows.push(...matchFields(group, left, remaining))
   }
   return { rows, errors, incompatible: false }
 }

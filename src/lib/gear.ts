@@ -77,15 +77,18 @@ export function isTriggered (slot: Slot) {
 }
 
 function charmCapacity (items: Gear['items'], activeSlots: Slot[]) {
-  if (!items.belt) return 0
-  let count = items.belt.properties.find(field => field.id === 'charmSlots')?.value ?? 0
+  const parts: Contribution[] = []
+  if (!items.belt) return { value: 0, parts }
+  const base = items.belt.properties.find(field => field.id === 'charmSlots')?.value
+  if (base !== undefined) parts.push({ slot: 'belt', value: base })
   for (const slot of activeSlots) {
     if (isTriggered(slot)) continue
     for (const field of items[slot]!.modifiers) {
-      if (field.id === 'extraCharmSlots') count += field.value ?? 0
+      if (field.id === 'extraCharmSlots' && field.value !== undefined) parts.push({ slot, value: field.value })
     }
   }
-  return Math.min(3, Math.max(0, Math.floor(count)))
+  const count = parts.reduce((sum, part) => sum + part.value, 0)
+  return { value: Math.min(3, Math.max(0, Math.floor(count))), parts }
 }
 
 const flat = ['life', 'mana', 'spirit', 'armour', 'evasion', 'energyShield', ...attributes]
@@ -106,7 +109,8 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     if (issue) conflicts[`off${set}`] = issue
   }
   const activeSlots = slots.filter(slot => items[slot] && !conflicts[slot] && (!weaponSet(slot) || weaponSet(slot) === active))
-  const capacity = charmCapacity(items, activeSlots)
+  const charmSlots = charmCapacity(items, activeSlots)
+  const capacity = charmSlots.value
   for (const index of [1, 2, 3] as const) {
     if (index > capacity && items[`charm${index}`]) conflicts[`charm${index}`] = 'noCharmSlot'
   }
@@ -175,7 +179,7 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     }
     if (triggered || separate.length) effects.push({ slot, fields: separate })
   }
-  return { capacity, conflicts, equipped, totals, requirements, effects, weapons }
+  return { capacity, charmSlots, conflicts, equipped, totals, requirements, effects, weapons }
 }
 
 export function checkProfile (profile: Profile, result: ReturnType<typeof simulateGear>) {
