@@ -2,11 +2,17 @@
 
 [English](README.md) · **Español**
 
-PoE2 Tools incluye la calculadora de DPS y un comparador de objetos. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
+PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulador de equipo. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
 
 [PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.3.0 · 2027-01-01 · Simulador de equipo
+
+- Crea un equipo con 17 ranuras, dos parejas de armas seleccionables y un tablero común.
+- Consulta los aportes del equipo, el DPS por arma, los requisitos y los efectos condicionales. Revisa objetivos de atributos y resistencias.
+- Envía piezas desde Objetos, guarda sets con nombre e importa o exporta archivos JSON.
 
 ### 0.2.4 · 2026-12-31 · Comparación de modificadores
 
@@ -105,6 +111,16 @@ El lector `src/lib/item.ts` detecta el idioma mediante `Item Class` o `Clase de 
 El [catálogo de objetos de PoE2DB](https://poe2db.tw/es/Items) proporciona los nombres e imágenes de las bases. La aplicación busca el nombre localmente en `src/data/item-bases.json` y solicita solo la imagen correspondiente al CDN de PoE2DB. Las bases desconocidas y las imágenes que no se pueden cargar muestran un icono de categoría. El catálogo se carga bajo demanda y se puede actualizar por separado de la compilación.
 
 El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluidos requisitos en una línea y modificadores con intervalos de tirada. Los campos desconocidos conservan su texto para que se puedan mostrar y comparar.
+
+## Simulador de equipo
+
+Abre [Sets](http://localhost:4321/poe2-tools/sets/) y selecciona una ranura. Pega un objeto y pulsa **Equipar** o Ctrl+Enter. También puedes usar **Abrir en Sets** desde Objetos y elegir el destino. **Set de ejemplo** rellena un tablero vacío.
+
+Cambia entre I y II para elegir las armas activas. El carcaj requiere un arco y el cinturón determina las ranuras de viales disponibles. Las piezas incompatibles siguen visibles y quedan fuera de los totales. Pulsa cualquier total para consultar los aportes de cada pieza.
+
+**Datos del personaje** comprueba el nivel y los atributos base frente a los requisitos más altos del equipo. Los objetivos de resistencia se calculan sobre los aportes del equipo. Los modificadores locales y los efectos de activación aparecen por separado. El simulador calcula el DPS de cada mano.
+
+El equipo actual se guarda en el navegador. **Sets guardados** permite crear copias con nombre, cargarlas, eliminarlas e importar o exportar archivos JSON. El formato de `src/lib/gear-file.ts` conserva el texto de cada objeto, la pareja activa y los datos del personaje. El simulador de `src/lib/gear.ts` recalcula los resultados a partir del texto original.
 
 ## Cálculo e historial
 

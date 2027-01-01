@@ -49,7 +49,9 @@ Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la compa
 
 ## 3. Comparador de sets y simulación de equipo
 
-**Flujo** · Crear un set A, duplicarlo como B y sustituir las piezas que se están considerando. También se podrán cargar dos sets independientes. Cada ranura aceptará texto pegado o un objeto del comparador. Se podrán guardar sets con nombre en el navegador.
+**Avance 3.1 · Simulador de equipo (0.3.0)**. Crea un set con dos parejas de armas I y II, equipo compartido, frascos y viales. Cada ranura acepta texto pegado o una pieza enviada desde Objetos. El simulador guarda el equipo actual, permite guardar copias con nombre e importar y exportar JSON.
+
+**Avance 3.2 · Comparación de sets**. Duplicar A en B, sustituir piezas o cargar dos sets independientes. Mostrar los cambios por estadística y la contribución de cada pieza.
 
 | Zona | Ranuras |
 | --- | --- |
@@ -58,12 +60,12 @@ Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la compa
 | Accesorios | Amuleto, anillo izquierdo, anillo derecho y cinturón. |
 | Charms | Ranuras según la capacidad disponible. Mostrar los efectos de activación por separado. |
 
-La primera versión comparará **aportes del equipo**. Mostrará el total por estadística, la diferencia entre A y B y las piezas que contribuyen al cambio.
+El simulador muestra **aportes del equipo** y las piezas que contribuyen a cada total. La comparación A/B añadirá la diferencia entre los dos equipos.
 
 - Validar la compatibilidad de ambas manos, el carcaj con arco y la capacidad de charms. Si una sustitución deja una pieza incompatible, marcarla y excluirla del cálculo hasta resolver el conflicto.
 - Sumar valores compatibles, como vida plana o resistencia al mismo elemento. Mostrar por separado porcentajes, efectos condicionales y propiedades locales. Identificar los valores que requieren información del personaje.
 - Mostrar el DPS de cada arma por separado. Las habilidades pueden alternar manos y usar conjuntos de armas distintos. El DPS de una habilidad requiere conocer su mecánica, el árbol y los efectos activos.
-- Distinguir los sets A y B de la comparación de los conjuntos de armas I y II del juego. El cambio entre I y II dentro de cada set se puede añadir después.
+- Los conjuntos de armas I y II pertenecen a un mismo equipo. El selector de pareja activa determina qué armas aportan estadísticas.
 
 **Prueba de aceptación** · Duplicar A en B debe producir diferencias cero. Cambiar un anillo de +60 de vida por otro de +90 y unas botas de +40 por otras de +25 debe mostrar +15 de vida con ambas contribuciones visibles. Cambiar un arco por una maza de dos manos debe marcar el carcaj incompatible.
 
