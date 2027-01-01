@@ -1,0 +1,78 @@
+---
+import { ArrowLeftRight, Coins, RefreshCw, Scale } from '@lucide/astro'
+import Layout from '../../layouts/Layout.astro'
+import { en } from '../../i18n/en'
+import '../../styles/currency.css'
+---
+
+<Layout tool='currency'>
+  <div class='wrap currency-page'>
+    <section class='panel exchange-form' aria-labelledby='exchange-title'>
+      <div class='panel-title'>
+        <h2 id='exchange-title'><Coins /><span data-i18n='currencyTab'>{en.currencyTab}</span></h2>
+        <button id='refresh-prices' class='quiet' disabled>
+          <RefreshCw size={16} /><span data-i18n='currencyRefresh'>{en.currencyRefresh}</span>
+        </button>
+      </div>
+      <label class='exchange-field'>
+        <span data-i18n='currencyLeague'>{en.currencyLeague}</span>
+        <select id='league' disabled></select>
+      </label>
+      <div class='exchange-pair'>
+        {(['from', 'to'] as const).map((side, index) => {
+          const label = side === 'from' ? 'currencyFrom' : 'currencyTo'
+          return (
+            <>
+              {index === 1 && (
+                <button class='swap-currencies' id='swap-currencies' aria-label={en.currencySwap} data-i18n-label='currencySwap' title={en.currencySwap} data-i18n-title='currencySwap'>
+                  <ArrowLeftRight size={18} />
+                </button>
+              )}
+              <label class='exchange-field'>
+                <span data-i18n={label}>{en[label]}</span>
+                <span class='currency-select'>
+                  <img width='32' height='32' alt='' referrerpolicy='no-referrer' hidden />
+                  <select id={side}></select>
+                </span>
+              </label>
+            </>
+          )
+        })}
+      </div>
+      <label class='exchange-field'>
+        <span data-i18n='currencyAmount'>{en.currencyAmount}</span>
+        <input id='currency-amount' inputmode='decimal' autocomplete='off' value='1' maxlength='32' />
+      </label>
+      <label class='manual-toggle'>
+        <input type='checkbox' id='manual-rate' />
+        <span data-i18n='currencyManual'>{en.currencyManual}</span>
+      </label>
+      <label class='exchange-field' id='manual-field' hidden>
+        <span data-i18n='currencyManualHint'>{en.currencyManualHint}</span>
+        <input id='rate-input' inputmode='decimal' autocomplete='off' maxlength='32' />
+      </label>
+      <p id='exchange-error' role='alert' class='empty:hidden'></p>
+    </section>
+    <section class='panel exchange-output' aria-labelledby='exchange-result-heading'>
+      <h2 id='exchange-result-heading'><Scale /><span data-i18n='currencyResult'>{en.currencyResult}</span></h2>
+      <div class='exchange-price'>
+        <img id='result-art' width='56' height='56' alt='' referrerpolicy='no-referrer' hidden />
+        <output id='converted' for='currency-amount from to rate-input'>—</output>
+        <p id='result-name'></p>
+      </div>
+      <div id='exchange-rate' hidden>
+        <p class='text-ash text-xs' data-i18n='currencyRate'>{en.currencyRate}</p>
+        <p id='rate-line'></p>
+      </div>
+      <div id='quote-details' hidden>
+        <p id='observed'></p>
+        <p id='volumes'></p>
+      </div>
+      <p role='status' id='price-status' data-i18n='currencyLoading'>{en.currencyLoading}</p>
+      <p id='next-refresh'></p>
+      <a href='https://poe2economy.com/' class='price-credit'>Price data from POE 2 Economy</a>
+    </section>
+  </div>
+</Layout>
+
+<script src='../../scripts/currency.ts'></script>

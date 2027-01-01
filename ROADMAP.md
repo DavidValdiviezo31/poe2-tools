@@ -20,7 +20,7 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 
 **Pestañas** · DPS · Objetos · Sets · Precios · Monedas. En inglés, DPS · Items · Sets · Price Check · Currency. Se mostrarán las herramientas a medida que estén disponibles.
 
-- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/`, `items/` y `sets/`. Se añadirán `prices/` y `currency/` en sus entregas. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, la fila de pestañas se puede desplazar horizontalmente.
+- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/`, `items/`, `sets/` y `currency/`. La ruta `prices/` corresponde a la entrega 5. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, la fila de pestañas se puede desplazar horizontalmente.
 - Compartir la cabecera, el selector de idioma y el diseño. Conservar el borrador de cada herramienta durante la sesión para que cambiar de pestaña no borre el trabajo.
 - Separar el lector general de la validación de armas de `src/lib/dps.ts`. Extraer clase, rareza, nombre, base, propiedades, requisitos y modificadores. Conservar el texto original de cada campo y asignar un identificador común a las propiedades equivalentes en inglés y español.
 - Conservar líneas desconocidas y distinguir un dato ausente de un valor cero. El cálculo de DPS seguirá exigiendo una clase de arma válida, daño y velocidad de ataque.
@@ -73,13 +73,13 @@ El simulador muestra **aportes del equipo** y las piezas que contribuyen a cada 
 
 [Conjuntos de armas](https://poe2db.tw/us/Weapon_Sets) · [Arcos y carcajes](https://poe2db.tw/us/Bows) · [Charms](https://poe2db.tw/us/Charms) · [Uso de dos armas](https://poe2db.tw/us/Martial_Weapons)
 
-## 4. Conversor de monedas
+## 4. Conversor de monedas (0.5.0)
 
 **Flujo** · Elegir liga, moneda de origen, cantidad y moneda de destino. Invertir el par con un botón y mostrar el resultado, la tasa por unidad y la antigüedad de la cotización. El jugador realiza el intercambio en el juego.
 
 Consultar [leagues.json](https://poe2economy.com/data/v1/leagues.json) para conocer las ligas, su frecuencia de actualización y la ubicación de cada `prices.json`. Usar la liga activa por defecto y marcar las ligas cerradas como históricas.
 
-**Distribución prevista** · Mantener Astro en GitHub Pages y servir una copia compartida de los datos desde un servicio de caché. Actualizar los archivos activos cada 15 minutos y los diarios según su calendario. Respetar el mínimo de cinco minutos entre descargas de un mismo archivo y acreditar al proveedor con el enlace [Price data from POE 2 Economy](https://poe2economy.com/). Mostrar la fecha de la observación `updatedAt`, ya que los intercambios se publican por hora. [Reglas de uso](https://poe2economy.com/developers/#rules)
+**Distribución** · GitHub Pages consulta los archivos de POE 2 Economy desde el navegador. La caché local se comparte entre pestañas y respeta el mínimo de cinco minutos por archivo. La pestaña visible revisa las ligas activas cada 15 minutos y las diarias cada 24 horas. El conversor muestra la observación `updatedAt` y acredita al proveedor. Para compartir la caché entre visitantes queda pendiente configurar un servicio con `PUBLIC_ECONOMY_BASE_URL`. [Reglas de uso](https://poe2economy.com/developers/#rules)
 
 - Empezar por Chaos, Exalted y Divine. Dividir el valor en Divine de la moneda de origen por el de la moneda de destino en la misma liga. Mostrar la tasa y la cantidad final. [Metodología](https://poe2economy.com/methodology/)
 - Mostrar volumen, fecha y la señal de baja actividad `thinMarket` cuando estén disponibles. Una tasa cero, sin operaciones o sin fecha válida debe aparecer como «Sin cotización».

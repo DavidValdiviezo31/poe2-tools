@@ -2,11 +2,17 @@
 
 **English** · [Español](README.es.md)
 
-PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simulator with set comparison for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
+PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simulator with set comparison and a currency converter for Path of Exile 2. You can use the interface in English or Spanish and paste item text in either language.
 
-[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Items](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Original calculator](https://marantle.github.io/poe2-item-dps/) · [Original source](https://github.com/Marantle/poe2-item-dps)
+[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Items](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) · [Currency](https://davidvaldiviezo31.github.io/poe2-tools/currency/) · [Original calculator](https://marantle.github.io/poe2-item-dps/) · [Original source](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.5.0 · 2027-01-01 · Currency converter
+
+- Convert currencies within a league, reverse the exchange and review the observation date, trading volume and low-volume warnings.
+- Keep the last valid quote after a request failure and enter a manual rate when needed.
+- Keep incomplete DPS warnings visible in Sets and detect saved-set changes from another tab.
 
 ### 0.4.1 · 2027-01-01 · Set comparison review
 
@@ -152,6 +158,14 @@ Choose **Set A** or **Set B** to edit a loadout. **Copy A to B** duplicates the 
 
 **Compare sets** shows B minus A. Resistance differences use percentage points. If a weapon lacks DPS data, the comparison displays a dash for the difference. Expand a stat to see each slot's contribution and use **Only changes** to hide matching rows. Select a piece under **Equipment by slot** to edit it in A or B. The comparison in `src/lib/gear-comparison.ts` uses the results of the simulator in `src/lib/gear.ts`.
 
+## Currency converter
+
+In [Currency](https://davidvaldiviezo31.github.io/poe2-tools/currency/), choose a league and a pair. Enter an amount with a decimal point or comma. Swapping the pair uses the result as the new amount. The rate divides the source price in Divine Orbs by the target price. If a quote is missing, enable **Manual rate** and enter the number of target units per source unit.
+
+Requests and caching live in `src/lib/economy/client.ts`. Validation and calculations live in `src/lib/economy/data.ts`. The browser shares data across tabs, waits at least five minutes between requests for the same file and shows the last valid observation date after a failed refresh. Prices are estimates based on completed trades. [Price data from POE 2 Economy](https://poe2economy.com/) · [Documentation](https://poe2economy.com/developers/)
+
+To use a shared cache across visitors, set `PUBLIC_ECONOMY_BASE_URL` at build time. The service must expose `leagues.json` and `<league>/prices.json` in the v1 format and allow requests from the site. The public API is the default.
+
 ## Calculation and history
 
 For each damage type, weapon DPS equals `(minimum + maximum) / 2 × attacks per second`. For example, a weapon with 20–40 physical damage and 1.5 attacks per second has 45 physical DPS. The elemental subtotal combines fire, cold and lightning. Total DPS combines physical, elemental and chaos damage.
@@ -176,7 +190,7 @@ The component `src/components/Calculator.astro` contains the results and history
 
 ## Roadmap
 
-The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include currency conversion and an item price checker using POE 2 Economy as its primary source. Character import is pending registration with GGG.
+The [PoE2 Tools roadmap in Spanish](ROADMAP.md) lists milestones and acceptance tests. Upcoming features include an item price checker using POE 2 Economy as its primary source. Character import is pending registration with GGG.
 
 ## GitHub Pages
 

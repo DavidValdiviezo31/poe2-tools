@@ -2,11 +2,17 @@
 
 [English](README.md) · **Español**
 
-PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulador de equipo con comparación de sets. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
+PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulador de equipo con comparación de sets y un conversor de monedas. La interfaz y el texto copiado del juego admiten inglés y español de forma independiente.
 
-[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
+[PoE2 Tools](https://davidvaldiviezo31.github.io/poe2-tools/) · [DPS](https://davidvaldiviezo31.github.io/poe2-tools/dps-calc/) · [Objetos](https://davidvaldiviezo31.github.io/poe2-tools/items/) · [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) · [Monedas](https://davidvaldiviezo31.github.io/poe2-tools/currency/) · [Calculadora original](https://marantle.github.io/poe2-item-dps/) · [Código original](https://github.com/Marantle/poe2-item-dps)
 
 ## Changelog
+
+### 0.5.0 · 2027-01-01 · Conversor de monedas
+
+- Convierte monedas por liga, invierte el intercambio y consulta la fecha, el volumen y los avisos de baja actividad.
+- Conserva la última cotización válida ante errores de red y permite introducir una tasa manual.
+- Mantiene visibles los avisos de DPS incompleto en Sets y detecta cambios en la biblioteca desde otra pestaña.
 
 ### 0.4.1 · 2027-01-01 · Revisión del comparador de sets
 
@@ -152,6 +158,14 @@ Elige **Set A** o **Set B** para editar un equipo. **Copiar A en B** duplica el 
 
 **Comparar sets** muestra B menos A. Las diferencias de resistencias se expresan en puntos porcentuales. Si faltan datos de DPS de un arma, la diferencia aparece con un guion. Despliega una estadística para ver los aportes individuales y usa **Solo cambios** para ocultar las filas coincidentes. En **Equipo por ranura**, selecciona una pieza para editarla en A o B. El comparador de `src/lib/gear-comparison.ts` utiliza los resultados del simulador de `src/lib/gear.ts`.
 
+## Conversor de monedas
+
+En [Monedas](https://davidvaldiviezo31.github.io/poe2-tools/currency/), selecciona la liga y el par. Introduce una cantidad con punto o coma decimal. Al invertir el par, el resultado se convierte en la nueva cantidad. La tasa divide el precio de origen en orbes divinos por el del destino. Si falta una cotización, activa **Tasa manual** e indica cuántas unidades de destino recibes por una de origen.
+
+Las peticiones y la caché se gestionan en `src/lib/economy/client.ts`. Las validaciones y los cálculos están en `src/lib/economy/data.ts`. El navegador comparte los datos entre pestañas, espera cinco minutos como mínimo entre peticiones del mismo archivo y muestra la fecha de la última cotización válida si falla la actualización. Los precios son estimaciones basadas en operaciones completadas. [Price data from POE 2 Economy](https://poe2economy.com/) · [Documentación](https://poe2economy.com/developers/)
+
+Para usar una caché compartida entre visitantes, configura `PUBLIC_ECONOMY_BASE_URL` al compilar. El servicio debe exponer `leagues.json` y `<liga>/prices.json` con el formato v1 y permitir el acceso desde el sitio. Por defecto se usa la API pública.
+
 ## Cálculo e historial
 
 Para cada tipo de daño, el DPS del arma es `(mínimo + máximo) / 2 × ataques por segundo`. Por ejemplo, un arma con 20–40 de daño físico y 1,5 ataques por segundo tiene 45 de DPS físico. El subtotal elemental suma fuego, frío y rayo. El total suma físico, elemental y caos.
@@ -176,7 +190,7 @@ El componente `src/components/Calculator.astro` contiene los resultados y el his
 
 ## Roadmap
 
-El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen la conversión de monedas y un tasador de objetos con POE 2 Economy como fuente principal. La importación de personajes queda pendiente del registro con GGG.
+El [roadmap de PoE2 Tools](ROADMAP.md) recoge las entregas y sus pruebas de aceptación. Las siguientes etapas incluyen un tasador de objetos con POE 2 Economy como fuente principal. La importación de personajes queda pendiente del registro con GGG.
 
 ## GitHub Pages
 

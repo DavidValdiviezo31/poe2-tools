@@ -1,14 +1,16 @@
 import type { en } from './en'
 import { gearEs } from './gear.ts'
+import { currencyEs } from './currency.ts'
 
 export const es: typeof en = {
   ...gearEs,
+  ...currencyEs,
   language: 'Español',
   languageLabel: 'Idioma',
   tools: 'Herramientas',
   homeTitle: 'PoE2 Tools | Path of Exile 2',
-  homeDescription: 'Calcula el DPS de armas y compara objetos de Path of Exile 2 en inglés o español.',
-  homeSubtitle: 'Copia un objeto en el juego con Ctrl + C y pégalo en una herramienta.',
+  homeDescription: 'Calcula el DPS, compara equipos y convierte monedas de Path of Exile 2 en inglés o español.',
+  homeSubtitle: 'Calcula el DPS de armas, compara equipos y convierte monedas.',
   dpsCard: 'Calculadora de DPS',
   dpsTab: 'DPS',
   itemCard: 'Comparador de objetos',

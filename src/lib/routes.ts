@@ -1,4 +1,4 @@
-import { Boxes, Swords, ShieldHalf } from '@lucide/astro'
+import { Boxes, Swords, ShieldHalf, Coins } from '@lucide/astro'
 
 const root = import.meta.env.BASE_URL.replace(/\/?$/, '/')
 
@@ -38,6 +38,18 @@ export const tools = {
     heading: ['gearBefore', 'gearHeading', 'gearAfter'],
     guide: ['gearGuideSlots', 'gearGuideWeapons', 'gearGuideStats', 'gearGuideCompare', 'gearGuideSave'],
     details: 'gearGuideDetails'
+  },
+  currency: {
+    href: root + 'currency/',
+    icon: Coins,
+    tab: 'currencyTab',
+    card: 'currencyCard',
+    title: 'currencyTitle',
+    description: 'currencyDescription',
+    subtitle: 'currencySubtitle',
+    heading: ['currencyBefore', 'currencyHeading', 'currencyAfter'],
+    guide: ['currencyGuideLeague', 'currencyGuideAmount', 'currencyGuideManual'],
+    details: 'currencyGuideDetails'
   }
 } as const
 

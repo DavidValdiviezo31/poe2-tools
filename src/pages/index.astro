@@ -6,7 +6,7 @@ import { tools } from '../lib/routes'
 ---
 
 <Layout tool='home'>
-  <div class='wrap relative grid gap-5 pb-16 sm:gap-6 md:grid-cols-3'>
+  <div class='wrap relative grid gap-5 pb-16 sm:grid-cols-2 sm:gap-6'>
     {Object.values(tools).map(({ href, icon: Icon, card, subtitle }) => (
       <a
         class='panel tool-card'

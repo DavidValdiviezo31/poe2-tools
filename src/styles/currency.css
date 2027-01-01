@@ -1,0 +1,127 @@
+.currency-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  padding-bottom: 64px;
+  align-items: start;
+}
+
+.currency-page .panel { min-width: 0; }
+.exchange-form { display: grid; gap: 20px; }
+.exchange-form .panel-title { margin: 0; }
+.exchange-field {
+  display: grid;
+  gap: 7px;
+  font-size: 0.85rem;
+  color: var(--color-ash);
+  min-width: 0;
+}
+
+.exchange-field select,
+.exchange-field input {
+  width: 100%;
+  min-width: 0;
+  padding: 0 12px;
+  min-height: 48px;
+  background: #101011;
+  color: var(--color-parchment);
+  border: 1px solid #544632;
+  border-radius: 7px;
+  font-size: 0.94rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.exchange-field input[aria-invalid='true'] { border-color: #ef977e; }
+.exchange-field select:disabled { opacity: 0.65; }
+.exchange-field select:not(:disabled) { cursor: pointer; }
+.exchange-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+  align-items: end;
+  gap: 10px;
+}
+
+.currency-select { position: relative; }
+.currency-select img {
+  position: absolute;
+  top: 8px;
+  left: 9px;
+  pointer-events: none;
+  object-fit: contain;
+}
+
+.currency-select:has(img:not([hidden])) select { padding-left: 46px; }
+.swap-currencies {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-bottom: 6px;
+  color: var(--color-gold);
+  border-radius: 50%;
+  border: 1px solid #6c5535;
+}
+
+.swap-currencies:hover { background: #dfb77320; }
+.manual-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.85rem;
+  cursor: pointer;
+  color: var(--color-ash);
+}
+
+.manual-toggle input { accent-color: var(--color-gold); }
+#exchange-error,
+#price-status { font-size: 0.85rem; color: #ffc29f; }
+.exchange-output {
+  display: grid;
+  gap: 18px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.exchange-price {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-height: 186px;
+  padding: 18px 10px;
+  background: radial-gradient(ellipse, #b78c3820, transparent 70%);
+}
+
+#result-art { object-fit: contain; }
+#converted {
+  color: var(--color-gold);
+  font: 600 clamp(2rem, 4vw, 3.5rem)/1.2 var(--font-serif);
+  font-variant-numeric: tabular-nums;
+  margin-top: 7px;
+}
+
+#result-name { color: var(--color-ash); font-size: 0.94rem; }
+#exchange-rate {
+  border-block: 1px solid #dfb77325;
+  padding-block: 14px;
+}
+
+#rate-line { font-size: 0.95rem; margin-top: 6px; }
+#quote-details,
+#next-refresh,
+.price-credit { color: var(--color-ash); font-size: 0.8rem; }
+#quote-details p + p { margin-top: 6px; }
+.price-credit { text-decoration: underline; text-underline-offset: 4px; }
+.price-credit:hover { color: var(--color-gold); }
+.exchange-output p:empty { display: none; }
+
+@media (max-width: 940px) {
+  .currency-page { grid-template-columns: minmax(0, 1fr); max-width: 620px; }
+}
+
+@media (max-width: 530px) {
+  .exchange-pair { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .swap-currencies { justify-self: end; margin: 0; transform: rotate(90deg); }
+  .swap-currencies:active:not(:disabled) { transform: rotate(90deg); }
+  .exchange-field input { font-size: 1rem; }
+  .exchange-form { gap: 14px; }
+}
