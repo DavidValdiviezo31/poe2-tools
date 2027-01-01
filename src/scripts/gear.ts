@@ -45,7 +45,10 @@ function showArt (img: HTMLImageElement, item?: Item) {
 function render () {
   hideTooltip()
   const result = simulateGear(gear, ui())
-  for (const button of pairs) button.setAttribute('aria-pressed', String(Number(button.dataset.set) === gear.active))
+  for (const button of pairs) {
+    const pressed = String(Number(button.dataset.set) === gear.active)
+    if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed)
+  }
   for (const button of buttons) {
     const slot = button.dataset.slot as Slot
     const item = gear.items[slot]
@@ -58,12 +61,15 @@ function render () {
     button.toggleAttribute('data-inactive', inactive)
     button.toggleAttribute('data-unavailable', unavailable)
     button.toggleAttribute('data-conflict', !!conflict)
-    button.dataset.rarity = item?.rarityId ?? ''
-    button.querySelector<HTMLElement>('.slot-alert')!.hidden = !conflict
-    button.querySelector('.slot-caption')!.textContent = caption
+    const rarity = item?.rarityId ?? ''
+    if (button.dataset.rarity !== rarity) button.dataset.rarity = rarity
+    button.querySelector('.slot-alert')!.toggleAttribute('hidden', !conflict)
+    const captionNode = button.querySelector('.slot-caption')!
+    if (captionNode.textContent !== caption) captionNode.textContent = caption
     const label = [caption, item?.name || item?.className, inactive && ui().gearInactive, conflict && ui().gearConflict].filter(Boolean).join(' · ')
-    button.title = item ? '' : label
-    button.setAttribute('aria-label', label)
+    const title = item ? '' : label
+    if (button.title !== title) button.title = title
+    if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
     showArt(button.querySelector('img')!, item)
   }
   const occupied = Object.keys(gear.items).length > 0
@@ -103,7 +109,9 @@ bindLibrary(() => gear, replace, ui)
 for (const button of buttons) button.addEventListener('click', () => open(button.dataset.slot as Slot))
 for (const button of pairs) {
   button.addEventListener('click', () => {
-    gear.active = Number(button.dataset.set) as WeaponSet
+    const next = Number(button.dataset.set) as WeaponSet
+    if (next === gear.active) return
+    gear.active = next
     save()
   })
 }

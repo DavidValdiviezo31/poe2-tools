@@ -143,12 +143,18 @@
 }
 
 .weapon-set {
+  /* Keep the indicator in sync with the instant grid swap. */
+  transition: none;
   grid-row: 1;
   border: 1px solid #655338;
   border-radius: 4px;
   font: 600 1rem/1 var(--font-serif);
   color: var(--color-ash);
   background: #111;
+}
+
+.weapon-set:active:not(:disabled) {
+  transform: none;
 }
 
 .weapon-set[aria-pressed='true'] {
