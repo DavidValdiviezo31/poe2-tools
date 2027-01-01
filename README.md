@@ -8,6 +8,10 @@ PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simul
 
 ## Changelog
 
+### 0.3.2 · 2027-01-01 · Equipment details
+
+- Equipment borders reflect item rarity. Hover over an equipped item or focus it with the keyboard to see its stats, requirements, modifiers and weapon DPS.
+
 ### 0.3.1 · 2027-01-01 · Weapon pair layout
 
 - The active pair occupies the large inner slots. Switching pairs moves the alternate weapons into those slots and the previous pair to the smaller outer slots.

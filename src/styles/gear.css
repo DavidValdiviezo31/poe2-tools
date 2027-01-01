@@ -51,19 +51,59 @@
 }
 
 .gear-slot[data-filled] {
-  border-color: color-mix(in srgb, var(--accent) 65%, #29231c);
+  --accent: var(--rarity, var(--color-gold));
+  border-color: var(--accent);
   background: radial-gradient(ellipse at center, color-mix(in srgb, var(--accent) 16%, #101011), #0a0a0b);
 }
 
-.gear-slot[data-rarity='normal'] { --accent: #e4e3de; }
-.gear-slot[data-rarity='magic'] { --accent: #9ba9ff; }
-.gear-slot[data-rarity='rare'] { --accent: #e8ce84; }
-.gear-slot[data-rarity='unique'] { --accent: #ed9258; }
-.gear-slot[data-slot='lifeFlask'] { --accent: #f48a89; }
-.gear-slot[data-slot='manaFlask'] { --accent: #8caaff; }
-.gear-slot[data-inactive] { opacity: 0.66; }
+.gear-slot[data-filled]:is(:hover, :focus-visible) {
+  box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+
+.gear-slot[data-slot='lifeFlask']:not([data-filled]) { --accent: #f48a89; }
+.gear-slot[data-slot='manaFlask']:not([data-filled]) { --accent: #8caaff; }
+.gear-slot[data-inactive]:not([data-conflict]) :is(img, .slot-icon) { opacity: 0.66; }
 .gear-slot[data-unavailable] { border-style: dashed; }
-.gear-slot[data-conflict] { border-color: #ec866c; opacity: 1; }
+
+.gear-tooltip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: min(320px, calc(100vw - 32px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--rarity, var(--color-gold));
+  border-radius: 8px;
+  background: #101011;
+  color: var(--color-parchment);
+  box-shadow: 0 10px 30px #000b;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.gear-tooltip header {
+  padding: 12px;
+  background: linear-gradient(color-mix(in srgb, var(--rarity, var(--color-gold)) 14%, transparent), transparent);
+  color: var(--color-ash);
+}
+
+.gear-tooltip strong {
+  display: block;
+  color: var(--rarity, var(--color-gold));
+  font: 600 1.14rem/1.3 var(--font-serif);
+}
+
+.gear-tooltip section {
+  margin-inline: 14px;
+  padding-block: 9px;
+  border-top: 1px solid #ffffff1a;
+}
+
+.gear-tooltip p + p { margin-top: 4px; }
+.gear-tooltip .tooltip-dps { color: var(--color-gold); font-weight: 600; }
 
 .slot-icon {
   width: min(6cqw, 34px);

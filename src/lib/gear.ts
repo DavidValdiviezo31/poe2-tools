@@ -115,13 +115,8 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
         requirements.set(id, req)
       }
     }
-    if (item.isWeapon && !['sceptres', 'wands', 'staves'].includes(item.classId!)) {
-      try {
-        weapons.push({ slot, dps: calculateItem(item, false, ui).total })
-      } catch (error) {
-        weapons.push({ slot, error: error instanceof Error ? error.message : ui.invalidWeapon })
-      }
-    }
+    const weapon = weaponDps(item, ui)
+    if (weapon) weapons.push({ slot, ...weapon })
     const triggered = slot.startsWith('charm') || slot.endsWith('Flask')
     const separate: ItemField[] = []
     for (const field of item.properties) {
@@ -151,4 +146,13 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     if (triggered || separate.length) effects.push({ slot, fields: separate })
   }
   return { capacity, conflicts, equipped, totals, requirements, effects, weapons }
+}
+
+export function weaponDps (item: Item, ui: Messages) {
+  if (!item.isWeapon || ['sceptres', 'wands', 'staves'].includes(item.classId!)) return
+  try {
+    return { dps: calculateItem(item, false, ui).total }
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : ui.invalidWeapon }
+  }
 }

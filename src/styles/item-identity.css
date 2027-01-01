@@ -1,5 +1,4 @@
 .item-identity {
-  --rarity: var(--color-ash);
   --art-width: 80px;
   --art-height: 96px;
   display: flex;
@@ -13,20 +12,8 @@
   background: radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--rarity) 12%, transparent), transparent 60%), #101011;
 }
 
-.item-identity[data-rarity='normal'] {
-  --rarity: #e4e3de;
-}
-
-.item-identity[data-rarity='magic'] {
-  --rarity: #9ba9ff;
-}
-
-.item-identity[data-rarity='rare'] {
-  --rarity: #e8ce84;
-}
-
-.item-identity[data-rarity='unique'] {
-  --rarity: #ed9258;
+.item-identity[data-rarity='unknown'] {
+  --rarity: var(--color-ash);
 }
 
 .base-art {

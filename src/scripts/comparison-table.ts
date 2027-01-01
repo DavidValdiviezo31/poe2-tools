@@ -2,6 +2,7 @@ import { compareItems, costPerGain, groups, type ComparisonRow } from '../lib/co
 import type { Item } from '../lib/item'
 import { statLabels } from '../i18n/stats'
 import { messages, type Language } from '../i18n'
+import { statAccent } from './stat-accent'
 
 const table = document.querySelector<HTMLTableElement>('#comparison')!
 const hint = document.querySelector<HTMLElement>('#item-hint')!
@@ -21,36 +22,6 @@ let candidate: Item | undefined
 let gains: ComparisonRow[] = []
 let locale: Language = 'en'
 let selected = 'allStats'
-
-const accentColors: Record<string, string> = {
-  fire: 'var(--fire)',
-  cold: 'var(--cold)',
-  lightning: 'var(--lightning)',
-  chaos: 'var(--chaos)',
-  elemental: 'var(--elemental)',
-  physical: 'var(--physical)',
-  life: '#f48a89',
-  lifeRecovered: '#f48a89',
-  strength: '#e89a80',
-  dexterity: '#96c88c',
-  intelligence: '#8cbbf5',
-  mana: '#8caaff',
-  manaRecovered: '#8caaff',
-  energyShield: '#9fc7db',
-  armour: '#ccab87',
-  evasion: '#98c6aa',
-  spirit: '#dbc98d',
-  criticalChance: '#dcacdb',
-  attacksPerSecond: '#dabf90',
-  attackSpeed: '#dabf90',
-  castSpeed: '#dabf90',
-  movementSpeed: '#b4d6c8'
-}
-
-function accentFor (row: ComparisonRow) {
-  const type = row.id?.split('.').at(-1)?.replace(/Resistance$/, '')
-  return type && Object.hasOwn(accentColors, type) ? accentColors[type] : undefined
-}
 
 function changeType (row: ComparisonRow) {
   if (!row.different) return 'same'
@@ -188,7 +159,7 @@ export function renderComparison (a: Item | undefined, b: Item | undefined, lang
       const tr = body.insertRow()
       tr.dataset.stat = row.id ?? 'effect'
       tr.dataset.change = changeType(row)
-      const accent = accentFor(row)
+      const accent = statAccent(row.id)
       if (accent) {
         tr.dataset.accent = ''
         tr.style.setProperty('--accent', accent)

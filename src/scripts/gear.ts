@@ -7,6 +7,7 @@ import { statLabels } from '../i18n/stats'
 import { bindEditor } from './gear-editor'
 import { bindLibrary, persistGear, restoreGear } from './gear-library'
 import { renderReport } from './gear-report'
+import { bindGearTooltip } from './gear-tooltip'
 
 let gear = restoreGear() ?? emptyGear()
 let language: Language = 'en'
@@ -18,6 +19,7 @@ const profileError = document.querySelector<HTMLElement>('#profile-error')!
 const inputs = document.querySelectorAll<HTMLInputElement>('[data-profile]')
 const pairs = document.querySelectorAll<HTMLButtonElement>('[data-set]')
 const buttons = document.querySelectorAll<HTMLButtonElement>('[data-slot]')
+const hideTooltip = bindGearTooltip(buttons, () => gear, () => language)
 const artwork = new WeakMap<HTMLImageElement, Item>()
 
 function showArt (img: HTMLImageElement, item?: Item) {
@@ -41,6 +43,7 @@ function showArt (img: HTMLImageElement, item?: Item) {
 }
 
 function render () {
+  hideTooltip()
   const result = simulateGear(gear, ui())
   for (const button of pairs) button.setAttribute('aria-pressed', String(Number(button.dataset.set) === gear.active))
   for (const button of buttons) {
@@ -58,8 +61,9 @@ function render () {
     button.dataset.rarity = item?.rarityId ?? ''
     button.querySelector<HTMLElement>('.slot-alert')!.hidden = !conflict
     button.querySelector('.slot-caption')!.textContent = caption
-    button.title = [caption, item?.name || item?.className, inactive && ui().gearInactive, conflict && ui().gearConflict].filter(Boolean).join(' · ')
-    button.setAttribute('aria-label', button.title)
+    const label = [caption, item?.name || item?.className, inactive && ui().gearInactive, conflict && ui().gearConflict].filter(Boolean).join(' · ')
+    button.title = item ? '' : label
+    button.setAttribute('aria-label', label)
     showArt(button.querySelector('img')!, item)
   }
   const occupied = Object.keys(gear.items).length > 0

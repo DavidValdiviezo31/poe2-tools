@@ -8,6 +8,10 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.3.2 · 2027-01-01 · Detalles del equipo
+
+- Los bordes del equipo indican la rareza de cada objeto. Pasa el cursor sobre un objeto equipado o selecciónalo con el teclado para ver sus estadísticas, requisitos, modificadores y DPS de arma.
+
 ### 0.3.1 · 2027-01-01 · Distribución de las armas
 
 - La pareja activa ocupa las ranuras grandes interiores. Al cambiar de pareja, las armas alternativas pasan al interior y las anteriores a las ranuras pequeñas de los extremos.
