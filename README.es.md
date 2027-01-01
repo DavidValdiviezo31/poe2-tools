@@ -8,6 +8,10 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.3.1 · 2027-01-01 · Distribución de las armas
+
+- La pareja activa ocupa las ranuras grandes interiores. Al cambiar de pareja, las armas alternativas pasan al interior y las anteriores a las ranuras pequeñas de los extremos.
+
 ### 0.3.0 · 2027-01-01 · Simulador de equipo
 
 - Crea un equipo con 17 ranuras, dos parejas de armas seleccionables y un tablero común.
@@ -116,7 +120,7 @@ El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluid
 
 Abre [Sets](http://localhost:4321/poe2-tools/sets/) y selecciona una ranura. Pega un objeto y pulsa **Equipar** o Ctrl+Enter. También puedes usar **Abrir en Sets** desde Objetos y elegir el destino. **Set de ejemplo** rellena un tablero vacío.
 
-Cambia entre I y II para elegir las armas activas. El carcaj requiere un arco y el cinturón determina las ranuras de viales disponibles. Las piezas incompatibles siguen visibles y quedan fuera de los totales. Pulsa cualquier total para consultar los aportes de cada pieza.
+Pulsa I o II sobre cualquiera de las manos para cambiar de pareja. Las ranuras grandes interiores muestran las armas activas y las pequeñas de los extremos contienen la pareja alternativa. El carcaj requiere un arco y el cinturón determina las ranuras de viales disponibles. Las piezas incompatibles siguen visibles y quedan fuera de los totales. Pulsa cualquier total para consultar los aportes de cada pieza.
 
 **Datos del personaje** comprueba el nivel y los atributos base frente a los requisitos más altos del equipo. Los objetivos de resistencia se calculan sobre los aportes del equipo. Los modificadores locales y los efectos de activación aparecen por separado. El simulador calcula el DPS de cada mano.
 

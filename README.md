@@ -8,6 +8,10 @@ PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simul
 
 ## Changelog
 
+### 0.3.1 · 2027-01-01 · Weapon pair layout
+
+- The active pair occupies the large inner slots. Switching pairs moves the alternate weapons into those slots and the previous pair to the smaller outer slots.
+
 ### 0.3.0 · 2027-01-01 · Gear simulator
 
 - Build one loadout with 17 slots, two selectable weapon pairs and a shared equipment board.
@@ -116,7 +120,7 @@ The module `src/lib/item-text/fields.ts` parses individual fields, including inl
 
 Open [Sets](http://localhost:4321/poe2-tools/sets/) and select an equipment slot. Paste an item and choose **Equip** or press Ctrl+Enter. You can also use **Open in Sets** in Items and choose a destination. **Example set** fills an empty board.
 
-Switch between I and II to change the active weapons. A quiver needs a bow and the belt determines the available charm slots. Conflicting items remain visible and are excluded from the totals. Select a total to see each contribution.
+Select I or II above either hand to switch weapon pairs. The large inner slots show the active pair. The smaller outer slots hold the alternate pair. A quiver needs a bow and the belt determines the available charm slots. Conflicting items remain visible and are excluded from the totals. Select a total to see each contribution.
 
 **Character settings** checks level and base attributes against the highest equipped requirements. Resistance targets are measured against gear contributions. Local modifiers and triggered effects appear separately. The simulator calculates weapon DPS per hand.
 

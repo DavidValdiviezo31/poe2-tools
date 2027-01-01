@@ -117,12 +117,13 @@
   border-color: var(--color-gold);
 }
 
-[data-set='1'] { grid-column: 1 / 8; }
-[data-set='2'] { grid-column: 16 / 23; }
-[data-slot='main1'] { grid-area: 2 / 4 / 9 / 8; }
-[data-slot='off1'] { grid-area: 2 / 1 / 7 / 4; }
-[data-slot='main2'] { grid-area: 2 / 16 / 9 / 20; }
-[data-slot='off2'] { grid-area: 2 / 20 / 7 / 23; }
+/* Each hand stays on its own side. Only the active pair occupies the inner frames. */
+[data-hand='main'] { grid-column: 4 / 8; }
+[data-hand='off'] { grid-column: 16 / 20; }
+[data-hand='main']:is([data-inactive], [aria-pressed='false']) { grid-column: 1 / 4; }
+[data-hand='off']:is([data-inactive], [aria-pressed='false']) { grid-column: 20 / 23; }
+.gear-slot[data-hand] { grid-row: 2 / 9; }
+.gear-slot[data-hand][data-inactive] { grid-row: 2 / 7; }
 [data-slot='helmet'] { grid-area: 1 / 10 / 5 / 14; }
 [data-slot='body'] { grid-area: 5 / 10 / 11 / 14; }
 [data-slot='amulet'] { grid-area: 3 / 14 / 6 / 16; }
@@ -137,7 +138,7 @@
 [data-slot='charm2'] { grid-area: 14 / 11 / 17 / 13; }
 [data-slot='charm3'] { grid-area: 14 / 13 / 17 / 15; }
 
-.gear-slot:is([data-slot^='ring'], [data-slot^='charm'], [data-slot$='Flask'], [data-slot='amulet'], [data-slot='belt'], [data-pair]) .slot-caption {
+.gear-slot:is([data-slot^='ring'], [data-slot^='charm'], [data-slot$='Flask'], [data-slot='amulet'], [data-slot='belt'], [data-hand]) .slot-caption {
   display: none;
 }
 

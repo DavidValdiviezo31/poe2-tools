@@ -35,21 +35,25 @@ const icons = {
         <button id='library-button' class='quiet'><FolderOpen size={17} /><span data-i18n='gearSaved'>{en.gearSaved}</span></button>
       </div>
       <div class='gear-board'>
-        {([1, 2] as const).map(set => (
-          <button class='weapon-set' data-set={set} aria-pressed={set === 1}>
-            <span class='sr-only' data-i18n='gearWeapons'>{en.gearWeapons}</span>
-            {set === 1 ? 'I' : 'II'}
-          </button>
-        ))}
         {slots.map(slot => {
           const Icon = icons[slot]
+          const pair = weaponSet(slot)
+          const hand = pair ? (slot.startsWith('main') ? 'main' : 'off') : undefined
           return (
-            <button class='gear-slot' data-slot={slot} data-pair={weaponSet(slot)} aria-label={en.gearSlots[slot]}>
-              <Icon class='slot-icon' aria-hidden='true' />
-              <img alt='' referrerpolicy='no-referrer' hidden />
-              <span class='slot-caption'>{en.gearSlots[slot]}</span>
-              <span class='slot-alert' hidden><TriangleAlert size={16} /></span>
-            </button>
+            <>
+              {pair && (
+                <button class='weapon-set' data-set={pair} data-hand={hand} aria-pressed={pair === 1}>
+                  <span class='sr-only' data-i18n='gearSelectPair'>{en.gearSelectPair}</span>
+                  {pair === 1 ? 'I' : 'II'}
+                </button>
+              )}
+              <button class='gear-slot' data-slot={slot} data-hand={hand} data-inactive={pair === 2} aria-label={en.gearSlots[slot]}>
+                <Icon class='slot-icon' aria-hidden='true' />
+                <img alt='' referrerpolicy='no-referrer' hidden />
+                <span class='slot-caption'>{en.gearSlots[slot]}</span>
+                <span class='slot-alert' hidden><TriangleAlert size={16} /></span>
+              </button>
+            </>
           )
         })}
       </div>
