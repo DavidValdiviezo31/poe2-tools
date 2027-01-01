@@ -233,6 +233,13 @@
   margin-top: 8px;
 }
 
+#conflicts button {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+#conflicts button:hover { color: var(--color-parchment); }
+
 .gear-stats h3 {
   margin-block: 15px 8px;
   color: var(--color-gold);
@@ -261,6 +268,7 @@
 .gear-profile legend { color: var(--color-gold); margin-block: 10px; }
 .gear-profile label { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 5px; }
 .gear-profile input { width: 86px; }
+.gear-profile input[aria-invalid='true'] { border-color: #ec866c; }
 .gear-profile input,
 #set-name,
 #slot-choice {

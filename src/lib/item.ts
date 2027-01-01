@@ -56,7 +56,7 @@ export function readItem (data: string, ui: Messages = messages.en, context: 'it
       other.push(readEffect({ raw }, text))
     } else {
       const modifier = readModifier(raw, text)
-      if (header && names.length < 2 && !modifier.id && (rarity || !modifier.rolls)) {
+      if (header && names.length < 2 && !modifier.id && !modifier.values && (rarity || !modifier.rolls)) {
         names.push(raw)
       } else {
         header = false

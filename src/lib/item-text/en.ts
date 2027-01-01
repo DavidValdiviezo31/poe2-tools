@@ -78,6 +78,14 @@ export const english: ItemText = {
     dexterity: 'dexterity',
     intelligence: 'intelligence'
   },
+  pairedStats: {
+    'to fire and cold resistances': ['fireResistance', 'coldResistance'],
+    'to fire and lightning resistances': ['fireResistance', 'lightningResistance'],
+    'to cold and lightning resistances': ['coldResistance', 'lightningResistance'],
+    'to strength and dexterity': ['strength', 'dexterity'],
+    'to strength and intelligence': ['strength', 'intelligence'],
+    'to dexterity and intelligence': ['dexterity', 'intelligence']
+  },
   modifiers: {
     'to all attributes': 'allAttributes',
     'to armour': 'armour',
@@ -104,7 +112,7 @@ export const english: ItemText = {
   currentCharges: /^Currently has (\d+) Charges?$/i,
   chargeUse: /^Consumes (\d+) of (\d+) Charges? on use$/i,
   charmSlots: /^Has (\d+) Charm Slots?$/i,
-  extraCharmSlots: /^\+(\d+) to Charm Slots?$/i,
+  extraCharmSlots: /^(?:Has )?\+(\d+) (?:to )?Charm Slots?$/i,
   reducedStats: {
     recoveryRate: /^([\d.]+)% reduced recovery rate$/i,
     chargesPerUse: /^([\d.]+)% reduced charges per use$/i

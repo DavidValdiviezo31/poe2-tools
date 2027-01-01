@@ -8,6 +8,12 @@ PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simul
 
 ## Changelog
 
+### 0.3.4 · 2027-01-01 · Gear simulator review
+
+- Count paired attributes and resistances, respect weapon restrictions and include extra charm slots from active equipment.
+- Paste onto a focused slot, open the editor from a conflict and inspect available values alongside targets.
+- Validate character settings and saved sets, and protect the current equipment from late file imports.
+
 ### 0.3.3 · 2027-01-01 · Weapon pair switching
 
 - Weapon pair indicators now update in the same frame as the weapons. Selecting the active pair skips redundant updates.
@@ -126,13 +132,13 @@ The module `src/lib/item-text/fields.ts` parses individual fields, including inl
 
 ## Gear simulator
 
-Open [Sets](http://localhost:4321/poe2-tools/sets/) and select an equipment slot. Paste an item and choose **Equip** or press Ctrl+Enter. You can also use **Open in Sets** in Items and choose a destination. **Example set** fills an empty board.
+Open [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) and select an equipment slot. Paste an item and choose **Equip** or press Ctrl+Enter. You can also paste on a focused slot to open the editor or use **Open in Sets** in Items and choose a destination. **Example set** fills an empty board.
 
 Select I or II above either hand to switch weapon pairs. The large inner slots show the active pair. The smaller outer slots hold the alternate pair. A quiver needs a bow and the belt determines the available charm slots. Conflicting items remain visible and are excluded from the totals. Select a total to see each contribution.
 
 **Character settings** checks level and base attributes against the highest equipped requirements. Resistance targets are measured against gear contributions. Local modifiers and triggered effects appear separately. The simulator calculates weapon DPS per hand.
 
-The current equipment is stored locally. **Saved sets** supports named copies, loading, deletion and JSON import/export. The versioned format in `src/lib/gear-file.ts` stores the item text, active pair and profile. The simulator in `src/lib/gear.ts` recalculates the results from the original text.
+The current equipment is stored locally. **Saved sets** supports named copies, loading, deletion and JSON import/export. The versioned format in `src/lib/gear-file.ts` stores the item text, active pair and profile. The simulator in `src/lib/gear.ts` recalculates the results from the original text. The [roadmap](ROADMAP.md) documents options for future character imports.
 
 ## Calculation and history
 

@@ -1,4 +1,4 @@
-import { accepts, maxItemLength, slots, type Slot, type Gear } from '../lib/gear'
+import { accepts, maxItemLength, type Slot, type Gear } from '../lib/gear'
 import { readItem, type Item } from '../lib/item'
 import type { Messages } from '../i18n'
 
@@ -29,24 +29,27 @@ export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) 
     error.textContent = ''
   }
 
-  function open (target: Slot, incoming?: Item) {
-    transfer = !!incoming
+  function open (target: Slot, data?: string, options?: Slot[]) {
+    revision++
+    transfer = !!options
     slot = target
     choice.hidden = !transfer
     select.replaceChildren()
-    if (incoming) {
-      for (const key of slots.filter(key => accepts(key, incoming))) {
-        select.add(new Option(translations().gearSlots[key], key))
+    if (options) {
+      for (const key of options) {
+        const current = gear().items[key]
+        const caption = translations().gearSlots[key]
+        select.add(new Option(current ? `${caption} · ${current.name || current.className}` : caption, key))
       }
       select.value = target
     }
-    input.value = incoming?.data ?? gear().items[slot]?.data ?? ''
+    input.value = data ?? gear().items[slot]?.data ?? ''
     refresh()
     dialog.showModal()
     if (transfer) select.focus()
     else {
       input.focus()
-      input.select()
+      if (!data) input.select()
     }
   }
 
@@ -96,7 +99,7 @@ export function bindEditor (gear: () => Gear, update: (slot: Slot, item?: Item) 
         error.textContent = ui.gearWrongSlot
         return
       }
-      update(slot, item)
+      if (item.data !== gear().items[slot]?.data) update(slot, item)
       dialog.close()
     } catch (reason) {
       error.textContent = reason instanceof Error ? reason.message : ui.invalidItem

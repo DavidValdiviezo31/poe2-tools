@@ -80,7 +80,7 @@ const icons = {
             {profileKeys.slice(index * 4, index * 4 + 4).map(id => (
               <label>
                 <span data-stat-label={id}>{statLabels.en[id]}</span>
-                <input type='number' min='0' max='99999' step='1' placeholder='—' data-profile={id} />
+                <input type='number' min='0' max='99999' step='1' placeholder='—' data-profile={id} aria-describedby='profile-error' />
               </label>
             ))}
           </fieldset>

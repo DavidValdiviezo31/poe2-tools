@@ -51,6 +51,10 @@ Cada ficha permite **abrir cualquier objeto**. Desde la versión 0.2.3, la compa
 
 **Avance 3.1 · Simulador de equipo (0.3.0)**. Crea un set con dos parejas de armas I y II, equipo compartido, frascos y viales. Cada ranura acepta texto pegado o una pieza enviada desde Objetos. El simulador guarda el equipo actual, permite guardar copias con nombre e importar y exportar JSON.
 
+**Importación de personajes · Investigación**. La opción compatible con GitHub Pages es leer localmente el código de Path of Building 2. En Path of Building, seleccionar el personaje, importar con **Items and Skills** y generar el código de la build. El código contiene XML comprimido. Para incorporarlo a Sets, leer el conjunto de objetos seleccionado, resolver las referencias de cada ranura y mostrar una vista previa de ambos pares de armas y las piezas compartidas. Indicar las piezas que no se puedan interpretar, incluidas las ranuras adicionales. Validar el tamaño, los identificadores y los datos antes de sustituir el set. Conservar el JSON de PoE2 Tools para guardar y recuperar el equipo.
+
+La alternativa directa usa el permiso `account:characters` y los endpoints `GET /character/poe2` y `GET /character/poe2/<nombre>`. El segundo devuelve `character.equipment`. Para una web se requiere registrar la aplicación y gestionar OAuth en un servidor que proteja las credenciales. GGG indica que actualmente no procesa solicitudes nuevas. [API de personajes](https://www.pathofexile.com/developer/docs/reference) · [Registro de aplicaciones](https://www.pathofexile.com/developer/docs) · [OAuth](https://www.pathofexile.com/developer/docs/authorization) · [Importación y exportación de Path of Building 2](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/dev/src/Classes/ImportTab.lua)
+
 **Avance 3.2 · Comparación de sets**. Duplicar A en B, sustituir piezas o cargar dos sets independientes. Mostrar los cambios por estadística y la contribución de cada pieza.
 
 | Zona | Ranuras |

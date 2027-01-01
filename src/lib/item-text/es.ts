@@ -90,6 +90,14 @@ export const spanish: ItemText = {
     destreza: 'dexterity',
     inteligencia: 'intelligence'
   },
+  pairedStats: {
+    'a las resistencias al fuego y al hielo': ['fireResistance', 'coldResistance'],
+    'a las resistencias al fuego y al rayo': ['fireResistance', 'lightningResistance'],
+    'a las resistencias al hielo y al rayo': ['coldResistance', 'lightningResistance'],
+    'a la fuerza y a la destreza': ['strength', 'dexterity'],
+    'a la fuerza y a la inteligencia': ['strength', 'intelligence'],
+    'a la destreza y a la inteligencia': ['dexterity', 'intelligence']
+  },
   modifiers: {
     'a todos los atributos': 'allAttributes',
     'a la armadura': 'armour',
@@ -116,7 +124,7 @@ export const spanish: ItemText = {
   currentCharges: /^Actualmente tiene (\d+) cargas?$/i,
   chargeUse: /^Consume (\d+) de (\d+) cargas? (?:cuando lo usas|al usarlo)$/i,
   charmSlots: /^Tiene (\d+) (?:espacios?|ranuras?) (?:para|de) viales?$/i,
-  extraCharmSlots: /^\+(\d+) a (?:los espacios|las ranuras) (?:para|de) viales?$/i,
+  extraCharmSlots: /^(?:Tiene )?\+(\d+) (?:a (?:los espacios|las ranuras) |(?:espacios?|ranuras?) )(?:para|de) viales?$/i,
   reducedStats: {
     recoveryRate: /^velocidad de recuperación reducida un ([\d.]+)%$/i,
     chargesPerUse: /^cargas reducidas un ([\d.]+)% por cada uso$/i

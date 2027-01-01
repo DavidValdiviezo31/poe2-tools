@@ -8,6 +8,12 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.3.4 · 2027-01-01 · Revisión del simulador de equipo
+
+- Se suman los atributos y resistencias dobles, se revisa la compatibilidad de armas y se cuentan las ranuras de viales adicionales del equipo activo.
+- Puedes pegar sobre una ranura enfocada, abrir el editor desde un conflicto y consultar los valores disponibles junto a sus objetivos.
+- Se validan los datos del personaje y los sets guardados. Las importaciones pendientes se descartan al cerrar la ventana.
+
 ### 0.3.3 · 2027-01-01 · Cambio de pareja de armas
 
 - Los indicadores cambian al mismo tiempo que las armas. Seleccionar la pareja activa evita actualizaciones innecesarias.
@@ -126,13 +132,13 @@ El módulo `src/lib/item-text/fields.ts` interpreta campos individuales, incluid
 
 ## Simulador de equipo
 
-Abre [Sets](http://localhost:4321/poe2-tools/sets/) y selecciona una ranura. Pega un objeto y pulsa **Equipar** o Ctrl+Enter. También puedes usar **Abrir en Sets** desde Objetos y elegir el destino. **Set de ejemplo** rellena un tablero vacío.
+Abre [Sets](https://davidvaldiviezo31.github.io/poe2-tools/sets/) y selecciona una ranura. Pega un objeto y pulsa **Equipar** o Ctrl+Enter. También puedes pegar sobre una ranura enfocada para abrir el editor o usar **Abrir en Sets** desde Objetos y elegir el destino. **Set de ejemplo** rellena un tablero vacío.
 
 Pulsa I o II sobre cualquiera de las manos para cambiar de pareja. Las ranuras grandes interiores muestran las armas activas y las pequeñas de los extremos contienen la pareja alternativa. El carcaj requiere un arco y el cinturón determina las ranuras de viales disponibles. Las piezas incompatibles siguen visibles y quedan fuera de los totales. Pulsa cualquier total para consultar los aportes de cada pieza.
 
 **Datos del personaje** comprueba el nivel y los atributos base frente a los requisitos más altos del equipo. Los objetivos de resistencia se calculan sobre los aportes del equipo. Los modificadores locales y los efectos de activación aparecen por separado. El simulador calcula el DPS de cada mano.
 
-El equipo actual se guarda en el navegador. **Sets guardados** permite crear copias con nombre, cargarlas, eliminarlas e importar o exportar archivos JSON. El formato de `src/lib/gear-file.ts` conserva el texto de cada objeto, la pareja activa y los datos del personaje. El simulador de `src/lib/gear.ts` recalcula los resultados a partir del texto original.
+El equipo actual se guarda en el navegador. **Sets guardados** permite crear copias con nombre, cargarlas, eliminarlas e importar o exportar archivos JSON. El formato de `src/lib/gear-file.ts` conserva el texto de cada objeto, la pareja activa y los datos del personaje. El simulador de `src/lib/gear.ts` recalcula los resultados a partir del texto original. El [roadmap](ROADMAP.md) documenta opciones para una futura importación de personajes.
 
 ## Cálculo e historial
 

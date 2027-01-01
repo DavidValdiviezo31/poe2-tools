@@ -13,6 +13,7 @@ export interface ItemText {
   requirements: RegExp
   requirementNames: Record<string, string>
   modifiers: Record<string, string>
+  pairedStats: Record<string, [string, string]>
   metadata: RegExp
   speed: RegExp
   damage: RegExp

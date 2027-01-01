@@ -8,6 +8,16 @@ const compare = (a, b) => compareItems(readItem(a), readItem(b))
 const bow = stats => `Item Class: Bows\n--------\n${stats}`
 const ring = stats => `Item Class: Rings\n--------\n${stats}`
 
+test('paired modifiers retain units and scope when compared across languages', () => {
+  const a = ring('+12% to Fire and Cold Resistances (implicit)\n+8 to Strength and Dexterity')
+  const b = 'Clase de objeto: Anillos\n+16% a las resistencias al fuego y al hielo (implícito)\n+10 a la fuerza y a la destreza'
+  const { rows } = compare(a, b)
+  const mods = rows.filter(row => row.group === 'modifiers')
+  assert.deepEqual(mods.map(row => [row.id, row.change, row.a.percent]), [
+    ['fireResistance', 4, true], ['coldResistance', 4, true], ['strength', 2, false], ['dexterity', 2, false]
+  ])
+})
+
 test('compares DPS and damage ranges across languages in both directions', () => {
   const a = bow('Physical Damage: 100-300\nAttacks per Second: 1')
   const b = 'Clase de objeto: Arcos\n--------\nDaño físico: 100-320\nDaño de fuego: 10-30\nAtaques por segundo: 1'

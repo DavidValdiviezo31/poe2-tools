@@ -10,6 +10,7 @@ import { renderReport } from './gear-report'
 import { bindGearTooltip } from './gear-tooltip'
 
 let gear = restoreGear() ?? emptyGear()
+let result: ReturnType<typeof simulateGear>
 let language: Language = 'en'
 const ui = () => messages[language]
 const notice = document.querySelector('#gear-notice')!
@@ -42,9 +43,15 @@ function showArt (img: HTMLImageElement, item?: Item) {
   })
 }
 
+function refreshReport () {
+  reset.hidden = !Object.keys(gear.items).length && !Object.keys(gear.profile).length
+  renderReport(gear, result, language, open)
+}
+
 function render () {
+  result = simulateGear(gear, ui())
+  refreshReport()
   hideTooltip()
-  const result = simulateGear(gear, ui())
   for (const button of pairs) {
     const pressed = String(Number(button.dataset.set) === gear.active)
     if (button.getAttribute('aria-pressed') !== pressed) button.setAttribute('aria-pressed', pressed)
@@ -72,21 +79,18 @@ function render () {
     if (button.getAttribute('aria-label') !== label) button.setAttribute('aria-label', label)
     showArt(button.querySelector('img')!, item)
   }
-  const occupied = Object.keys(gear.items).length > 0
-  example.hidden = occupied
-  reset.hidden = !occupied && !Object.keys(gear.profile).length
-  renderReport(gear, result, language)
+  example.hidden = !!Object.keys(gear.items).length
 }
 
 function save () {
   notice.textContent = persistGear(gear) ? '' : ui().gearStorage
-  render()
 }
 
 function syncProfile () {
   for (const input of inputs) {
     const id = input.dataset.profile as keyof Gear['profile']
     input.value = String(gear.profile[id] ?? '')
+    input.removeAttribute('aria-invalid')
   }
   profileError.hidden = true
 }
@@ -96,6 +100,7 @@ function replace (next: Gear) {
   gear = next
   syncProfile()
   save()
+  render()
   return true
 }
 
@@ -103,26 +108,42 @@ const open = bindEditor(() => gear, (slot, item) => {
   if (item) gear.items[slot] = item
   else delete gear.items[slot]
   save()
+  render()
 }, ui)
 bindLibrary(() => gear, replace, ui)
 
-for (const button of buttons) button.addEventListener('click', () => open(button.dataset.slot as Slot))
+for (const button of buttons) {
+  const slot = button.dataset.slot as Slot
+  button.addEventListener('click', () => open(slot))
+  button.addEventListener('paste', event => {
+    const data = event.clipboardData?.getData('text/plain')
+    if (!data?.trim()) return
+    event.preventDefault()
+    open(slot, data)
+  })
+}
 for (const button of pairs) {
   button.addEventListener('click', () => {
     const next = Number(button.dataset.set) as WeaponSet
     if (next === gear.active) return
     gear.active = next
     save()
+    render()
   })
 }
 for (const input of inputs) {
+  const id = input.dataset.profile as keyof Gear['profile']
   input.addEventListener('input', () => {
-    const id = input.dataset.profile as keyof Gear['profile']
     profileError.hidden = Array.from(inputs).every(field => field.validity.valid)
-    if (!input.validity.valid) return
-    if (input.value) gear.profile[id] = Number(input.value)
+    const valid = input.validity.valid
+    if (valid) input.removeAttribute('aria-invalid')
+    else input.setAttribute('aria-invalid', 'true')
+    const next = valid && input.value ? input.valueAsNumber : undefined
+    if (next === gear.profile[id]) return
+    if (next !== undefined) gear.profile[id] = next
     else delete gear.profile[id]
     save()
+    refreshReport()
   })
 }
 for (const button of document.querySelectorAll('[data-close]')) {
@@ -142,18 +163,24 @@ initializeLanguage(next => {
 syncProfile()
 
 function receiveItem () {
+  let data: string | null
   try {
-    const data = sessionStorage.getItem(transferKey)
+    data = sessionStorage.getItem(transferKey)
     if (!data) return
     sessionStorage.removeItem(transferKey)
+  } catch {
+    notice.textContent = ui().gearStorage
+    return
+  }
+  try {
     const item = readItem(data, ui())
     const options = slots.filter(slot => accepts(slot, item))
     const preferred = options.filter(slot => !weaponSet(slot) || weaponSet(slot) === gear.active)
     const slot = preferred.find(key => !gear.items[key]) ?? preferred[0] ?? options[0]
-    if (slot) open(slot, item)
+    if (slot) open(slot, item.data, options)
     else notice.textContent = ui().gearUnsupported
   } catch {
-    notice.textContent = ui().gearStorage
+    notice.textContent = ui().invalidItem
   }
 }
 

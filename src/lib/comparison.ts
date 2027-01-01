@@ -82,7 +82,15 @@ function fieldsFor (item: ComparedItem | undefined, group: Group, weapon: Weapon
   for (const field of item[group]) {
     if (field.damageType && weapon.damage) continue
     if (field.values) {
-      for (const [id, value] of Object.entries(field.values)) fields.push({ id, value, raw: field.raw })
+      for (const [id, value] of Object.entries(field.values)) {
+        const stat: Stat = { id, value, raw: field.raw }
+        if (group === 'modifiers') {
+          stat.implicit = field.implicit
+          stat.scope = field.scope
+          stat.percent = field.raw.includes('%')
+        }
+        fields.push(stat)
+      }
     } else if (field.damageType === 'elemental' && field.ranges) {
       // Match labelled elemental rolls against separate damage lines in the other item.
       for (const range of field.ranges) {

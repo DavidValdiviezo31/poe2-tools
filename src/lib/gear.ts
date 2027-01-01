@@ -57,16 +57,30 @@ function handConflict (main?: Item, off?: Item) {
   if (off.classId === 'quivers') return main?.classId === 'bows' ? undefined : 'needsBow'
   if (!main) return
   if (twoHanded.includes(main.classId!)) return 'twoHands'
+  if (main.classId === 'claws' || off.classId === 'claws') {
+    return main.classId === off.classId ? undefined : 'claws'
+  }
   if (!off.isWeapon) return
   if (main.classId === 'sceptres' && off.classId === 'sceptres') return 'twoSceptres'
-  if (main.classId === 'wands' || off.classId === 'wands' || main.classId === 'spears' || off.classId === 'spears') return 'noDual'
+  if (main.classId === 'sceptres' || off.classId === 'sceptres') return
+  const single = ['wands', 'spears', 'flails']
+  if (single.includes(main.classId!) || single.includes(off.classId!)) return 'noDual'
 }
 
-function charmCapacity (belt?: Item) {
-  if (!belt) return 0
-  const base = belt.properties.find(field => field.id === 'charmSlots')?.value ?? 0
-  const extra = belt.modifiers.reduce((sum, field) => sum + (field.id === 'extraCharmSlots' ? field.value ?? 0 : 0), 0)
-  return Math.min(3, Math.max(0, Math.floor(base + extra)))
+export function isTriggered (slot: Slot) {
+  return slot.startsWith('charm') || slot.endsWith('Flask')
+}
+
+function charmCapacity (items: Gear['items'], activeSlots: Slot[]) {
+  if (!items.belt) return 0
+  let count = items.belt.properties.find(field => field.id === 'charmSlots')?.value ?? 0
+  for (const slot of activeSlots) {
+    if (isTriggered(slot)) continue
+    for (const field of items[slot]!.modifiers) {
+      if (field.id === 'extraCharmSlots') count += field.value ?? 0
+    }
+  }
+  return Math.min(3, Math.max(0, Math.floor(count)))
 }
 
 const flat = ['life', 'mana', 'spirit', 'armour', 'evasion', 'energyShield', ...attributes]
@@ -80,12 +94,13 @@ export interface Total {
 
 export function simulateGear (gear: Gear, ui: Messages = messages.en) {
   const { items, active } = gear
-  const capacity = charmCapacity(items.belt)
   const conflicts: Partial<Record<Slot, string>> = {}
   for (const set of [1, 2] as const) {
     const issue = handConflict(items[`main${set}`], items[`off${set}`])
     if (issue) conflicts[`off${set}`] = issue
   }
+  const activeSlots = slots.filter(slot => items[slot] && !conflicts[slot] && (!weaponSet(slot) || weaponSet(slot) === active))
+  const capacity = charmCapacity(items, activeSlots)
   for (const index of [1, 2, 3] as const) {
     if (index > capacity && items[`charm${index}`]) conflicts[`charm${index}`] = 'noCharmSlot'
   }
@@ -93,7 +108,7 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
   const requirements = new Map<string, Total>()
   const effects: { slot: Slot; fields: ItemField[] }[] = []
   const weapons: { slot: Slot; dps?: number; error?: string }[] = []
-  const equipped: Slot[] = []
+  const equipped = activeSlots.filter(slot => !conflicts[slot])
 
   function add (id: string, slot: Slot, value: number) {
     const total = totals.get(id) ?? { id, value: 0, parts: [] }
@@ -102,12 +117,13 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     totals.set(id, total)
   }
 
-  for (const slot of slots) {
-    const item = items[slot]
-    if (!item || conflicts[slot] || (weaponSet(slot) && weaponSet(slot) !== active)) continue
-    equipped.push(slot)
+  for (const slot of equipped) {
+    const item = items[slot]!
+    const triggered = isTriggered(slot)
+    const separate: ItemField[] = []
     for (const field of item.requirements) {
       const values = field.values ?? (field.id && field.value !== undefined ? { [field.id]: field.value } : {})
+      if (!Object.keys(values).length && !field.raw.endsWith(':')) separate.push(field)
       for (const [id, value] of Object.entries(values)) {
         const req = requirements.get(id) ?? { id, value: 0, parts: [] }
         req.value = Math.max(req.value, value)
@@ -117,18 +133,26 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     }
     const weapon = weaponDps(item, ui)
     if (weapon) weapons.push({ slot, ...weapon })
-    const triggered = slot.startsWith('charm') || slot.endsWith('Flask')
-    const separate: ItemField[] = []
     for (const field of item.properties) {
       if (!triggered && field.id && defenses.includes(field.id) && field.value !== undefined && !field.raw.includes('%')) {
         add(field.id, slot, field.value)
-      } else if (triggered || !field.id || ['block', 'criticalChance', 'weaponRange'].includes(field.id)) {
-        separate.push(field)
+        continue
       }
+      if (!triggered && ['itemLevel', 'quality', 'sockets', 'charmSlots'].includes(field.id ?? '')) continue
+      if (weapon?.dps !== undefined && (field.damageType || field.id === 'attacksPerSecond')) continue
+      separate.push(field)
     }
     for (const field of item.modifiers) {
       const { id, value, raw } = field
-      if (slot === 'belt' && id === 'extraCharmSlots') continue
+      if (!triggered && id === 'extraCharmSlots' && items.belt) continue
+      if (!triggered && field.scope !== 'local' && field.values) {
+        const values = Object.entries(field.values)
+        const allowed = raw.includes('%') ? resistances : attributes
+        if (values.every(([key]) => allowed.some(stat => stat === key))) {
+          for (const [key, amount] of values) add(key, slot, amount)
+          continue
+        }
+      }
       if (triggered || !id || value === undefined || field.scope === 'local') {
         separate.push(field)
       } else if (id === 'allAttributes' && !raw.includes('%')) {
@@ -146,6 +170,21 @@ export function simulateGear (gear: Gear, ui: Messages = messages.en) {
     if (triggered || separate.length) effects.push({ slot, fields: separate })
   }
   return { capacity, conflicts, equipped, totals, requirements, effects, weapons }
+}
+
+export function checkProfile (profile: Profile, result: ReturnType<typeof simulateGear>) {
+  const checks = new Map<string, { available: number; target: number }>()
+  for (const id of ['level', ...attributes] as const) {
+    const base = profile[id]
+    const target = result.requirements.get(id)?.value
+    if (base === undefined || target === undefined) continue
+    checks.set(id, { available: base + (result.totals.get(id)?.value ?? 0), target })
+  }
+  for (const id of resistances) {
+    const target = profile[id]
+    if (target !== undefined) checks.set(id, { available: result.totals.get(id)?.value ?? 0, target })
+  }
+  return checks
 }
 
 export function weaponDps (item: Item, ui: Messages) {

@@ -30,14 +30,17 @@ export function persistGear (gear: Gear) {
 
 export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boolean, translations: () => Messages) {
   let saved = new Map<string, string>()
+  let revision = 0
 
   function read () {
     try {
       const data: unknown = JSON.parse(localStorage.getItem(libraryKey) ?? '[]')
-      if (!Array.isArray(data)) throw new Error()
-      saved = new Map(data.filter(pair => Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'string'))
+      if (!Array.isArray(data) || !data.every(pair => Array.isArray(pair) && pair.length === 2 &&
+        typeof pair[0] === 'string' && typeof pair[1] === 'string')) throw new Error()
+      saved = new Map(data)
       return true
     } catch {
+      saved.clear()
       notice.textContent = translations().gearStorage
       return false
     }
@@ -57,6 +60,7 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
   function render () {
     const ui = translations()
     list.replaceChildren()
+    if (!saved.size && !notice.textContent) notice.textContent = ui.gearNoSaved
     for (const [title, data] of saved) {
       const row = document.createElement('li')
       const label = document.createElement('span')
@@ -76,9 +80,17 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
       remove.textContent = ui.gearDelete
       remove.addEventListener('click', () => {
         if (!confirm(ui.gearDeleteConfirm) || !read()) return
+        if (saved.get(title) !== data) {
+          notice.textContent = ui.gearChanged
+          render()
+          return
+        }
         const next = new Map(saved)
         next.delete(title)
-        if (write(next)) render()
+        if (write(next)) {
+          notice.textContent = ''
+          render()
+        }
       })
       row.append(label, load, remove)
       list.append(row)
@@ -86,6 +98,7 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
   }
 
   document.querySelector('#library-button')!.addEventListener('click', () => {
+    revision++
     notice.textContent = ''
     read()
     render()
@@ -94,7 +107,12 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
   document.querySelector('#save-set')!.addEventListener('submit', event => {
     event.preventDefault()
     const title = name.value.trim()
-    if (!title || !read()) return
+    if (!title) {
+      notice.textContent = translations().gearNameRequired
+      name.focus()
+      return
+    }
+    if (!read()) return
     if (saved.has(title) && !confirm(translations().gearSaveConfirm)) return
     const next = new Map(saved).set(title, encodeGear(current()))
     if (!write(next)) return
@@ -113,13 +131,14 @@ export function bindLibrary (current: () => Gear, replace: (gear: Gear) => boole
   file.addEventListener('change', async () => {
     const source = file.files?.[0]
     if (!source) return
+    const request = ++revision
     file.value = ''
     try {
       if (source.size > 4000000) throw new Error()
       const gear = decodeGear(await source.text())
-      if (replace(gear)) library.close()
+      if (request === revision && library.open && replace(gear)) library.close()
     } catch {
-      notice.textContent = translations().gearInvalid
+      if (request === revision && library.open) notice.textContent = translations().gearInvalid
     }
   })
 }

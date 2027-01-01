@@ -81,7 +81,7 @@ export function readProperty (raw: string, text: ItemText): ItemField | undefine
   const recovery = readRecovery(raw, normalizeNumberText(line, text), text)
   if (recovery) return recovery
   const slots = statText(raw, text).replace(/\s*\((?:implicit|implícit[oa])\)$/iu, '').match(text.charmSlots)
-  if (slots) return { raw, id: 'charmSlots', value: Number(slots[1]) }
+  if (slots && Number.isSafeInteger(Number(slots[1]))) return { raw, id: 'charmSlots', value: Number(slots[1]) }
   const speed = line.match(text.speed)
   if (speed) {
     const value = normalizeNumberText(speed[1], text)
@@ -114,7 +114,7 @@ export function readModifier (raw: string, text: ItemText): ItemField {
     .replace(/\s*\((?:implicit|implícit[oa]|global|local)\)$/iu, '').trim().toLowerCase()
   const added = line.match(text.addedDamage)
   const extra = line.match(text.extraCharmSlots)
-  if (extra) return { ...field, id: 'extraCharmSlots', value: Number(extra[1]) }
+  if (extra && Number.isSafeInteger(Number(extra[1]))) return { ...field, id: 'extraCharmSlots', value: Number(extra[1]) }
   if (added) {
     const type = text.elementNames[added[3].toLowerCase()]
     const min = Number(added[1])
@@ -128,9 +128,13 @@ export function readModifier (raw: string, text: ItemText): ItemField {
     }
   }
   const match = line.match(/^([+-]?\d+(?:\.\d+)?)%?\s+(.+)$/)
-  const id = match && lookup(text.modifiers, match[2])
-  if (!match || !id || !Number.isFinite(Number(match[1]))) return readEffect(field, text)
-  return { ...field, id, value: Number(match[1]) }
+  if (!match || !Number.isFinite(Number(match[1]))) return readEffect(field, text)
+  const value = Number(match[1])
+  const id = lookup(text.modifiers, match[2])
+  if (id) return { ...field, id, value }
+  const pair = lookup(text.pairedStats, match[2])
+  if (pair) return { ...field, values: { [pair[0]]: value, [pair[1]]: value } }
+  return readEffect(field, text)
 }
 
 export function readRequirement (raw: string, text: ItemText): ItemField {
@@ -140,7 +144,8 @@ export function readRequirement (raw: string, text: ItemText): ItemField {
     const match = part.trim().toLowerCase().match(/^(?:(\p{L}+)\s*:?\s*(\d+)|(\d+)\s+(\p{L}+))$/u)
     if (!match) continue
     const key = lookup(text.requirementNames, match[1] ?? match[4])
-    if (key) values[key] = Number(match[2] ?? match[3])
+    const value = Number(match[2] ?? match[3])
+    if (key && Number.isSafeInteger(value)) values[key] = Math.max(values[key] ?? 0, value)
   }
   const ids = Object.keys(values)
   if (ids.length === 1) return { raw, id: ids[0], value: values[ids[0]] }

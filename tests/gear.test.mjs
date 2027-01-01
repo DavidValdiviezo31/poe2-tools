@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { accepts, emptyGear, simulateGear, slots } from '../src/lib/gear.ts'
+import { accepts, checkProfile, emptyGear, simulateGear, slots } from '../src/lib/gear.ts'
 import { decodeGear, encodeGear } from '../src/lib/gear-file.ts'
 import { exampleGear } from '../src/lib/gear-example.ts'
 import { readItem } from '../src/lib/item.ts'
@@ -80,6 +80,57 @@ test('flat values are additive, requirements use the maximum and local modifiers
   assert.equal(requirements.get('level').value, 40)
   assert.equal(requirements.get('strength').value, 30)
   assert.equal(effects.find(row => row.slot === 'body').fields[0].raw, '20% increased Armour')
+})
+
+test('paired rolls contribute once per stat and contextual bonuses stay separate', () => {
+  const gear = emptyGear()
+  gear.items.ring1 = item('Rings', '+12(10-15)% to Fire and Cold Resistances (implicit)\n+8 to Strength and Dexterity\n+5% to Fire and Cold Resistances per Equipped Item')
+  gear.items.ring2 = readItem('Clase de objeto: Anillos\n+10% a las resistencias al hielo y al rayo\n+7 a la fuerza y a la inteligencia')
+  gear.items.amulet = item('Amulets', '+4 to all Attributes\n-5% to all Elemental Resistances\nRequires: Level 35, 50 Str')
+  gear.profile = { level: 30, strength: 25, chaosResistance: 75 }
+  const result = simulateGear(gear)
+  const value = id => result.totals.get(id)?.value
+  assert.deepEqual(['fireResistance', 'coldResistance', 'lightningResistance'].map(value), [7, 17, 5])
+  assert.deepEqual(['strength', 'dexterity', 'intelligence'].map(value), [19, 12, 11])
+  assert.equal(result.effects[0].fields[0].raw, '+5% to Fire and Cold Resistances per Equipped Item')
+  const checks = checkProfile(gear.profile, result)
+  assert.deepEqual(checks.get('strength'), { available: 44, target: 50 })
+  assert.deepEqual(checks.get('chaosResistance'), { available: 0, target: 75 })
+  assert.equal(result.totals.has('chaosResistance'), false)
+  assert.deepEqual(checks.get('level'), { available: 30, target: 35 })
+})
+
+test('extra charm slots use active equipment, respect the cap and exclude triggered bonuses', () => {
+  const gear = emptyGear()
+  gear.items.belt = item('Belts', 'Has 1 Charm Slot\nHas +1 Charm Slot')
+  gear.items.body = item('Body Armours', '+2 Charm Slots')
+  gear.items.charm3 = item('Charms', '+1 to Charm Slots')
+  assert.equal(simulateGear(gear).capacity, 3)
+  delete gear.items.body
+  assert.equal(simulateGear(gear).capacity, 2)
+  assert.equal(simulateGear(gear).conflicts.charm3, 'noCharmSlot')
+  gear.items.helmet = readItem('Clase de objeto: Cascos\n+1 a las ranuras de viales')
+  assert.equal(simulateGear(gear).capacity, 3)
+  delete gear.items.belt
+  assert.equal(simulateGear(gear).capacity, 0)
+})
+
+test('weapon restrictions and spirit apply independently to each pair', () => {
+  const gear = emptyGear()
+  gear.items.main1 = weapon('Claws')
+  gear.items.off1 = item('Shields', 'Armour: 50')
+  gear.items.main2 = weapon('Flails')
+  gear.items.off2 = weapon('Daggers')
+  const invalid = simulateGear(gear)
+  assert.deepEqual(invalid.conflicts, { off1: 'claws', off2: 'noDual' })
+  assert.equal(invalid.totals.has('armour'), false)
+  gear.items.off1 = weapon('Claws')
+  gear.items.off2 = item('Sceptres', 'Spirit: 100')
+  assert.equal(simulateGear(gear).weapons.length, 2)
+  assert.equal(simulateGear(gear).totals.has('spirit'), false)
+  gear.active = 2
+  assert.equal(simulateGear(gear).totals.get('spirit').value, 100)
+  assert.equal(simulateGear(gear).weapons.length, 1)
 })
 
 test('versioned exports reconstruct both pairs, inputs and raw text and reject invalid files', () => {

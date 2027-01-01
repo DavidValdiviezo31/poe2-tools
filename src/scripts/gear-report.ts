@@ -1,5 +1,5 @@
 import type { Gear, Slot, Total, simulateGear } from '../lib/gear'
-import { attributes, resistances } from '../lib/gear'
+import { attributes, checkProfile, isTriggered, resistances } from '../lib/gear'
 import { messages, type Language } from '../i18n'
 import { statLabels } from '../i18n/stats'
 
@@ -12,29 +12,30 @@ const issueKeys = {
   needsBow: 'gearNeedsBow',
   twoHands: 'gearTwoHands',
   noDual: 'gearNoDual',
+  claws: 'gearClaws',
   twoSceptres: 'gearTwoSceptres',
   noCharmSlot: 'gearNoCharmSlot'
 } as const
 
-export function renderReport (gear: Gear, result: ReturnType<typeof simulateGear>, language: Language) {
+export function renderReport (gear: Gear, result: ReturnType<typeof simulateGear>, language: Language, open: (slot: Slot) => void) {
   const ui = messages[language]
   const labels = statLabels[language]
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 })
   const { equipped, totals, requirements, weapons, effects } = result
+  const checks = checkProfile(gear.profile, result)
   const expanded = new Set([...report.querySelectorAll('details[open]')].map(el => el.getAttribute('data-key')))
   const content = document.createDocumentFragment()
   const name = (slot: Slot) => gear.items[slot]?.name || ui.gearSlots[slot]
   const format = (value: number, percent = false) => number.format(value) + (percent ? '%' : '')
-  empty.hidden = !!equipped.length || !!Object.keys(result.conflicts).length
-  if (!empty.hidden) {
-    empty.textContent = Object.keys(gear.items).length ? ui.gearInactivePair : ui.gearEmpty
-  }
   capacity.textContent = `${equipped.filter(slot => slot.startsWith('charm')).length}/${result.capacity}`
   activePair.textContent = gear.active === 1 ? 'I' : 'II'
   conflicts.replaceChildren()
   for (const [slot, issue] of Object.entries(result.conflicts)) {
     const line = document.createElement('li')
-    line.textContent = `${ui.gearSlots[slot as Slot]} · ${ui[issueKeys[issue as keyof typeof issueKeys]]} ${ui.gearConflict}.`
+    const button = document.createElement('button')
+    button.textContent = ui.gearSlots[slot as Slot]
+    button.addEventListener('click', () => open(slot as Slot))
+    line.append(button, ` · ${ui[issueKeys[issue as keyof typeof issueKeys]]} ${ui.gearConflict}.`)
     conflicts.append(line)
   }
 
@@ -84,13 +85,12 @@ export function renderReport (gear: Gear, result: ReturnType<typeof simulateGear
     const { id, value, parts } = stat
     const percent = resistances.some(key => key === id)
     const lines = parts.map(part => `${ui.gearSlots[part.slot]} · ${name(part.slot)} · ${format(part.value, percent)}`)
-    const input = gear.profile[id as keyof Gear['profile']]
-    const available = requirement ? (input ?? 0) + (totals.get(id)?.value ?? 0) : value
-    const target = requirement ? value : input
+    const check = checks.get(id)
     let status
-    if (target !== undefined && input !== undefined) {
-      const missing = target - available
+    if (check && (requirement || percent)) {
+      const missing = check.target - check.available
       status = missing > 0 ? `${ui.gearShort} ${format(missing, percent)}` : ui.gearMet
+      lines.unshift(`${ui.gearAvailable} ${format(check.available, percent)} · ${ui.gearTarget} ${format(check.target, percent)}`)
     }
     const color = percent ? `var(--${id.replace('Resistance', '')})` : undefined
     detail(`${requirement ? 'req' : 'stat'}-${id}`, labels[id], format(value, percent), lines, color, status)
@@ -99,19 +99,23 @@ export function renderReport (gear: Gear, result: ReturnType<typeof simulateGear
   for (const id of ['life', 'mana', 'spirit', 'armour', 'evasion', 'energyShield', ...attributes, ...resistances]) {
     const total = totals.get(id)
     if (total) showTotal(total)
-    else if (resistances.some(key => key === id) && gear.profile[id as keyof Gear['profile']] !== undefined) {
-      showTotal({ id, value: 0, parts: [] })
-    }
+    else if (resistances.some(key => key === id) && checks.has(id)) showTotal({ id, value: 0, parts: [] })
   }
   if (requirements.size) heading(ui.requirements)
   for (const req of requirements.values()) showTotal(req, true)
   for (const triggered of [false, true]) {
-    const entries = effects.filter(({ slot }) => (slot.endsWith('Flask') || slot.startsWith('charm')) === triggered)
+    const entries = effects.filter(({ slot }) => isTriggered(slot) === triggered)
     if (!entries.length) continue
     heading(triggered ? ui.gearTriggers : ui.gearEffects)
     for (const { slot, fields } of entries) {
       detail(`effects-${slot}`, ui.gearSlots[slot], '', [name(slot), ...fields.map(field => field.raw)])
     }
+  }
+  empty.hidden = !!content.childElementCount
+  if (!empty.hidden) {
+    if (equipped.length) empty.textContent = ui.gearNoStats
+    else if (Object.keys(result.conflicts).length) empty.textContent = ui.gearResolve
+    else empty.textContent = Object.keys(gear.items).length ? ui.gearInactivePair : ui.gearEmpty
   }
   report.replaceChildren(content)
 }
