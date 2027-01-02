@@ -8,6 +8,12 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.5.1 · 2027-01-01 · Navegación y diseño del conversor
+
+- Accede a las herramientas desde el menú lateral en móvil y abre la guía junto al título. El pie muestra la versión del paquete y el enlace al repositorio.
+- Elige una cantidad rápida, invierte el intercambio y copia el resultado. El conversor presenta el volumen de cada moneda por separado.
+- Se redujo la altura de los encabezados y se añadieron paneles translúcidos y transiciones de foco. Las animaciones respetan la preferencia de movimiento reducido del navegador.
+
 ### 0.5.0 · 2027-01-01 · Conversor de monedas
 
 - Convierte monedas por liga, invierte el intercambio y consulta la fecha, el volumen y los avisos de baja actividad.

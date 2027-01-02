@@ -1,5 +1,5 @@
 ---
-import { ArrowLeftRight, Coins, RefreshCw, Scale } from '@lucide/astro'
+import { ArrowDownUp, ChevronDown, Coins, Copy, RefreshCw, Scale, Clock3, Check } from '@lucide/astro'
 import Layout from '../../layouts/Layout.astro'
 import { en } from '../../i18n/en'
 import '../../styles/currency.css'
@@ -9,14 +9,17 @@ import '../../styles/currency.css'
   <div class='wrap currency-page'>
     <section class='panel exchange-form' aria-labelledby='exchange-title'>
       <div class='panel-title'>
-        <h2 id='exchange-title'><Coins /><span data-i18n='currencyTab'>{en.currencyTab}</span></h2>
+        <h2 id='exchange-title'><Coins /><span data-i18n='currencyExchange'>{en.currencyExchange}</span></h2>
         <button id='refresh-prices' class='quiet' disabled>
           <RefreshCw size={16} /><span data-i18n='currencyRefresh'>{en.currencyRefresh}</span>
         </button>
       </div>
       <label class='exchange-field'>
         <span data-i18n='currencyLeague'>{en.currencyLeague}</span>
-        <select id='league' disabled></select>
+        <span class='select-wrap'>
+          <select id='league' disabled></select>
+          <ChevronDown size={17} />
+        </span>
       </label>
       <div class='exchange-pair'>
         {(['from', 'to'] as const).map((side, index) => {
@@ -25,52 +28,78 @@ import '../../styles/currency.css'
             <>
               {index === 1 && (
                 <button class='swap-currencies' id='swap-currencies' aria-label={en.currencySwap} data-i18n-label='currencySwap' title={en.currencySwap} data-i18n-title='currencySwap'>
-                  <ArrowLeftRight size={18} />
+                  <ArrowDownUp size={19} />
                 </button>
               )}
-              <label class='exchange-field'>
+              <label class='exchange-field currency-choice'>
                 <span data-i18n={label}>{en[label]}</span>
-                <span class='currency-select'>
-                  <img width='32' height='32' alt='' referrerpolicy='no-referrer' hidden />
+                <span class='select-wrap currency-select'>
+                  <img width='38' height='38' alt='' referrerpolicy='no-referrer' hidden />
                   <select id={side}></select>
+                  <ChevronDown size={17} />
                 </span>
               </label>
             </>
           )
         })}
       </div>
-      <label class='exchange-field'>
-        <span data-i18n='currencyAmount'>{en.currencyAmount}</span>
-        <input id='currency-amount' inputmode='decimal' autocomplete='off' value='1' maxlength='32' />
-      </label>
+      <div class='amount-block'>
+        <label for='currency-amount' data-i18n='currencyAmount'>{en.currencyAmount}</label>
+        <div class='amount-row'>
+          <input id='currency-amount' inputmode='decimal' autocomplete='off' value='1' maxlength='32' aria-describedby='exchange-error' />
+          <div class='amount-presets' role='group' aria-label={en.currencyPresets} data-i18n-label='currencyPresets'>
+            {[1, 10, 100].map(n => (
+              <button data-amount={n} aria-pressed={n === 1}>{n}</button>
+            ))}
+          </div>
+        </div>
+      </div>
       <label class='manual-toggle'>
-        <input type='checkbox' id='manual-rate' />
+        <input type='checkbox' id='manual-rate' role='switch' aria-controls='manual-field' />
         <span data-i18n='currencyManual'>{en.currencyManual}</span>
       </label>
       <label class='exchange-field' id='manual-field' hidden>
         <span data-i18n='currencyManualHint'>{en.currencyManualHint}</span>
-        <input id='rate-input' inputmode='decimal' autocomplete='off' maxlength='32' />
+        <input id='rate-input' inputmode='decimal' autocomplete='off' maxlength='32' aria-describedby='exchange-error' />
       </label>
       <p id='exchange-error' role='alert' class='empty:hidden'></p>
     </section>
     <section class='panel exchange-output' aria-labelledby='exchange-result-heading'>
-      <h2 id='exchange-result-heading'><Scale /><span data-i18n='currencyResult'>{en.currencyResult}</span></h2>
+      <div class='panel-title'>
+        <h2 id='exchange-result-heading'><Scale /><span data-i18n='currencyResult'>{en.currencyResult}</span></h2>
+        <button id='copy-value' class='quiet' disabled aria-label={en.currencyCopy} data-i18n-label='currencyCopy'>
+          <Copy size={16} /><Check size={16} />
+          <span data-i18n='currencyCopy'>{en.currencyCopy}</span>
+        </button>
+      </div>
       <div class='exchange-price'>
-        <img id='result-art' width='56' height='56' alt='' referrerpolicy='no-referrer' hidden />
+        <div class='coin-halo'>
+          <img id='result-art' width='68' height='68' alt='' referrerpolicy='no-referrer' hidden />
+          <Coins size={36} />
+        </div>
         <output id='converted' for='currency-amount from to rate-input'>—</output>
         <p id='result-name'></p>
+        <p id='copy-status' role='status'></p>
       </div>
       <div id='exchange-rate' hidden>
-        <p class='text-ash text-xs' data-i18n='currencyRate'>{en.currencyRate}</p>
+        <p class='rate-label' data-i18n='currencyRate'>{en.currencyRate}</p>
         <p id='rate-line'></p>
       </div>
       <div id='quote-details' hidden>
-        <p id='observed'></p>
-        <p id='volumes'></p>
+        <div class='observation'><Clock3 size={14} /><p id='observed'></p></div>
+        <div class='volume-block'>
+          <p data-i18n='currencyVolume'>{en.currencyVolume}</p>
+          <div id='volumes'>
+            <p><span id='volume-from'></span><strong id='count-from'></strong></p>
+            <p><span id='volume-to'></span><strong id='count-to'></strong></p>
+          </div>
+        </div>
       </div>
       <p role='status' id='price-status' data-i18n='currencyLoading'>{en.currencyLoading}</p>
-      <p id='next-refresh'></p>
-      <a href='https://poe2economy.com/' class='price-credit'>Price data from POE 2 Economy</a>
+      <div class='exchange-source'>
+        <a href='https://poe2economy.com/' class='price-credit'>Price data from POE 2 Economy</a>
+        <p id='next-refresh'></p>
+      </div>
     </section>
   </div>
 </Layout>

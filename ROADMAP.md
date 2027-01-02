@@ -20,7 +20,7 @@ La calculadora de DPS bilingüe y su historial sirven de punto de partida. La pr
 
 **Pestañas** · DPS · Objetos · Sets · Precios · Monedas. En inglés, DPS · Items · Sets · Price Check · Currency. Se mostrarán las herramientas a medida que estén disponibles.
 
-- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/`, `items/`, `sets/` y `currency/`. La ruta `prices/` corresponde a la entrega 5. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, la fila de pestañas se puede desplazar horizontalmente.
+- La raíz `/poe2-tools/` presenta las herramientas disponibles. Las rutas estáticas de Astro son `dps-calc/`, `items/`, `sets/` y `currency/`. La ruta `prices/` corresponde a la entrega 5. La navegación admite enlaces directos, recarga, atrás y adelante. En móvil, el menú lateral reúne todas las herramientas disponibles.
 - Compartir la cabecera, el selector de idioma y el diseño. Conservar el borrador de cada herramienta durante la sesión para que cambiar de pestaña no borre el trabajo.
 - Separar el lector general de la validación de armas de `src/lib/dps.ts`. Extraer clase, rareza, nombre, base, propiedades, requisitos y modificadores. Conservar el texto original de cada campo y asignar un identificador común a las propiedades equivalentes en inglés y español.
 - Conservar líneas desconocidas y distinguir un dato ausente de un valor cero. El cálculo de DPS seguirá exigiendo una clase de arma válida, daño y velocidad de ataque.

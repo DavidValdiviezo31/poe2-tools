@@ -7,6 +7,7 @@ export const en = {
   language: 'English',
   languageLabel: 'Language',
   tools: 'Tools',
+  footerAbout: 'Community tools for Path of Exile 2. Independent of Grinding Gear Games.',
   homeTitle: 'PoE2 Tools | Path of Exile 2',
   homeDescription: 'Calculate weapon DPS, compare gear and convert Path of Exile 2 currency in English or Spanish.',
   homeSubtitle: 'Calculate weapon DPS, compare gear and convert currency.',

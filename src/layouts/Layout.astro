@@ -3,7 +3,8 @@ import { getImage } from 'astro:assets'
 import '../styles/global.css'
 import { messages } from '../i18n'
 import { home, tools, type Tool } from '../lib/routes'
-import { BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown } from '@lucide/astro'
+import { ArrowRight, BookOpen, Check, CodeXml, Swords, X, Globe, ChevronDown, Menu } from '@lucide/astro'
+import { version } from '../../package.json'
 import valley from '../assets/valley.webp'
 import favicon from '../assets/favicon.png'
 
@@ -42,8 +43,25 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
     <title data-i18n={page.title}>{en[page.title]}</title>
   </head>
   <body class='bg-obsidian text-parchment antialiased'>
-    <header class='border-b border-gold/15 bg-black/30'>
-      <div class='wrap flex min-h-16 flex-wrap items-center justify-between sm:min-h-[72px]'>
+    <div class='scene' aria-hidden='true'>
+      <img
+        src={valley.src}
+        srcset={`${compactValley.src} 1200w, ${valley.src} ${valley.width}w`}
+        sizes='(max-width: 767px) 1200px, 100vw'
+        width={valley.width}
+        height={valley.height}
+        alt=''
+        class='landscape'
+        fetchpriority='high'
+      />
+      <div class='sparks'>
+        {Array.from({ length: 12 }, (_, i) => (
+          <i style={`--x:${25 + i * 6.25}%;--delay:-${i * 1.7}s;--duration:${5 + (i % 6)}s`}></i>
+        ))}
+      </div>
+    </div>
+    <header class='site-header'>
+      <div class='wrap flex min-h-16 items-center justify-between sm:min-h-[68px]'>
         <a
           href={home.href}
           aria-current={tool === 'home' ? 'page' : undefined}
@@ -73,18 +91,7 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
             </a>
           ))}
         </nav>
-        <nav class='utility-nav flex items-center gap-4 text-sm sm:gap-6'>
-          {tool !== 'home' && (
-            <button
-              class='quiet'
-              id='guide-button'
-              aria-label={en.guide}
-              data-i18n-label='guide'
-            >
-              <BookOpen size={17} />
-              <span data-i18n='guide'>{en.guide}</span>
-            </button>
-          )}
+        <div class='utility-nav flex items-center gap-3 text-sm'>
           <div class='language-picker'>
             <button
               id='language'
@@ -124,70 +131,87 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
               ))}
             </div>
           </div>
-          <span class='h-4 w-px bg-gold/25'></span>
-          <a
-            class='quiet'
-            href='https://github.com/DavidValdiviezo31/poe2-tools'
-            aria-label='GitHub'
+          <button
+            id='menu-button'
+            aria-label={en.tools}
+            data-i18n-label='tools'
+            aria-haspopup='dialog'
+            aria-controls='mobile-menu'
           >
-            <CodeXml size={19} />
-            <span class='hidden sm:inline'>GitHub</span>
-          </a>
-        </nav>
+            <Menu size={23} />
+          </button>
+        </div>
       </div>
     </header>
+    <dialog id='mobile-menu' aria-labelledby='menu-heading'>
+      <form method='dialog' class='panel-title'>
+        <h2 id='menu-heading' data-i18n='tools'>{en.tools}</h2>
+        <button class='quiet' aria-label={en.close} data-i18n-label='close'><X size={21} /></button>
+      </form>
+      <nav aria-labelledby='menu-heading'>
+        {Object.entries(tools).map(([id, { href, card, icon: Icon }]) => (
+          <a href={href} aria-current={tool === id ? 'page' : undefined}>
+            <Icon size={20} />
+            <span data-i18n={card}>{en[card]}</span>
+            <ArrowRight size={16} />
+          </a>
+        ))}
+      </nav>
+    </dialog>
     <main>
-      <div class='hero relative isolate'>
-        <img
-          src={valley.src}
-          srcset={`${compactValley.src} 1200w, ${valley.src} ${valley.width}w`}
-          sizes='(max-width: 767px) 1200px, 100vw'
-          width={valley.width}
-          height={valley.height}
-          alt=''
-          class='landscape'
-          fetchpriority='high'
-        />
-        <div
-          class='sparks'
-          aria-hidden='true'
-        >
-          {Array.from({ length: 18 }, (_, i) => (
-            <i style={`--x:${25 + i * 4.3}%;--delay:-${i * 1.7}s;--duration:${5 + (i % 6)}s`}></i>
-          ))}
-        </div>
-        <div class='wrap relative'>
+      <div class='hero wrap'>
+        <div class='hero-tools'>
           <p class='eyebrow'>Path of Exile 2</p>
-          <h1 class='mt-3 font-serif text-[clamp(2.25rem,5vw,4.35rem)] leading-[1.08] font-medium tracking-[-0.045em]'>
-            {'heading' in page
-              ? (
-                  <>
-                    <span data-i18n={page.heading[0]}>{en[page.heading[0]]}</span>{' '}
-                    <span
-                      class='text-gold'
-                      data-i18n={page.heading[1]}
-                    >
-                      {en[page.heading[1]]}
-                    </span>{' '}
-                    <span data-i18n={page.heading[2]}>{en[page.heading[2]]}</span>
-                  </>
-                )
-              : (
-                  <>
-                    PoE2 <span class='text-gold'>Tools</span>
-                  </>
-                )}
-          </h1>
-          <p
-            class='mt-3 max-w-[34rem] text-sm text-ash sm:text-base'
-            data-i18n={page.subtitle}
-          >
-            {en[page.subtitle]}
-          </p>
+          {tool !== 'home' && (
+            <button class='quiet' id='guide-button' aria-haspopup='dialog' aria-controls='guide'>
+              <BookOpen size={15} />
+              <span data-i18n='guide'>{en.guide}</span>
+            </button>
+          )}
         </div>
+        <h1 class='mt-1 font-serif text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.045em]'>
+          {'heading' in page
+            ? (
+                <>
+                  <span data-i18n={page.heading[0]}>{en[page.heading[0]]}</span>{' '}
+                  <span
+                    class='text-gold'
+                    data-i18n={page.heading[1]}
+                  >
+                    {en[page.heading[1]]}
+                  </span>{' '}
+                  <span data-i18n={page.heading[2]}>{en[page.heading[2]]}</span>
+                </>
+              )
+            : (
+                <>
+                  PoE2 <span class='text-gold'>Tools</span>
+                </>
+              )}
+        </h1>
+        <p
+          class='hero-description mt-2 max-w-[34rem] text-sm sm:text-base'
+          data-i18n={page.subtitle}
+        >
+          {en[page.subtitle]}
+        </p>
       </div>
       <slot />
     </main>
+    <footer class='site-footer'>
+      <div class='wrap'>
+        <div class='footer-brand'>
+          <Swords size={19} />
+          <strong>PoE2 Tools</strong>
+          <span>v{version}</span>
+        </div>
+        <p data-i18n='footerAbout'>{en.footerAbout}</p>
+        <a class='quiet' href='https://github.com/DavidValdiviezo31/poe2-tools'>
+          <CodeXml size={18} />
+          GitHub
+        </a>
+      </div>
+    </footer>
     {'details' in page && (
       <dialog
         id='guide'
@@ -230,4 +254,14 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
 <script>
   const guide = document.querySelector<HTMLDialogElement>('#guide')
   document.querySelector('#guide-button')?.addEventListener('click', () => guide?.showModal())
+  const drawer = document.querySelector<HTMLDialogElement>('#mobile-menu')!
+  document.querySelector('#menu-button')!.addEventListener('click', () => drawer.showModal())
+  drawer.addEventListener('click', event => {
+    if (event.target !== drawer) return
+    const { left, right, top, bottom } = drawer.getBoundingClientRect()
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) drawer.close()
+  })
+  window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
+    if (event.matches) drawer.close()
+  })
 </script>

@@ -13,6 +13,11 @@ const manualField = document.querySelector<HTMLElement>('#manual-field')!
 const rateInput = document.querySelector<HTMLInputElement>('#rate-input')!
 const refresh = document.querySelector<HTMLButtonElement>('#refresh-prices')!
 const output = document.querySelector<HTMLOutputElement>('#converted')!
+const copy = document.querySelector<HTMLButtonElement>('#copy-value')!
+const copyStatus = document.querySelector('#copy-status')!
+const presets = document.querySelectorAll<HTMLButtonElement>('[data-amount]')
+const swap = document.querySelector<HTMLButtonElement>('#swap-currencies')!
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
 const ratePanel = document.querySelector<HTMLElement>('#exchange-rate')!
 const details = document.querySelector<HTMLElement>('#quote-details')!
 const status = document.querySelector('#price-status')!
@@ -22,7 +27,10 @@ const resultName = document.querySelector('#result-name')!
 const resultArt = document.querySelector<HTMLImageElement>('#result-art')!
 const rateLine = document.querySelector('#rate-line')!
 const observed = document.querySelector('#observed')!
-const volumes = document.querySelector('#volumes')!
+const volumeFrom = document.querySelector('#volume-from')!
+const volumeTo = document.querySelector('#volume-to')!
+const countFrom = document.querySelector('#count-from')!
+const countTo = document.querySelector('#count-to')!
 
 function storage () {
   try {
@@ -40,6 +48,10 @@ let league: League | undefined
 let loading = false
 let revision = 0
 let timer: number | undefined
+let copyTimer: number | undefined
+let resultValue = ''
+let copyRevision = 0
+let resultAnimation: Animation | undefined
 let coins = new Map<string, Currency>()
 let previousPair = { from: '', to: '' }
 let lookup: typeof findBase | undefined
@@ -111,6 +123,31 @@ function retryTime () {
   return Math.max(catalog?.error ? catalog.retryAt : 0, prices?.retryAt ?? catalog?.retryAt ?? 0)
 }
 
+function clearCopy () {
+  clearTimeout(copyTimer)
+  copyRevision++
+  copy.removeAttribute('data-copied')
+  copyStatus.textContent = ''
+}
+
+function displayResult (result: number | undefined, target: Currency) {
+  const value = result ? format(result) : '—'
+  const label = name(target)
+  const raw = result ? String(Number(result.toPrecision(14))) : ''
+  if (value === output.textContent && label === resultName.textContent && raw === resultValue) return
+  clearCopy()
+  resultValue = raw
+  copy.disabled = !result
+  output.textContent = value
+  output.title = result ? result.toLocaleString(language, { maximumSignificantDigits: 14 }) : ''
+  resultName.textContent = label
+  resultAnimation?.cancel()
+  if (result && !reduceMotion.matches) {
+    resultAnimation = output.animate([{ opacity: 0.65, transform: 'translateY(3px)' }, { opacity: 1, transform: 'none' }],
+      { duration: 210, easing: 'ease-out' })
+  }
+}
+
 function render () {
   previousPair = { from: from.value, to: to.value }
   const source = coins.get(from.value)!
@@ -120,14 +157,14 @@ function render () {
   const result = convert(quantity, rate)
   const quote = league && !manual.checked ? quoteAge(league, source, target) : undefined
   const messages = ui()
-  const invalid = !quantity || (manual.checked && !rate) || (!!rate && !result)
-  amount.setAttribute('aria-invalid', String(!quantity || (!!rate && !result)))
-  rateInput.setAttribute('aria-invalid', String(manual.checked && !rate))
+  const invalidAmount = !quantity || (!!rate && !result)
+  const invalidRate = manual.checked && !!rateInput.value && !rate
+  amount.setAttribute('aria-invalid', String(invalidAmount))
+  rateInput.setAttribute('aria-invalid', String(invalidRate))
+  for (const button of presets) button.setAttribute('aria-pressed', String(quantity === Number(button.dataset.amount)))
   manualField.hidden = !manual.checked
-  error.textContent = invalid ? messages.currencyInvalid : ''
-  output.textContent = result ? format(result) : '—'
-  output.title = result ? result.toLocaleString(language, { maximumSignificantDigits: 14 }) : ''
-  resultName.textContent = name(target)
+  error.textContent = invalidAmount || invalidRate ? messages.currencyInvalid : ''
+  displayResult(result, target)
   ratePanel.hidden = !rate
   rateLine.textContent = rate ? `1 ${name(source)} = ${format(rate)} ${name(target)}` : ''
   details.hidden = !quote
@@ -144,7 +181,10 @@ function render () {
     const minutes = Math.floor(quote.age / 60_000)
     const age = minutes < 60 ? `${minutes} min` : minutes < 1440 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 1440)} d`
     observed.textContent = `${messages.currencyObservation} · ${date} · ${age}`
-    volumes.textContent = `${messages.currencyVolume} · ${name(source)} ${format(source.volume!)} · ${name(target)} ${format(target.volume!)}`
+    volumeFrom.textContent = name(source)
+    volumeTo.textContent = name(target)
+    countFrom.textContent = format(source.volume!)
+    countTo.textContent = format(target.volume!)
     if (failure) notices.push(messages.currencyCached)
     if (!league?.interval) notices.push(messages.currencyArchived)
     else if (quote.stale) notices.push(messages.currencyOld)
@@ -153,6 +193,7 @@ function render () {
     notices.push(prices?.data ? messages.currencyNoPrice : messages.currencyUnavailable)
   }
   status.textContent = notices.join(' ')
+  refresh.toggleAttribute('data-loading', loading)
   const retry = retryTime()
   refresh.disabled = loading || Date.now() < retry
   nextRefresh.textContent = refresh.disabled && !loading
@@ -221,7 +262,7 @@ for (const select of [from, to]) {
   })
 }
 
-document.querySelector('#swap-currencies')!.addEventListener('click', () => {
+swap.addEventListener('click', () => {
   const rate = manual.checked ? parseAmount(rateInput.value) : exchangeRate(coins.get(from.value)!, coins.get(to.value)!)
   const result = convert(parseAmount(amount.value), rate)
   const previous = from.value
@@ -230,6 +271,29 @@ document.querySelector('#swap-currencies')!.addEventListener('click', () => {
   if (result) amount.value = String(Number(result.toPrecision(14)))
   if (manual.checked && rate) rateInput.value = Number.isFinite(1 / rate) ? String(Number((1 / rate).toPrecision(14))) : ''
   render()
+  if (!reduceMotion.matches) swap.querySelector('svg')!.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(180deg)' }], 240)
+})
+
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    amount.value = button.dataset.amount!
+    render()
+  })
+}
+
+copy.addEventListener('click', async () => {
+  clearCopy()
+  const request = copyRevision
+  try {
+    await navigator.clipboard.writeText(resultValue)
+    if (request !== copyRevision) return
+    copy.setAttribute('data-copied', '')
+    copyStatus.textContent = ui().currencyCopied
+  } catch {
+    if (request !== copyRevision) return
+    copyStatus.textContent = ui().currencyCopyError
+  }
+  copyTimer = window.setTimeout(clearCopy, 2800)
 })
 
 refresh.addEventListener('click', () => update(true))

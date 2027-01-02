@@ -4,7 +4,7 @@
   gap: 12px;
   border-radius: 9px;
   border: 1px solid #dfb77340;
-  background: radial-gradient(ellipse at 10% 50%, #dfb77310, transparent 62%), #101011;
+  background: radial-gradient(ellipse at 10% 50%, #dfb77310, transparent 62%), #101011cc;
 }
 
 .weapon-overview .item-identity {

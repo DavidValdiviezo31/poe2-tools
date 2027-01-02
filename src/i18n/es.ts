@@ -8,6 +8,7 @@ export const es: typeof en = {
   language: 'Español',
   languageLabel: 'Idioma',
   tools: 'Herramientas',
+  footerAbout: 'Herramientas de la comunidad para Path of Exile 2. Proyecto independiente de Grinding Gear Games.',
   homeTitle: 'PoE2 Tools | Path of Exile 2',
   homeDescription: 'Calcula el DPS, compara equipos y convierte monedas de Path of Exile 2 en inglés o español.',
   homeSubtitle: 'Calcula el DPS de armas, compara equipos y convierte monedas.',

@@ -9,7 +9,7 @@
   padding: 16px;
   border: 1px solid color-mix(in srgb, var(--rarity) 28%, transparent);
   border-radius: 8px;
-  background: radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--rarity) 12%, transparent), transparent 60%), #101011;
+  background: radial-gradient(ellipse at 12% 50%, color-mix(in srgb, var(--rarity) 12%, transparent), transparent 60%), #101011cc;
 }
 
 .item-identity[data-rarity='unknown'] {
