@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createEconomyClient } from '../src/lib/economy/client.ts'
-import { convert, economyUrl, exchangeRate, minimumInterval, parseAmount, quoteAge, readLeagues, readPrices } from '../src/lib/economy/data.ts'
+import { convert, economyUrl, exchangeRate, formatQuote, minimumInterval, parseAmount, quoteAge, readLeagues, readPrices } from '../src/lib/economy/data.ts'
 
 const now = Date.parse('2027-01-01T20:00:00Z')
 const listings = {
@@ -42,6 +42,14 @@ test('converts both directions using the same league and accepts dot or comma de
     assert.equal(parseAmount(value), undefined)
   }
   assert.equal(convert(Number.MAX_VALUE, 2), undefined)
+})
+
+test('rates retain meaningful decimals and very large values keep a compact representation', () => {
+  assert.equal(formatQuote(1.0029, 'es', true), '1,0029')
+  assert.equal(formatQuote(1.0029, 'en', true), '1.0029')
+  assert.equal(formatQuote(2.0058, 'en'), '2.0058')
+  assert.equal(formatQuote(0.00000004, 'en'), '4E-8')
+  assert.equal(formatQuote(1e13, 'es'), '1E13')
 })
 
 test('rejects zero, untraded, malformed and future quotes and reports the oldest observation', () => {

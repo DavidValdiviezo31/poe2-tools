@@ -182,6 +182,7 @@
 #copy-status { color: var(--elemental); }
 .exchange-price {
   display: grid;
+  container-type: inline-size;
   position: relative;
   justify-items: center;
   align-content: center;
@@ -237,6 +238,11 @@
   user-select: all;
 }
 
+#converted[data-long] {
+  font-size: clamp(1.1rem, 9cqw, 2.65rem);
+  letter-spacing: -0.025em;
+}
+
 #result-name { color: var(--color-parchment); font-size: 0.96rem; }
 #copy-status { font-size: 0.8rem; margin-top: 6px; }
 #exchange-rate {
@@ -280,6 +286,7 @@
 .price-credit { text-decoration: underline; text-underline-offset: 4px; }
 .price-credit:hover { color: var(--color-gold); }
 .exchange-output p:empty { display: none; }
+.currency-page .quiet:disabled { opacity: 0.72; }
 
 @media (max-width: 940px) {
   .currency-page { grid-template-columns: minmax(0, 1fr); max-width: 620px; gap: 16px; }
@@ -295,6 +302,7 @@
   }
   .coin-halo { grid-row: span 2; }
   #converted { margin-top: 0; }
+  #converted[data-long] { font-size: clamp(1rem, 6.5cqw, 2.2rem); }
   #copy-status { grid-column: 1 / -1; }
 }
 
@@ -312,4 +320,9 @@
   #result-art { width: 48px; height: 48px; }
   #volumes p { flex-direction: column; }
   .exchange-source { flex-direction: column; align-items: start; }
+}
+
+@media (max-width: 365px) {
+  .amount-row { flex-direction: column; }
+  .amount-presets button { flex: 1; min-height: 36px; }
 }

@@ -8,6 +8,11 @@ PoE2 Tools includes a weapon DPS calculator, an item comparator and a gear simul
 
 ## Changelog
 
+### 0.5.2 · 2027-01-01 · Currency and layout review
+
+- Preserve exchange settings within the browser tab, display small rate differences and keep long values readable on narrow screens.
+- Keep the amount controls stable on focus, improve contrast over the background and restore navigation focus when resizing.
+
 ### 0.5.1 · 2027-01-01 · Navigation and currency interface
 
 - Use the mobile tool menu and open each guide beside its page title. The footer displays the package version and repository link.

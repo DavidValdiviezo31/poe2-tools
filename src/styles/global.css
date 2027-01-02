@@ -59,7 +59,7 @@ main { flex: 1; }
 .site-header {
   position: relative;
   z-index: 2;
-  background: #0b0a0baa;
+  background: #0b0a0bb8;
   border-bottom: 1px solid #dfb77326;
   backdrop-filter: blur(10px) saturate(1.15);
 }
@@ -294,9 +294,11 @@ html:has(dialog[open]) { overflow: hidden; }
 }
 
 .hero {
-  padding-block: clamp(18px, 2.2vw, 32px) clamp(24px, 2.6vw, 38px);
+  container-type: inline-size;
+  padding-block: 28px 34px;
 }
 
+.hero h1 { font-size: clamp(2rem, 5.3cqw, 3.75rem); }
 .hero-tools {
   display: flex;
   align-items: center;
@@ -512,14 +514,15 @@ button:disabled {
 }
 
 .secondary {
-  border: 1px solid #413d37;
+  border: 1px solid #5c513f;
+  background: #151516db;
   color: #d4d0ca;
   font-weight: 500;
 }
 
 .secondary:hover:not(:disabled) {
   border-color: #827054;
-  background: #dfb7730a;
+  background: #29241f;
 }
 
 button:active:not(:disabled) {
@@ -711,7 +714,7 @@ dialog::backdrop {
   }
 
   .scene::after {
-    background: linear-gradient(90deg, #0e0e0fcc, #0e0e0f99 63%, transparent);
+    background: linear-gradient(90deg, #0e0e0fd9, #0e0e0faa 65%, #0e0e0f33);
   }
 
   .empty-state {
@@ -740,7 +743,7 @@ dialog::backdrop {
   .eyebrow {
     font-size: 0.65rem;
   }
-  .hero h1 { font-size: clamp(1.7rem, 8vw, 2.25rem); }
+  .hero h1 { font-size: clamp(1.7rem, 8.9cqw, 2.25rem); }
   .hero-description { max-width: 90%; }
   .hero-tools { gap: 8px; }
   #guide-button { padding-inline: 9px; font-size: 0.75rem; }

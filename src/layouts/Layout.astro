@@ -169,7 +169,7 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
             </button>
           )}
         </div>
-        <h1 class='mt-1 font-serif text-[clamp(2rem,4.6vw,3.75rem)] leading-[1.08] font-medium tracking-[-0.045em]'>
+        <h1 class='mt-1 font-serif leading-[1.08] font-medium tracking-[-0.045em]'>
           {'heading' in page
             ? (
                 <>
@@ -262,6 +262,12 @@ const compactValley = await getImage({ src: valley, width: 1200, format: 'webp',
     if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) drawer.close()
   })
   window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
-    if (event.matches) drawer.close()
+    if (event.matches && drawer.open) {
+      drawer.close()
+      const current = document.querySelector<HTMLElement>('.tool-tabs [aria-current="page"]')
+      const first = document.querySelector<HTMLElement>('.tool-tabs a')
+      const target = current ?? first
+      target?.focus()
+    }
   })
 </script>

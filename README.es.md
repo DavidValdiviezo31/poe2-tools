@@ -8,6 +8,11 @@ PoE2 Tools incluye la calculadora de DPS, un comparador de objetos y un simulado
 
 ## Changelog
 
+### 0.5.2 · 2027-01-01 · Revisión del conversor y del diseño
+
+- Se conserva la configuración del intercambio en la pestaña del navegador. Se muestran las diferencias pequeñas entre tasas y se ajustan los valores largos a pantallas estrechas.
+- Los controles de cantidad mantienen su posición al recibir el foco. Se mejoró el contraste sobre el fondo y se recupera el foco de navegación al cambiar el tamaño de la ventana.
+
 ### 0.5.1 · 2027-01-01 · Navegación y diseño del conversor
 
 - Accede a las herramientas desde el menú lateral en móvil y abre la guía junto al título. El pie muestra la versión del paquete y el enlace al repositorio.

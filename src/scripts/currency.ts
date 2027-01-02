@@ -1,7 +1,7 @@
 import { initializeLanguage, translate } from '../i18n/browser'
 import { messages, type Language } from '../i18n'
 import { createEconomyClient, type Snapshot } from '../lib/economy/client'
-import { convert, exchangeRate, parseAmount, primaryCurrencies, quoteAge, type Currency, type League } from '../lib/economy/data'
+import { convert, exchangeRate, formatQuote, parseAmount, primaryCurrencies, quoteAge, type Currency, type League } from '../lib/economy/data'
 import type { findBase } from '../lib/item-bases'
 
 const leagueSelect = document.querySelector<HTMLSelectElement>('#league')!
@@ -57,6 +57,38 @@ let previousPair = { from: '', to: '' }
 let lookup: typeof findBase | undefined
 const bases = new Map<string, ReturnType<typeof findBase>>()
 const ui = () => messages[language]
+const draftKey = 'poe2_draft_currency'
+
+function readDraft () {
+  try {
+    const draft = JSON.parse(sessionStorage.getItem(draftKey) ?? 'null')
+    if (!draft || typeof draft.amount !== 'string' || draft.amount.length > 32 ||
+      typeof draft.from !== 'string' || typeof draft.to !== 'string' || draft.from === draft.to ||
+      typeof draft.league !== 'string' || typeof draft.rate !== 'string' || draft.rate.length > 32 ||
+      typeof draft.manual !== 'boolean') return
+    return draft as { amount: string; from: string; to: string; league: string; rate: string; manual: boolean }
+  } catch {
+    return undefined
+  }
+}
+
+let draft = readDraft()
+if (draft) amount.value = draft.amount
+
+function saveDraft () {
+  try {
+    sessionStorage.setItem(draftKey, JSON.stringify({
+      amount: amount.value,
+      from: from.value,
+      to: to.value,
+      league: league?.slug ?? '',
+      manual: manual.checked,
+      rate: rateInput.value
+    }))
+  } catch {
+    // The converter still works when session storage is disabled.
+  }
+}
 
 function base (coin: Currency) {
   if (!lookup) return
@@ -104,6 +136,18 @@ function choices () {
   }
 }
 
+function restorePair () {
+  if (!draft) return
+  const saved = draft
+  draft = undefined
+  if (saved.league && saved.league !== league?.slug) return
+  if (!coins.has(saved.from) || !coins.has(saved.to)) return
+  from.value = saved.from
+  to.value = saved.to
+  manual.checked = saved.manual === true
+  rateInput.value = manual.checked ? saved.rate : ''
+}
+
 function showLeagues () {
   const options = catalog?.data ?? []
   leagueSelect.replaceChildren(...options.map(entry => {
@@ -114,9 +158,8 @@ function showLeagues () {
   if (league) leagueSelect.value = league.slug
 }
 
-function format (value: number) {
-  if (value < 0.000001 || value >= 1e15) return value.toExponential(5)
-  return value.toLocaleString(language, { maximumFractionDigits: value >= 1 ? 2 : 8 })
+function setText (element: Element, value: string) {
+  if (element.textContent !== value) element.textContent = value
 }
 
 function retryTime () {
@@ -131,7 +174,7 @@ function clearCopy () {
 }
 
 function displayResult (result: number | undefined, target: Currency) {
-  const value = result ? format(result) : '—'
+  const value = result ? formatQuote(result, language) : '—'
   const label = name(target)
   const raw = result ? String(Number(result.toPrecision(14))) : ''
   if (value === output.textContent && label === resultName.textContent && raw === resultValue) return
@@ -139,6 +182,7 @@ function displayResult (result: number | undefined, target: Currency) {
   resultValue = raw
   copy.disabled = !result
   output.textContent = value
+  output.toggleAttribute('data-long', value.length > 9)
   output.title = result ? result.toLocaleString(language, { maximumSignificantDigits: 14 }) : ''
   resultName.textContent = label
   resultAnimation?.cancel()
@@ -163,10 +207,10 @@ function render () {
   rateInput.setAttribute('aria-invalid', String(invalidRate))
   for (const button of presets) button.setAttribute('aria-pressed', String(quantity === Number(button.dataset.amount)))
   manualField.hidden = !manual.checked
-  error.textContent = invalidAmount || invalidRate ? messages.currencyInvalid : ''
+  setText(error, invalidAmount || invalidRate ? messages.currencyInvalid : '')
   displayResult(result, target)
   ratePanel.hidden = !rate
-  rateLine.textContent = rate ? `1 ${name(source)} = ${format(rate)} ${name(target)}` : ''
+  setText(rateLine, rate ? `1 ${name(source)} = ${formatQuote(rate, language, true)} ${name(target)}` : '')
   details.hidden = !quote
   artwork(from.parentElement!.querySelector('img')!, source)
   artwork(to.parentElement!.querySelector('img')!, target)
@@ -180,11 +224,11 @@ function render () {
     const date = new Date(quote.observed).toLocaleString(language, { dateStyle: 'medium', timeStyle: 'short' })
     const minutes = Math.floor(quote.age / 60_000)
     const age = minutes < 60 ? `${minutes} min` : minutes < 1440 ? `${Math.floor(minutes / 60)} h` : `${Math.floor(minutes / 1440)} d`
-    observed.textContent = `${messages.currencyObservation} · ${date} · ${age}`
-    volumeFrom.textContent = name(source)
-    volumeTo.textContent = name(target)
-    countFrom.textContent = format(source.volume!)
-    countTo.textContent = format(target.volume!)
+    setText(observed, `${messages.currencyObservation} · ${date} · ${age}`)
+    setText(volumeFrom, name(source))
+    setText(volumeTo, name(target))
+    setText(countFrom, source.volume!.toLocaleString(language))
+    setText(countTo, target.volume!.toLocaleString(language))
     if (failure) notices.push(messages.currencyCached)
     if (!league?.interval) notices.push(messages.currencyArchived)
     else if (quote.stale) notices.push(messages.currencyOld)
@@ -192,13 +236,14 @@ function render () {
   } else if (!loading) {
     notices.push(prices?.data ? messages.currencyNoPrice : messages.currencyUnavailable)
   }
-  status.textContent = notices.join(' ')
+  setText(status, notices.join(' '))
   refresh.toggleAttribute('data-loading', loading)
   const retry = retryTime()
   refresh.disabled = loading || Date.now() < retry
-  nextRefresh.textContent = refresh.disabled && !loading
-    ? `${messages.currencyNext} · ${new Date(retry).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })}`
-    : ''
+  const next = new Date(Math.ceil(retry / 60_000) * 60_000)
+  setText(nextRefresh, refresh.disabled && !loading
+    ? `${messages.currencyNext} · ${next.toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' })}`
+    : '')
 }
 
 function resetManual () {
@@ -227,8 +272,9 @@ async function update (force = false) {
   const list = await client.leagues(force)
   if (request !== revision) return
   catalog = list
-  const next = list.data?.find(entry => entry.slug === league?.slug) ?? list.data?.[0]
-  if (next?.slug !== league?.slug) {
+  const selected = league?.slug ?? draft?.league
+  const next = list.data?.find(entry => entry.slug === selected) ?? list.data?.[0]
+  if (league && next?.slug !== league.slug) {
     prices = undefined
     resetManual()
     choices()
@@ -241,11 +287,13 @@ async function update (force = false) {
     prices = snapshot
     choices()
   }
+  restorePair()
   loading = false
   schedule()
 }
 
 leagueSelect.addEventListener('change', () => {
+  draft = undefined
   league = catalog?.data?.find(entry => entry.slug === leagueSelect.value)
   prices = undefined
   resetManual()
@@ -255,6 +303,7 @@ leagueSelect.addEventListener('change', () => {
 
 for (const select of [from, to]) {
   select.addEventListener('change', () => {
+    draft = undefined
     const other = select === from ? to : from
     if (select.value === other.value) other.value = select === from ? previousPair.from : previousPair.to
     resetManual()
@@ -263,6 +312,7 @@ for (const select of [from, to]) {
 }
 
 swap.addEventListener('click', () => {
+  draft = undefined
   const rate = manual.checked ? parseAmount(rateInput.value) : exchangeRate(coins.get(from.value)!, coins.get(to.value)!)
   const result = convert(parseAmount(amount.value), rate)
   const previous = from.value
@@ -298,6 +348,7 @@ copy.addEventListener('click', async () => {
 
 refresh.addEventListener('click', () => update(true))
 manual.addEventListener('change', () => {
+  draft = undefined
   rateInput.value = ''
   render()
   if (manual.checked) rateInput.focus()
@@ -305,6 +356,7 @@ manual.addEventListener('change', () => {
 amount.addEventListener('input', render)
 rateInput.addEventListener('input', render)
 document.addEventListener('visibilitychange', schedule)
+window.addEventListener('pagehide', saveDraft)
 window.addEventListener('pageshow', event => { if (event.persisted) schedule() })
 initializeLanguage(next => {
   language = next

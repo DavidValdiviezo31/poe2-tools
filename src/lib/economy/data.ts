@@ -91,6 +91,14 @@ export function convert (amount: number | undefined, rate: number | undefined) {
   if (Number.isFinite(value) && value > 0) return value
 }
 
+export function formatQuote (value: number, locale: string, rate = false) {
+  if (value < 0.000001 || value >= 1e12) {
+    return value.toLocaleString(locale, { notation: 'scientific', maximumFractionDigits: 5 })
+  }
+  const digits = rate || value < 1 ? 8 : value < 100 ? 6 : 2
+  return value.toLocaleString(locale, { maximumFractionDigits: digits })
+}
+
 export function quoteAge (league: League, from: Currency, to: Currency, now = Date.now()) {
   if (from.updatedAt === undefined || to.updatedAt === undefined) return
   const observed = Math.min(from.updatedAt, to.updatedAt)
